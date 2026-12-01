@@ -173,4 +173,12 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;max-width:min(92vw,520px);
   background:var(--ink);color:var(--bg);font-weight:800;padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);text-align:center;animation:toastIn .25s ease-out}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-10px)}}
+/* goodbye screen shown by Exit */
+.bye{position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;color:#fff;background:linear-gradient(135deg,#1d2950,#3b5296);
+  padding:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
+.bye .wave{font-family:var(--f-emoji);font-size:5rem;line-height:1;animation:bob 1.6s ease-in-out infinite}
+.bye h2{margin:12px 0 6px;font:900 clamp(2rem,7vw,3rem)/1.05 var(--f-head)}
+.bye p{margin:0 auto;max-width:34ch;opacity:.9;line-height:1.45}
+.bye .how{margin-top:14px;font-size:.9rem;opacity:.8}
+.bye .btn{margin-top:22px;background:#fff;color:#1d2950;padding:14px 22px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}

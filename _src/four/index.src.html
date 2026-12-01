@@ -1,0 +1,469 @@
+<title>Four in a Row</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*@include ../shared/fg.css*/
+/* Four in a Row board: 7 columns x 6 rows of holes in a coloured frame */
+.boardwrap{position:relative}
+.frame{position:absolute;inset:0;box-sizing:border-box;padding:2.4%;border-radius:18px;background:var(--frame);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.18),inset 0 -5px 0 rgba(0,0,0,.25),var(--shadow)}
+.board{position:relative;width:100%;height:100%;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,1fr);gap:1.6%}
+.cell{position:relative;border:0;padding:0;margin:0;background:none;min-width:0;min-height:0;display:grid;place-items:center}
+.cell::before{content:"";position:absolute;inset:5%;border-radius:50%;background:var(--hole);box-shadow:inset 0 calc(var(--s)*.06) calc(var(--s)*.08) rgba(0,0,0,.45)}
+.col-hi::after{content:"";position:absolute;inset:-4% -6%;background:rgba(255,255,255,.10);pointer-events:none}
+.disc{position:relative;z-index:1;width:88%;height:88%;border-radius:50%;box-sizing:border-box;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 50%,transparent 52%,rgba(0,0,0,.16) 53%,transparent 58%),radial-gradient(circle at 34% 28%,var(--hi),var(--pc) 62%);
+  box-shadow:inset 0 calc(var(--s)*-.05) 0 var(--edge),0 calc(var(--s)*.03) calc(var(--s)*.05) rgba(0,0,0,.35)}
+.disc.w{--pc:var(--wpc);--hi:var(--whi);--edge:var(--wedge)}
+.disc.b{--pc:var(--bpc);--hi:var(--bhi);--edge:var(--bedge)}
+.disc .ico{font-family:var(--f-emoji);font-size:calc(var(--s)*.46);line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.disc.ghost{opacity:.38;box-shadow:none}
+.disc.hintd{opacity:.85;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.86)}}
+.disc.drop{animation:drop var(--dt,.45s) cubic-bezier(.35,0,.6,1) both}
+@keyframes drop{0%{transform:translateY(calc((var(--r) + 1) * -118%))}78%{transform:translateY(0)}88%{transform:translateY(-9%)}100%{transform:translateY(0)}}
+.disc.last{outline:calc(var(--s)*.05) solid rgba(255,255,255,.55);outline-offset:calc(var(--s)*-.02)}
+.disc.win{animation:winp .8s ease-in-out infinite;outline:calc(var(--s)*.07) solid var(--accent);outline-offset:calc(var(--s)*.02)}
+@keyframes winp{50%{transform:scale(1.08)}}
+.tok{flex:none;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);display:grid;place-items:center;font-family:var(--f-emoji);font-size:15px}
+.tok.w{background:var(--wpc)}.tok.b{background:var(--bpc)}
+.tstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:10px}
+.tstrip i{aspect-ratio:1/1;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--f-emoji);font-size:15px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+</style>
+
+<main class="app" id="app">
+  <div class="card" id="topCard"></div>
+  <div class="stage" id="stage">
+    <div class="boardwrap" id="wrap"><div class="frame" id="frame"><div class="board" id="board" aria-label="Four in a Row board"></div></div></div>
+  </div>
+  <div class="card" id="bottomCard"></div>
+  <div class="evalbar" id="evalBar" aria-label="Who is winning"><span class="en" id="evL"></span><div class="track"><div class="fill" id="evFill"></div></div><span class="en" id="evR"></span></div>
+  <div class="turnbar" id="turnBar"></div>
+  <nav class="controls">
+    <button class="cbtn" id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+    <button class="cbtn" id="resetBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+    <button class="cbtn" id="fsBtn" hidden data-nofs><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full</button>
+    <button class="cbtn" id="menuBtn"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
+    <button class="cbtn" id="rankBtn"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Ranking</button>
+    <button class="cbtn" id="exitBtn" data-nofs><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg>Exit</button>
+  </nav>
+</main>
+
+<div class="overlay home" id="homeOv" hidden>
+  <div class="homepanel" role="dialog" aria-labelledby="homeTitle">
+    <header class="hero" style="--heroBg:linear-gradient(135deg,#3d2352 0%,#6b2f6e 55%,#e0614a 100%)">
+      <a class="hubLink" id="hubLink" href="../" hidden>← All games</a>
+      <div class="heroArt" aria-hidden="true"><span>🟠</span><span>🟢</span><span>🟠</span><span>🟢</span><span>🏆</span></div>
+      <h1 id="homeTitle">Four in a Row</h1>
+      <p>Drop your discs and line up four: across, up and down, or on a slant. Play together or against the computer.</p>
+    </header>
+    <section class="hcard matchcard">
+      <h2 class="htitle">Who plays</h2>
+      <div class="vs">
+        <label class="ptile" for="selW"><span class="ptag"><span class="tok w" style="width:14px;height:14px"></span><span id="tagW"></span></span><select id="selW"></select></label>
+        <button class="swap" id="swapBtn" aria-label="Swap sides">⇄</button>
+        <label class="ptile" for="selB"><span class="ptag"><span class="tok b" style="width:14px;height:14px"></span><span id="tagB"></span></span><select id="selB"></select></label>
+      </div>
+      <p class="hint">🤖 To play the computer, pick CPU Easy, Medium or Hard on one side.</p>
+      <p class="hint" id="matchHint" hidden>Changes start with the next new game.</p>
+      <div class="startrow"><button class="btn primary xl" id="startBtn">Start new game</button><button class="btn" id="backBtn">Back to game</button></div>
+    </section>
+    <section class="hcard">
+      <h2 class="htitle">Board style</h2>
+      <div class="themes" id="themeGrid"></div>
+      <label class="toggle"><input type="checkbox" id="soundInput"> Sounds</label>
+      <label class="toggle"><input type="checkbox" id="evalInput"> Show who's winning bar</label>
+      <label class="toggle" id="autoFullRow"><input type="checkbox" id="autoFullInput"> Full screen on first tap</label>
+    </section>
+    <details class="hcard" id="playersBox">
+      <summary class="htitle">Players <span class="count" id="pCount"></span></summary>
+      <ul class="roster" id="roster"></ul>
+      <div class="addrow"><input id="newName" maxlength="14" placeholder="New player's name" autocomplete="off"><button class="btn primary" id="addBtn">Add player</button></div>
+      <p class="hint">Players are shared with the other Family Games on this device.</p>
+    </details>
+    <details class="hcard">
+      <summary class="htitle">How to play</summary>
+      <ul class="howto">
+        <li>Tap a column to drop your disc. It falls to the lowest empty hole.</li>
+        <li>Take turns. The first to get four of their discs in a line wins: across, up and down, or diagonal.</li>
+        <li>Watch out for your opponent's lines of three and block them!</li>
+        <li>If the board fills up with no line of four, it's a draw.</li>
+        <li>Against the computer, tap 💡 Hint to see a good column.</li>
+      </ul>
+    </details>
+    <details class="hcard" id="newsBox">
+      <summary class="htitle">Version history <span class="count" id="newsTag"></span></summary>
+      <ol class="news" id="newsList"></ol>
+    </details>
+  </div>
+</div>
+
+<div class="overlay" id="rankOv" hidden>
+  <div class="panel wide" role="dialog" aria-labelledby="rankTitle">
+    <h2 id="rankTitle">Four in a Row ranking</h2>
+    <div class="tabs" id="rankTabs"><button data-tab="rank" class="on">Ranking</button><button data-tab="stats">Stats</button><button data-tab="games">Games</button></div>
+    <div id="rankBody"></div>
+    <div class="actions"><button class="btn primary" id="rankClose">Close</button></div>
+    <div class="scoreline"><span id="rankFoot"></span><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="resetOv" hidden>
+  <div class="panel" role="dialog" aria-labelledby="resetTitle">
+    <h2 id="resetTitle">Start a new game?</h2>
+    <p class="lede">The board is emptied. Rankings stay. An unfinished game is not counted.</p>
+    <div class="actions two"><button class="btn primary" id="resetSameBtn">Same sides</button><button class="btn primary" id="resetSwapBtn">Swap sides</button></div>
+    <div id="endBox">
+      <span class="flabel">Or end this game and count it</span>
+      <div class="actions two" style="margin-top:0"><button class="btn" id="resignW"></button><button class="btn" id="resignB"></button></div>
+    </div>
+    <div class="actions"><button class="btn" id="resetCancelBtn">Keep playing</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="overOv" hidden>
+  <div class="panel" role="dialog" aria-labelledby="overTitle">
+    <div class="bigicon" id="overIcon">🏆</div>
+    <h2 id="overTitle" style="text-align:center"></h2>
+    <p class="lede" id="overText" style="text-align:center"></p>
+    <div class="ogrid top">
+      <button class="obtn hl" id="overHomeBtn"><span class="oi">🏠</span><b>Home</b><small>Players &amp; board</small></button>
+      <button class="obtn hl" id="overRankBtn"><span class="oi">🏆</span><b>Ranking</b><small>Wins &amp; stats</small></button>
+    </div>
+    <span class="olabel">Play again</span>
+    <div class="ogrid">
+      <button class="obtn go" id="againSameBtn"><span class="oi">🔁</span><b>Same sides</b><small id="againSameSub"></small></button>
+      <button class="obtn go" id="againSwapBtn"><span class="oi">🔄</span><b>Swap sides</b><small id="againSwapSub"></small></button>
+    </div>
+    <span class="olabel">This game</span>
+    <div class="ogrid">
+      <button class="obtn" id="overUndoBtn"><span class="oi">↩️</span><b>Undo last move</b><small>Try it again</small></button>
+      <button class="obtn" id="seeBoardBtn"><span class="oi">👀</span><b>Look at the board</b><small>See how it ended</small></button>
+    </div>
+  </div>
+</div>
+
+<script type="text/plain" id="engineSrc">
+/*@include engine.js*/
+</script>
+<script>
+/*@include ../shared/fg.js*/
+</script>
+<script>
+(function(){
+const {$,esc,fmtT}=FG;
+const E=new Function($('engineSrc').textContent+';return{COLS,ROWS,emptyBoard,dropRow,play,oppOf,pieceOf};')();
+const APP_VERSION='1.0';
+const CHANGELOG=[{v:'1.0',date:'1 Dec 2026',items:['First version: drop your discs and line up four.','Play together or against 🤖 CPU Easy, Medium or Hard, with hints and Undo.',"Who's winning bar, ranking, stats and game clock. Players are shared with the other Family Games."]}];
+const KEY='family-four-v1';
+const CPUS=[{id:'cpu-e',name:'🤖 CPU Easy',lvl:'e'},{id:'cpu-m',name:'🤖 CPU Medium',lvl:'m'},{id:'cpu-h',name:'🤖 CPU Hard',lvl:'h'}];
+const THEMES={
+  sunset:{label:'Sunset',teams:{w:'Coral',b:'Teal'},frame:'#3d2352',hole:'#22132e',w:['#ff7a59','#ffc2a8','#c24a2e'],b:['#22b8a8','#9af0e4','#127a6f']},
+  pets:{label:'Cats & Dogs',teams:{w:'Cats',b:'Dogs'},frame:'#8a5a2b',hole:'#4c2f14',w:['#ffb347','#ffe1b0','#c7801c'],b:['#7fb0ff','#d3e4ff','#4a78c9'],ico:{w:'🐱',b:'🐶'}},
+  space:{label:'Space',teams:{w:'Mars',b:'Moon'},frame:'#141b3a',hole:'#070a1a',w:['#ff8c42','#ffd0a6','#b85512'],b:['#d6dbe8','#ffffff','#8c93a8'],ico:{w:'🪐',b:'🌙'}},
+  candy:{label:'Candy',teams:{w:'Mint',b:'Grape'},frame:'#b3477a',hole:'#6b2148',w:['#7ee0c3','#c9fff0','#3aa588'],b:['#8d5cf6','#c4a8ff','#5b2fc7']}
+};
+function newGame(){return{board:E.emptyBoard(),turn:'w',moves:0,last:-1,line:null,result:null};}
+let S={match:null,theme:'sunset',sound:true,showEval:true,autoFull:true,game:null,hist:[],results:[],clock:{w:0,b:0},clockOn:false,seenVersion:null};
+let hover=-1,hintCol=null,hintBusy=false,cpuBusy=false,animating=false,dropAt=-1;
+const engine=FG.engine($('engineSrc').textContent),evalEngine=FG.engine($('engineSrc').textContent);
+FG.sound.set(()=>S.sound);
+const save=()=>FG.save(KEY,S);
+const allPlayers=()=>FG.players().concat(CPUS);
+const pById=id=>allPlayers().find(p=>p.id===id);
+const pname=id=>{const p=pById(id);return p?p.name:'?';};
+const nameOf=col=>pname(S.match[col]);
+const cpuLv=col=>{const c=CPUS.find(p=>p.id===S.match[col]);return c?c.lvl:null;};
+const vsCPU=()=>!!cpuLv('w')!==!!cpuLv('b');
+const th=()=>THEMES[S.theme]||THEMES.sunset;
+const ico=col=>(th().ico&&th().ico[col])||'';
+const stOf=g=>({board:g.board,turn:g.turn,moves:g.moves});
+
+/* ---------- who's winning ---------- */
+let evKey=null,evP=.5;
+function setBar(p){
+  const bar=$('evalBar');bar.style.setProperty('--evA','var(--wpc)');bar.style.setProperty('--evB','var(--bpc)');
+  $('evFill').style.width=(p*100).toFixed(1)+'%';
+  $('evL').textContent=`${nameOf('w')} ${Math.round(p*100)}%`;$('evR').textContent=`${Math.round((1-p)*100)}% ${nameOf('b')}`;
+}
+function updateEval(){
+  const bar=$('evalBar');bar.hidden=!S.showEval;if(!S.showEval)return;
+  const g=S.game;
+  if(g.result){evP=g.result.winner==='w'?1:g.result.winner==='b'?0:.5;evKey=g;setBar(evP);return;}
+  if(!g.moves)evP=.5;
+  setBar(evP);
+  if(evKey===g||!g.moves){evKey=g;return;}
+  evKey=g;
+  evalEngine.ask(stOf(g),'eval',m=>{
+    if(S.game!==g||!m||m.score==null)return;const sc=m.score*(g.turn==='w'?1:-1);
+    evP=Math.abs(sc)>90000?(sc>0?.97:.03):1/(1+Math.exp(-sc/150));setBar(evP);});
+}
+
+/* ---------- rendering ---------- */
+function applyTheme(){
+  const t=th(),r=document.documentElement.style;
+  r.setProperty('--frame',t.frame);r.setProperty('--hole',t.hole);
+  r.setProperty('--wpc',t.w[0]);r.setProperty('--whi',t.w[1]);r.setProperty('--wedge',t.w[2]);
+  r.setProperty('--bpc',t.b[0]);r.setProperty('--bhi',t.b[1]);r.setProperty('--bedge',t.b[2]);
+}
+const discs=col=>S.game.board.filter(x=>x===E.pieceOf(col)).length;
+function cardHTML(col){
+  const g=S.game,st=FG.record(S.results,S.match[col]);let pill='';
+  if(g.result){if(g.result.winner===col)pill='<span class="pill">Winner 🏆</span>';}
+  else if(g.turn===col)pill=`<span class="pill">${cpuLv(col)?'Thinking…':'Your move'}</span>`;
+  return`<span class="tok ${col}">${ico(col)}</span><div class="info"><div class="nm">${esc(nameOf(col))}</div><div class="sub">${esc(th().teams[col])} · ${st.w}W ${st.l}L${st.d?' '+st.d+'D':''} · ${discs(col)} discs</div></div>
+    <span class="clk" data-clk="${col}">⏱ ${fmtT(S.clock[col])}</span>${pill}`;
+}
+function discHTML(col,extra,style){return`<span class="disc ${col}${extra||''}"${style?` style="${style}"`:''}>${ico(col)?`<span class="ico">${ico(col)}</span>`:''}</span>`;}
+function render(){
+  const g=S.game,line=new Set(g.line||[]),canPlay=!g.result&&!cpuLv(g.turn)&&!animating;
+  if(hintCol&&hintCol.moves!==g.moves)hintCol=null;
+  const showCol=canPlay?(hover>=0?hover:hintCol?hintCol.col:-1):-1;
+  const ghostRow=showCol>=0?E.dropRow(g.board,showCol):-1;
+  let h='';
+  for(let i=0;i<42;i++){
+    const r=Math.floor(i/7),c=i%7,v=g.board[i],cls=['cell'];
+    if(c===showCol)cls.push('col-hi');
+    let inner='';
+    if(v){const col=v===1?'w':'b',ex=(line.has(i)?' win':'')+(i===g.last&&!g.line?' last':'')+(i===dropAt?' drop':'');
+      inner=discHTML(col,ex,i===dropAt?`--r:${r};--dt:${.28+r*.05}s`:'');}
+    else if(r===ghostRow&&c===showCol)inner=discHTML(g.turn,hintCol&&hintCol.col===c?' hintd':' ghost');
+    h+=`<button class="${cls.join(' ')}" data-c="${c}" aria-label="Column ${c+1}">${inner}</button>`;
+  }
+  $('board').innerHTML=h;dropAt=-1;
+  const v=vsCPU()&&cpuLv('w')?'b':'w';   // the human sits at the bottom
+  $('bottomCard').innerHTML=cardHTML(v);$('topCard').innerHTML=cardHTML(E.oppOf(v));
+  $('bottomCard').classList.toggle('active',!g.result&&g.turn===v);$('topCard').classList.toggle('active',!g.result&&g.turn!==v);
+  const tb=$('turnBar');let cls='turnbar',tm,ts,tc=g.result&&g.result.winner?g.result.winner:g.turn;
+  if(g.result){cls+=' done';tm=g.result.winner?`${nameOf(g.result.winner)} wins! 🏆`:"It's a draw 🤝";ts=g.result.why;}
+  else if(cpuLv(g.turn)){tm=`${nameOf(g.turn)} is thinking…`;ts=`Disc ${g.moves+1} of 42`;}
+  else{tm=`${nameOf(g.turn)}'s move`;ts=`${th().teams[g.turn]} · Disc ${g.moves+1} of 42`;}
+  tb.className=cls;
+  tb.innerHTML=`<span class="tok ${tc}" style="width:38px;height:38px;font-size:22px">${ico(tc)}</span><div class="btxt"><div class="bmain">${esc(tm)}</div><div class="bsub">${esc(ts)} · <span data-clk="t">⏱ ${fmtT(S.clock.w+S.clock.b)}</span></div></div>`+
+    ((!g.result&&vsCPU()&&!cpuLv(g.turn))?`<button class="hintbtn" id="hintBtn"${hintBusy?' disabled':''}>💡 ${hintBusy?'…':'Hint'}</button>`:'');
+  $('undoBtn').disabled=!S.hist.length;
+  updateEval();layout();
+  setTimeout(scheduleCPU,0);
+}
+const landQ=matchMedia('(orientation:landscape) and (min-width:600px)');
+function layout(){
+  const st=$('stage'),app=$('app'),port=!landQ.matches,W=st.clientWidth;let H;
+  if(port){const cs=getComputedStyle(app),inner=app.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    const tb=$('turnBar');tb.hidden=false;const bh=tb.offsetHeight+10;
+    H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-document.querySelector('.controls').offsetHeight-40-($('evalBar').hidden?0:$('evalBar').offsetHeight+10);
+    if(H-bh>=W*6/7)H-=bh;else tb.hidden=true;
+    st.style.height=Math.max(180,Math.floor(Math.min(W*6/7,H)))+'px';}
+  else{st.style.height='';$('turnBar').hidden=false;}
+  H=st.clientHeight;const bw=Math.max(200,Math.floor(Math.min(W,H*7/6))),bh=Math.floor(bw*6/7);
+  const w=$('wrap');w.style.width=bw+'px';w.style.height=bh+'px';w.style.setProperty('--s',(bw*.9/7)+'px');
+}
+if(window.ResizeObserver)new ResizeObserver(()=>layout()).observe($('stage'));
+addEventListener('resize',layout);
+
+/* ---------- moves ---------- */
+function doMove(c){
+  const g=S.game;if(g.result||animating)return;
+  const n=E.play(g,c);if(!n)return;
+  hover=-1;hintCol=null;
+  S.hist.push(g);if(S.hist.length>60)S.hist.shift();
+  S.game=Object.assign(n,{result:null});S.clockOn=true;dropAt=n.last;animating=true;
+  FG.sound.sfx.tap();
+  render();save();
+  const r=Math.floor(n.last/7),dt=(.28+r*.05)*780;
+  setTimeout(()=>{FG.sound.sfx.move();},dt);
+  setTimeout(()=>{animating=false;
+    if(n.line)endGame(g.turn,'Four in a row');
+    else if(n.full)endGame(null,'The board is full');
+    else render();
+  },dt+120);
+}
+function endGame(winner,why){
+  const g=S.game;if(g.result)return;
+  engine.cancel();cpuBusy=false;
+  g.result={winner,why};recordResult(g);save();render();
+  if(winner)FG.sound.sfx.win();else FG.sound.sfx.draw();
+  setTimeout(showOver,winner?900:400);
+}
+const colOf=e=>{const t=e.target.closest&&e.target.closest('.cell');return t?+t.dataset.c:-1;};
+$('board').addEventListener('click',e=>{
+  const g=S.game;if(g.result||animating||cpuLv(g.turn))return;
+  const c=colOf(e);if(c<0)return;
+  if(E.dropRow(g.board,c)<0){FG.toast('That column is full');return;}
+  doMove(c);
+});
+$('board').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const c=colOf(e);if(c!==hover){hover=c;render();}});
+$('board').addEventListener('pointerleave',()=>{if(hover>=0){hover=-1;render();}});
+function scheduleCPU(){
+  const g=S.game,lv=cpuLv(g.turn);
+  if(cpuBusy||g.result||!lv||animating||FG.overlayOpen())return;
+  cpuBusy=true;const g0=g,t0=Date.now();
+  engine.ask(stOf(g),lv,mv=>{
+    setTimeout(()=>{cpuBusy=false;
+      if(S.game!==g0||!mv)return;
+      if(FG.overlayOpen()){setTimeout(scheduleCPU,400);return;}
+      doMove(mv.col);
+    },Math.max(0,600-(Date.now()-t0)));
+  });
+}
+setInterval(()=>{if(!cpuBusy)scheduleCPU();},600);
+$('turnBar').addEventListener('click',e=>{
+  if(!e.target.closest('#hintBtn')||hintBusy)return;
+  const g0=S.game;hintBusy=true;render();
+  engine.ask(stOf(g0),'hint',mv=>{hintBusy=false;
+    if(S.game===g0&&mv)hintCol={col:mv.col,moves:g0.moves};render();});
+});
+function undo(){
+  if(!S.hist.length||animating)return;
+  engine.cancel();cpuBusy=false;hintBusy=false;hintCol=null;
+  const g=S.game;if(g.result)unrecord(g);
+  S.game=S.hist.pop();
+  if(vsCPU()&&cpuLv(S.game.turn)&&S.hist.length)S.game=S.hist.pop();
+  FG.hide('overOv');save();render();FG.sound.tone(330,.08,'triangle',.08);
+}
+function newRound(swap){
+  engine.cancel();cpuBusy=false;hintBusy=false;hintCol=null;
+  if(swap)S.match={w:S.match.b,b:S.match.w};
+  S.game=newGame();S.hist=[];S.clock={w:0,b:0};S.clockOn=false;save();render();
+}
+
+/* ---------- results ---------- */
+function recordResult(g){
+  const r={id:'g'+Date.now().toString(36),at:Date.now(),ps:[S.match.w,S.match.b],w:S.match.w,b:S.match.b,
+    win:g.result.winner?S.match[g.result.winner]:null,winSide:g.result.winner,why:g.result.why,moves:g.moves,time:{w:S.clock.w,b:S.clock.b}};
+  S.results.push(r);g.recId=r.id;
+}
+function unrecord(g){if(g.recId)S.results=S.results.filter(r=>r.id!==g.recId);}
+function detailFor(id){
+  const o={time:0,discs:0,fastest:null,beatHard:0};
+  for(const r of S.results){const side=r.w===id?'w':r.b===id?'b':null;if(!side)continue;
+    const mine=side==='w'?Math.ceil(r.moves/2):Math.floor(r.moves/2);o.time+=r.time[side]||0;o.discs+=mine;
+    if(r.winSide===side&&r.why==='Four in a row'&&(o.fastest===null||mine<o.fastest))o.fastest=mine;
+    if(r.winSide===side&&(r.w==='cpu-h'||r.b==='cpu-h'))o.beatHard++;}
+  return o;
+}
+
+/* ---------- overlays ---------- */
+function showOver(){
+  const g=S.game,r=g.result;if(!r)return;
+  const info=` ${g.moves} discs · ${fmtT(S.clock.w+S.clock.b)}.`;
+  if(r.winner){
+    const lw=cpuLv(r.winner),ll=cpuLv(E.oppOf(r.winner)),li=CPUS.findIndex(p=>p.id===S.match[E.oppOf(r.winner)]);
+    let extra='';
+    if(ll&&li<CPUS.length-1)extra=` Ready for ${CPUS[li+1].name}?`;else if(ll)extra=' You beat the Hard computer! 🌟';else if(lw)extra=' Tip: watch for lines of three and block them.';
+    $('overIcon').textContent=lw?'🤖':'🏆';$('overTitle').textContent=`${nameOf(r.winner)} wins!`;
+    $('overText').textContent=r.why+'.'+info+extra;if(!lw)FG.confetti();
+  }else{$('overIcon').textContent='🤝';$('overTitle').textContent="It's a draw";$('overText').textContent=r.why+'.'+info;}
+  $('againSameSub').textContent=`${nameOf('w')} goes first`;$('againSwapSub').textContent=`${nameOf('b')} goes first`;
+  FG.show('overOv');
+}
+$('againSameBtn').onclick=()=>{FG.hide('overOv');newRound(false);};
+$('againSwapBtn').onclick=()=>{FG.hide('overOv');newRound(true);};
+$('seeBoardBtn').onclick=()=>FG.hide('overOv');
+$('overUndoBtn').onclick=undo;
+$('overHomeBtn').onclick=()=>{FG.hide('overOv');openHome();};
+$('overRankBtn').onclick=()=>{FG.hide('overOv');openRank();};
+$('undoBtn').onclick=undo;
+$('resetBtn').onclick=()=>{
+  const g=S.game,live=!g.result&&g.moves>0;$('endBox').hidden=!live;
+  $('resignW').textContent=`${nameOf('w')} gives up`;$('resignB').textContent=`${nameOf('b')} gives up`;
+  $('resignW').hidden=!!cpuLv('w');$('resignB').hidden=!!cpuLv('b');FG.show('resetOv');};
+$('resignW').onclick=()=>{FG.hide('resetOv');S.hist.push(S.game);S.game=Object.assign({},S.game);endGame('b',`${nameOf('w')} gave up`);};
+$('resignB').onclick=()=>{FG.hide('resetOv');S.hist.push(S.game);S.game=Object.assign({},S.game);endGame('w',`${nameOf('b')} gave up`);};
+$('resetSameBtn').onclick=()=>{FG.hide('resetOv');newRound(false);};
+$('resetSwapBtn').onclick=()=>{FG.hide('resetOv');newRound(true);};
+$('resetCancelBtn').onclick=()=>FG.hide('resetOv');
+FG.setupScreen({fsBtn:'fsBtn',exitBtn:'exitBtn',autoRow:'autoFullRow',autoFull:()=>S.autoFull,onExit:save});
+
+/* ---------- home ---------- */
+let draft=null,delArmed=null;
+const started=()=>S.game.moves>0&&!S.game.result;
+function renderMatch(){
+  const opt=list=>list.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  const html=`<optgroup label="Players">${opt(FG.players())}</optgroup><optgroup label="Computer">${opt(CPUS)}</optgroup>`;
+  $('selW').innerHTML=html;$('selB').innerHTML=html;$('selW').value=draft.w;$('selB').value=draft.b;
+  $('tagW').textContent=th().teams.w+' · goes first';$('tagB').textContent=th().teams.b;
+  $('matchHint').hidden=!(started()&&(draft.w!==S.match.w||draft.b!==S.match.b));
+}
+function renderRoster(){
+  const ps=FG.players();$('pCount').textContent=ps.length;
+  $('roster').innerHTML=ps.map(p=>{const st=FG.record(S.results,p.id);
+    return`<li><input data-id="${p.id}" value="${esc(p.name)}" maxlength="14" aria-label="Player name"><span class="rec">${st.w}W ${st.l}L ${st.d}D</span>
+      <button class="del${delArmed===p.id?' armed':''}" data-del="${p.id}" aria-label="Remove ${esc(p.name)}">${delArmed===p.id?'Remove?':'✕'}</button></li>`;}).join('');
+}
+function renderHome(){
+  renderMatch();renderRoster();
+  $('themeGrid').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button class="tcard${k===S.theme?' on':''}" data-k="${k}"><span class="tn">${t.label}</span><span class="tstrip" style="background:${t.frame}">${
+    [0,1,2,3].map(i=>{const s=i%2?'b':'w';return`<i style="background:${t[s][0]}">${t.ico?t.ico[s]:''}</i>`;}).join('')}</span></button>`).join('');
+  $('soundInput').checked=!!S.sound;$('evalInput').checked=!!S.showEval;$('autoFullInput').checked=!!S.autoFull;
+  $('newsList').innerHTML=FG.newsHTML(CHANGELOG);
+  const fresh=S.seenVersion&&S.seenVersion!==APP_VERSION;$('newsTag').textContent=fresh?'New':'v'+APP_VERSION;$('newsTag').classList.toggle('new',!!fresh);
+  $('startBtn').textContent=S.game.moves>0?'Start new game':'Start playing';
+}
+function openHome(){draft={w:S.match.w,b:S.match.b};delArmed=null;renderHome();FG.show('homeOv');
+  if(S.seenVersion!==APP_VERSION){if(S.seenVersion)$('newsBox').open=true;S.seenVersion=APP_VERSION;save();}}
+function applyDraft(){if(!started()){S.match={w:draft.w,b:draft.b};save();render();}renderMatch();}
+function pickSide(side,val){const o=side==='w'?'b':'w';if(val===draft[o])draft[o]=draft[side];draft[side]=val;
+  if(CPUS.some(c=>c.id===draft.w)&&CPUS.some(c=>c.id===draft.b))draft[o]=FG.players()[0].id;applyDraft();}
+$('selW').addEventListener('change',e=>pickSide('w',e.target.value));
+$('selB').addEventListener('change',e=>pickSide('b',e.target.value));
+$('swapBtn').onclick=()=>{draft={w:draft.b,b:draft.w};applyDraft();};
+$('themeGrid').addEventListener('click',e=>{const b=e.target.closest('.tcard');if(!b)return;S.theme=b.dataset.k;applyTheme();save();renderHome();render();});
+$('soundInput').addEventListener('change',e=>{S.sound=e.target.checked;save();if(S.sound)FG.sound.sfx.move();});
+$('evalInput').addEventListener('change',e=>{S.showEval=e.target.checked;save();render();});
+$('autoFullInput').addEventListener('change',e=>{S.autoFull=e.target.checked;save();});
+$('roster').addEventListener('input',e=>{const id=e.target.dataset.id;if(!id)return;FG.renamePlayer(id,e.target.value);render();renderMatch();});
+$('roster').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
+  if(FG.players().length<=2){b.textContent='Need 2';setTimeout(renderRoster,1200);return;}
+  if(delArmed!==id){delArmed=id;renderRoster();return;}
+  FG.removePlayer(id);delArmed=null;const first=FG.players()[0].id,second=FG.players()[1].id;
+  for(const o of[S.match,draft]){if(o.w===id)o.w=o.b===first?second:first;if(o.b===id)o.b=o.w===first?second:first;}
+  save();render();renderHome();});
+function addPlayer(){const v=$('newName').value.trim();if(!v){$('newName').focus();return;}FG.addPlayer(v);$('newName').value='';renderRoster();renderMatch();}
+$('addBtn').onclick=addPlayer;$('newName').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer();});
+$('startBtn').onclick=()=>{S.match={w:draft.w,b:draft.b};FG.hide('homeOv');newRound(false);};
+$('backBtn').onclick=()=>{FG.hide('homeOv');render();};
+$('menuBtn').onclick=openHome;
+
+/* ---------- ranking ---------- */
+let rankTab='rank',clearArmed=false;
+function renderRank(){
+  document.querySelectorAll('#rankTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===rankTab));
+  const rows=FG.players().concat(CPUS.filter(c=>FG.record(S.results,c.id).games>0)).map(p=>({p,st:FG.record(S.results,p.id),d:detailFor(p.id)}))
+    .sort((a,b)=>b.st.pts-a.st.pts||b.st.pct-a.st.pct||b.st.games-a.st.games);
+  let h='';
+  if(!S.results.length)h='<div class="empty">No finished games yet. Win, lose or draw a game and it shows up here.</div>';
+  else if(rankTab==='rank')h=`<div class="tscroll"><table class="rank"><thead><tr><th>#</th><th>Player</th><th>Games</th><th>Wins</th><th>Losses</th><th>Draws</th><th>Win %</th><th>Points</th></tr></thead><tbody>${
+    rows.map((r,i)=>`<tr class="${i===0&&r.st.games?'top1':''}"><td>${r.st.games?(['🥇','🥈','🥉'][i]||i+1):'–'}</td><td class="nm">${esc(r.p.name)}</td><td>${r.st.games}</td><td>${r.st.w}</td><td>${r.st.l}</td><td>${r.st.d}</td><td>${r.st.games?r.st.pct+'%':'–'}</td><td class="pts">${r.st.pts}</td></tr>`).join('')}</tbody></table></div><p class="hint">Points: win = 1, draw = ½.</p>`;
+  else if(rankTab==='stats')h=`<div class="tscroll"><table class="rank"><thead><tr><th></th><th>Player</th><th>Time played</th><th>Discs dropped</th><th>Fastest win</th><th>Beat CPU Hard</th></tr></thead><tbody>${
+    rows.map(r=>`<tr><td></td><td class="nm">${esc(r.p.name)}</td><td>${fmtT(r.d.time)}</td><td>${r.d.discs}</td><td>${r.d.fastest===null?'–':r.d.fastest+' discs'}</td><td>${r.p.lvl?'–':r.d.beatHard}</td></tr>`).join('')}</tbody></table></div>`;
+  else h='<ul class="glist">'+S.results.slice().reverse().slice(0,50).map(g=>{const d=new Date(g.at);
+    const when=d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+    return`<li><span class="gt">${esc(pname(g.w))} vs ${esc(pname(g.b))}</span><span class="gm">${g.win?esc(pname(g.win))+' won':'Draw'} · ${g.moves} discs · ${fmtT(g.time.w+g.time.b)} · ${when}</span></li>`;}).join('')+'</ul>';
+  $('rankBody').innerHTML=h;$('rankFoot').textContent=`${S.results.length} ${S.results.length===1?'game':'games'} saved on this device`;
+  clearArmed=false;$('clearHistBtn').textContent='Clear all results';
+}
+function openRank(){rankTab='rank';renderRank();FG.show('rankOv');}
+$('rankBtn').onclick=openRank;
+$('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rankTab=b.dataset.tab;renderRank();});
+$('rankClose').onclick=()=>{FG.hide('rankOv');render();};
+$('clearHistBtn').onclick=()=>{if(!clearArmed){clearArmed=true;$('clearHistBtn').textContent='Tap again to clear everything';return;}S.results=[];if(S.game.result)S.game.recId=null;save();renderRank();render();};
+
+/* ---------- clock ---------- */
+FG.clock(()=>S.clockOn&&!S.game.result,d=>{
+  if(d){S.clock[S.game.turn]+=d;}
+  document.querySelectorAll('[data-clk]').forEach(el=>{const k=el.dataset.clk;el.textContent='⏱ '+fmtT(k==='t'?S.clock.w+S.clock.b:S.clock[k]);});
+});
+setInterval(()=>{if(S.clockOn&&!S.game.result)save();},5000);
+$('board').addEventListener('pointerdown',()=>{if(S.game.moves>0)S.clockOn=true;});
+
+/* ---------- boot ---------- */
+const saved=FG.load(KEY,null);let first=!saved||!saved.game;
+if(!first)S=Object.assign(S,saved);
+const ps=FG.players();
+if(!S.match||!pById(S.match.w)||!pById(S.match.b))S.match={w:ps[0].id,b:ps[1].id};
+if(!S.game)S.game=newGame();
+if(first)S.seenVersion=APP_VERSION;
+if(location.protocol.startsWith('http'))$('hubLink').hidden=false;
+applyTheme();render();
+openHome();
+})();
+</script>

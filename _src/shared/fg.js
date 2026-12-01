@@ -72,6 +72,17 @@ const FG=(function(){
   const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
   function exitFS(){try{if(isFS())(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}
   function enterFS(){try{const r=reqFS.call(root,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+  /* goodbye screen: leaves full screen, tries to close, and tells how to close the app */
+  function goodbye(onBack){
+    exitFS();let b=$('fgBye');
+    if(!b){b=document.createElement('div');b.id='fgBye';b.className='bye';b.setAttribute('role','dialog');
+      b.innerHTML='<div><div class="wave" aria-hidden="true">👋</div><h2>See you soon!</h2><p>Everything is saved on this device. You can close the app now.</p><p class="how"></p><button class="btn" data-nofs>Back to the games</button></div>';
+      document.body.appendChild(b);}
+    const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+    b.querySelector('.how').textContent=appMode?(ios?'Swipe up from the bottom of the screen to close it.':and?'Swipe up, or tap the square button, to close it.':''):(ios?'Close this Safari tab when you are done.':'Close this tab when you are done.');
+    b.querySelector('button').onclick=()=>{b.hidden=true;if(onBack)onBack();};
+    b.hidden=false;setTimeout(()=>{try{window.close();}catch(e){}},250);
+  }
   function setupScreen(o){
     // o: {fsBtn, exitBtn, autoFull:()=>bool, onExit:()=>void, autoRow}
     let leaving=false,last=0;
@@ -84,8 +95,7 @@ const FG=(function(){
     const hl=$('hubLink');if(embedded&&hl)hl.addEventListener('click',e=>{e.preventDefault();if(o.onExit)o.onExit();window.parent.postMessage('fg:home',location.origin);});
     if(o.exitBtn)$(o.exitBtn).onclick=()=>{
       if(embedded){if(o.onExit)o.onExit();window.parent.postMessage('fg:exit',location.origin);return;}
-      leaving=true;if(o.onExit)o.onExit();exitFS();try{window.close();}catch(e){}
-      setTimeout(()=>{toast('Game saved 👋 You can close this tab now.',3500);leaving=false;},350);
+      leaving=true;if(o.onExit)o.onExit();goodbye(()=>{leaving=false;});
     };
     let wl=null;
     const keep=async()=>{try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}};
@@ -116,6 +126,6 @@ const FG=(function(){
     };
   }
 
-  return{embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
+  return{goodbye,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
     sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,engine,appMode};
 })();

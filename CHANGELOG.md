@@ -1,5 +1,9 @@
 # Changelog
 
+## 1 Dec 2026 (night)
+- **Three new games**: **Four in a Row 1.0** (2 players or CPU Easy/Medium/Hard, hints, who's winning bar, ranking), **Minesweeper 1.0** (Easy/Medium/Hard, safe first dig, flag mode and press-and-hold, best times per player, one Undo after a mine) and **Block Drop 1.0** (falling gem blocks, levels, touch buttons and gestures, high scores per player).
+- **Hub**: clear **Exit** button that leaves full screen and shows a goodbye screen; the Exit button inside every game does the same. New Records card with Minesweeper best times and Block Drop high scores.
+
 ## 1 Dec 2026 (evening)
 - **Chess 1.3** and **Checkers 1.1**: who's winning bar under the board.
 - Games open on their Home screen; inside Family Games, full screen stays on while switching games.

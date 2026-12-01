@@ -179,6 +179,14 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;max-width:min(92vw,520px);
   background:var(--ink);color:var(--bg);font-weight:800;padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);text-align:center;animation:toastIn .25s ease-out}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-10px)}}
+/* goodbye screen shown by Exit */
+.bye{position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;color:#fff;background:linear-gradient(135deg,#1d2950,#3b5296);
+  padding:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
+.bye .wave{font-family:var(--f-emoji);font-size:5rem;line-height:1;animation:bob 1.6s ease-in-out infinite}
+.bye h2{margin:12px 0 6px;font:900 clamp(2rem,7vw,3rem)/1.05 var(--f-head)}
+.bye p{margin:0 auto;max-width:34ch;opacity:.9;line-height:1.45}
+.bye .how{margin-top:14px;font-size:.9rem;opacity:.8}
+.bye .btn{margin-top:22px;background:#fff;color:#1d2950;padding:14px 22px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
 
 /* treasure trail layout: player chips, board, dice bar, controls */
@@ -413,6 +421,17 @@ const FG=(function(){
   const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
   function exitFS(){try{if(isFS())(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}
   function enterFS(){try{const r=reqFS.call(root,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+  /* goodbye screen: leaves full screen, tries to close, and tells how to close the app */
+  function goodbye(onBack){
+    exitFS();let b=$('fgBye');
+    if(!b){b=document.createElement('div');b.id='fgBye';b.className='bye';b.setAttribute('role','dialog');
+      b.innerHTML='<div><div class="wave" aria-hidden="true">👋</div><h2>See you soon!</h2><p>Everything is saved on this device. You can close the app now.</p><p class="how"></p><button class="btn" data-nofs>Back to the games</button></div>';
+      document.body.appendChild(b);}
+    const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+    b.querySelector('.how').textContent=appMode?(ios?'Swipe up from the bottom of the screen to close it.':and?'Swipe up, or tap the square button, to close it.':''):(ios?'Close this Safari tab when you are done.':'Close this tab when you are done.');
+    b.querySelector('button').onclick=()=>{b.hidden=true;if(onBack)onBack();};
+    b.hidden=false;setTimeout(()=>{try{window.close();}catch(e){}},250);
+  }
   function setupScreen(o){
     // o: {fsBtn, exitBtn, autoFull:()=>bool, onExit:()=>void, autoRow}
     let leaving=false,last=0;
@@ -425,8 +444,7 @@ const FG=(function(){
     const hl=$('hubLink');if(embedded&&hl)hl.addEventListener('click',e=>{e.preventDefault();if(o.onExit)o.onExit();window.parent.postMessage('fg:home',location.origin);});
     if(o.exitBtn)$(o.exitBtn).onclick=()=>{
       if(embedded){if(o.onExit)o.onExit();window.parent.postMessage('fg:exit',location.origin);return;}
-      leaving=true;if(o.onExit)o.onExit();exitFS();try{window.close();}catch(e){}
-      setTimeout(()=>{toast('Game saved 👋 You can close this tab now.',3500);leaving=false;},350);
+      leaving=true;if(o.onExit)o.onExit();goodbye(()=>{leaving=false;});
     };
     let wl=null;
     const keep=async()=>{try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}};
@@ -457,7 +475,7 @@ const FG=(function(){
     };
   }
 
-  return{embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
+  return{goodbye,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
     sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,engine,appMode};
 })();
 

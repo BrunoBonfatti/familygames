@@ -1,6 +1,6 @@
 # Family Games
 
-Chess, Checkers and Treasure Trail for the family. Works offline once opened, and each game installs as an app.
+Six games for the family: Chess, Checkers, Treasure Trail, Four in a Row, Minesweeper and Block Drop. Works offline once opened, and each game installs as an app.
 
 Play at **https://brunobonfatti.github.io/familygames/**
 
@@ -10,6 +10,9 @@ Play at **https://brunobonfatti.github.io/familygames/**
 | `/familygames/chess/` | Chess (themes, 3D, CPU levels) |
 | `/familygames/checkers/` | Checkers (Brazilian and English rules, CPU) |
 | `/familygames/treasure/` | Treasure Trail dice race (2 to 4 players, CPU) |
+| `/familygames/four/` | Four in a Row (2 players or CPU) |
+| `/familygames/mines/` | Minesweeper (best times per player) |
+| `/familygames/blocks/` | Block Drop falling blocks (high scores) |
 
 ## Editing
 

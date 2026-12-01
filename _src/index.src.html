@@ -20,7 +20,18 @@ body{overflow:auto}
 .game.soon{background:var(--surface);color:var(--muted);border:2px dashed var(--line);box-shadow:none;place-content:center;text-align:center;min-height:150px}
 .game.soon h2{font-size:1.2rem;color:var(--ink)}
 .lb td.tot{font-weight:900}
-.fsbtn{position:absolute;top:14px;right:14px;z-index:2;border:0;border-radius:12px;padding:8px 12px;font-weight:800;font-size:.85rem;color:#fff;background:rgba(255,255,255,.16)}
+.herobtns{position:absolute;top:14px;right:14px;z-index:2;display:flex;gap:8px}
+.herobtns button{border:0;border-radius:12px;padding:9px 13px;font-weight:800;font-size:.88rem;color:#fff;background:rgba(255,255,255,.16)}
+.herobtns .exitbtn{background:#fff;color:#1d2950;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.herobtns .exitbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hero h1{padding-right:0}
+@media (max-width:520px){.hero{padding-top:64px}}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.recs h3{margin:0 0 6px;font:800 1rem var(--f-head);display:flex;gap:6px;align-items:center}
+.mini{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+.mini th,.mini td{padding:7px 6px;text-align:right;border-top:1px solid var(--line)}
+.mini th:first-child,.mini td:first-child{text-align:left}
+.mini th{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
 .gameframe{position:fixed;inset:0;z-index:100;width:100%;height:100%;border:0;background:var(--bg)}
 body.ingame{overflow:hidden}
 .lb .gcol{font-family:var(--f-emoji)}
@@ -28,8 +39,8 @@ body.ingame{overflow:hidden}
 
 <main class="hub">
   <header class="hero">
-    <button class="fsbtn" id="fsBtn" data-nofs hidden>⛶ Full screen</button>
-    <div class="heroArt" aria-hidden="true"><span>♟️</span><span>🔴</span><span>🎲</span><span>💰</span><span>🏆</span></div>
+    <div class="herobtns"><button id="fsBtn" data-nofs hidden>⛶ Full screen</button><button class="exitbtn" id="hubExit" data-nofs><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg>Exit</button></div>
+    <div class="heroArt" aria-hidden="true"><span>♟️</span><span>🔴</span><span>🟠</span><span>💣</span><span>💎</span></div>
     <h1>Family Games</h1>
     <p>Pick a game. Everything works without internet, and every game remembers your players and wins on this device.</p>
   </header>
@@ -37,6 +48,10 @@ body.ingame{overflow:hidden}
   <section class="hcard">
     <h2 class="htitle">Family leaderboard</h2>
     <div id="lb"></div>
+  </section>
+  <section class="hcard" id="recBox" hidden>
+    <h2 class="htitle">Records</h2>
+    <div class="recs" id="recs"></div>
   </section>
   <details class="hcard" id="playersBox">
     <summary class="htitle">Players <span class="count" id="pCount"></span></summary>
@@ -55,7 +70,6 @@ body.ingame{overflow:hidden}
   </details>
 </main>
 
-
 <script>
 /*@include shared/fg.js*/
 </script>
@@ -72,8 +86,18 @@ const GAMES=[
    wins:(s,id)=>(s.results||[]).filter(r=>r.win===id).length,games:(s,id)=>(s.results||[]).filter(r=>r.ps.includes(id)).length},
   {id:'treasure',name:'Treasure Trail',path:'treasure/',icons:['🎲','💰'],blurb:'Roll the dice and race to the treasure. Dolphins help, sharks don\'t!',
    bg:'linear-gradient(135deg,#06425f,#1aa3a3)',key:'family-treasure-v1',
-   wins:(s,id)=>(s.results||[]).filter(r=>r.win===id).length,games:(s,id)=>(s.results||[]).filter(r=>r.ps.includes(id)).length}
+   wins:(s,id)=>(s.results||[]).filter(r=>r.win===id).length,games:(s,id)=>(s.results||[]).filter(r=>r.ps.includes(id)).length},
+  {id:'four',name:'Four in a Row',path:'four/',icons:['🟠','🟢'],blurb:'Drop your discs and line up four before the other side does.',
+   bg:'linear-gradient(135deg,#3d2352,#e0614a)',key:'family-four-v1',
+   wins:(s,id)=>(s.results||[]).filter(r=>r.win===id).length,games:(s,id)=>(s.results||[]).filter(r=>r.ps.includes(id)).length},
+  {id:'mines',name:'Minesweeper',path:'mines/',icons:['💣','🚩'],blurb:'Clear the field without digging up a mine. Beat your best time.',
+   bg:'linear-gradient(135deg,#1f4d2b,#6fae3a)',key:'family-mines-v1',solo:true,
+   games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
+  {id:'blocks',name:'Block Drop',path:'blocks/',icons:['💎','✨'],blurb:'Turn and slide the falling gem blocks. Fill a row to make it sparkle away.',
+   bg:'linear-gradient(135deg,#1a1446,#ff5d8f)',key:'family-blocks-v1',solo:true,
+   games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length}
 ];
+const VS=GAMES.filter(g=>!g.solo);
 function renderGames(){
   $('games').innerHTML=GAMES.map(g=>{const s=FG.load(g.key,null),n=s&&s.results?s.results.length:0;
     return`<a class="game" href="${g.path}" style="--g:${g.bg}"><div class="gi">${g.icons.map(i=>`<span>${i}</span>`).join('')}</div>
@@ -82,12 +106,27 @@ function renderGames(){
     `<div class="game soon"><h2>More games coming</h2><p>Ask for the next one!</p></div>`;
 }
 function renderLB(){
-  const ps=FG.players(),data=GAMES.map(g=>FG.load(g.key,{})||{});
-  const rows=ps.map(p=>{const per=GAMES.map((g,i)=>g.wins(data[i],p.id)),tot=per.reduce((a,b)=>a+b,0),gp=GAMES.reduce((a,g,i)=>a+g.games(data[i],p.id),0);return{p,per,tot,gp};})
+  renderRecords();
+  const ps=FG.players(),data=VS.map(g=>FG.load(g.key,{})||{});
+  const rows=ps.map(p=>{const per=VS.map((g,i)=>g.wins(data[i],p.id)),tot=per.reduce((a,b)=>a+b,0),gp=VS.reduce((a,g,i)=>a+g.games(data[i],p.id),0);return{p,per,tot,gp};})
     .sort((a,b)=>b.tot-a.tot||b.gp-a.gp);
   if(!rows.some(r=>r.gp)){$('lb').innerHTML='<div class="empty">No games finished yet. Wins from every game add up here.</div>';return;}
-  $('lb').innerHTML=`<div class="tscroll"><table class="rank lb"><thead><tr><th>#</th><th>Player</th>${GAMES.map(g=>`<th>${esc(g.name)}</th>`).join('')}<th>Total wins</th></tr></thead><tbody>${
+  $('lb').innerHTML=`<div class="tscroll"><table class="rank lb"><thead><tr><th>#</th><th>Player</th>${VS.map(g=>`<th>${esc(g.name)}</th>`).join('')}<th>Total wins</th></tr></thead><tbody>${
     rows.map((r,i)=>`<tr class="${i===0&&r.tot?'top1':''}"><td>${r.tot?(['🥇','🥈','🥉'][i]||i+1):'–'}</td><td class="nm">${esc(r.p.name)}</td>${r.per.map(w=>`<td>${w}</td>`).join('')}<td class="tot">${r.tot}</td></tr>`).join('')}</tbody></table></div>`;
+}
+/* solo games: Minesweeper best times and Block Drop high scores */
+function renderRecords(){
+  const ps=FG.players(),m=FG.load('family-mines-v1',{})||{},b=FG.load('family-blocks-v1',{})||{};
+  const mr=(m.results||[]),br=(b.results||[]),D=[['easy','Easy'],['medium','Medium'],['hard','Hard']];
+  const best=(pid,d)=>{let t=null;for(const r of mr)if(r.p===pid&&r.diff===d&&r.won&&!r.helped&&(t===null||r.time<t))t=r.time;return t;};
+  let h='';
+  const mp=ps.filter(p=>mr.some(r=>r.p===p.id));
+  if(mp.length)h+=`<div><h3>💣 Minesweeper best times</h3><div class="tscroll"><table class="mini"><thead><tr><th>Player</th>${D.map(d=>`<th>${d[1]}</th>`).join('')}</tr></thead><tbody>${
+    mp.map(p=>`<tr><td><b>${esc(p.name)}</b></td>${D.map(d=>{const t=best(p.id,d[0]);return`<td>${t==null?'–':FG.fmtT(t)}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  const bp=ps.map(p=>({p,s:br.filter(r=>r.p===p.id).reduce((a,r)=>Math.max(a,r.score),-1)})).filter(x=>x.s>=0).sort((a,c)=>c.s-a.s);
+  if(bp.length)h+=`<div><h3>💎 Block Drop high scores</h3><table class="mini"><thead><tr><th>Player</th><th>Best score</th></tr></thead><tbody>${
+    bp.map((x,i)=>`<tr><td><b>${['🥇 ','🥈 ','🥉 '][i]||''}${esc(x.p.name)}</b></td><td><b>${x.s.toLocaleString()}</b></td></tr>`).join('')}</tbody></table></div>`;
+  $('recs').innerHTML=h;$('recBox').hidden=!h;
 }
 let delArmed=null;
 function renderRoster(){
@@ -108,7 +147,7 @@ addEventListener('pageshow',()=>{renderGames();renderLB();renderRoster();});
 window.FG_SHELL=true;
 const HKEY='family-hub-v1',H=Object.assign({autoFull:true},FG.load(HKEY,{}));
 let frame=null;
-const fsOn=()=>{if(H.autoFull&&FG.canFS&&!FG.appMode&&!FG.isFS())FG.enterFS();};
+const fsOn=()=>{if(byeOpen)return;if(H.autoFull&&FG.canFS&&!FG.appMode&&!FG.isFS())FG.enterFS();};
 function openGame(id,push){
   const g=GAMES.find(x=>x.id===id);if(!g)return;
   if(frame)frame.remove();
@@ -123,7 +162,7 @@ addEventListener('message',e=>{
   if(e.origin!==location.origin)return;
   if(e.data==='fg:home'||e.data==='fg:exit'){
     if(history.state&&history.state.game)history.back();else{closeGame();history.replaceState(null,'',location.pathname);}
-    if(e.data==='fg:exit'){FG.exitFS();setTimeout(()=>FG.toast('Games saved 👋 You can close this tab now.',3500),300);}
+    if(e.data==='fg:exit')goodbye();
   }
 });
 const start=location.hash.slice(1);if(start&&GAMES.some(g=>g.id===start)){history.replaceState({game:start},'',location.href);openGame(start,false);}
@@ -132,6 +171,10 @@ $('fsBtn').onclick=()=>{FG.isFS()?FG.exitFS():FG.enterFS();};
 const syncFs=()=>{$('fsBtn').textContent=FG.isFS()?'⤢ Exit full screen':'⛶ Full screen';};
 document.addEventListener('fullscreenchange',syncFs);document.addEventListener('webkitfullscreenchange',syncFs);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-nofs],#autoFullRow'))return;fsOn();},true);
+/* Exit: leave full screen, try to close, and say goodbye so it is clear the app can be closed */
+let byeOpen=false;
+function goodbye(){byeOpen=true;FG.goodbye(()=>{byeOpen=false;});}
+$('hubExit').onclick=goodbye;
 $('autoFullInput').checked=!!H.autoFull;$('autoFullInput').addEventListener('change',e=>{H.autoFull=e.target.checked;FG.save(HKEY,H);});
 })();
 </script>
