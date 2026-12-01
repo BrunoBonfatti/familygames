@@ -1,0 +1,118 @@
+/* Family Games shared helpers: storage, shared players, ranking, sound, overlays, fullscreen, clock helpers */
+const FG=(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+  const fmtT=ms=>{const t=Math.floor((ms||0)/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`;};
+  function load(key,def){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v==null?def:v;}catch(e){return def;}}
+  function save(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){}}
+  const newId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+  /* shared players: one list for every game on this device */
+  const PKEY='family-players-v1';
+  function playersObj(){
+    let o=load(PKEY,null);
+    if(!o||!Array.isArray(o.players)||o.players.length<2){
+      const c=load('family-chess-v1',null);
+      const list=c&&Array.isArray(c.players)&&c.players.length>=2?c.players.map(p=>({id:p.id,name:p.name})):[{id:'p1',name:'Player 1'},{id:'p2',name:'Player 2'}];
+      o={players:list,removed:(o&&o.removed)||[]};save(PKEY,o);
+    }
+    return o;
+  }
+  const players=()=>playersObj().players;
+  function addPlayer(name){const o=playersObj();const p={id:newId(),name:String(name).trim().slice(0,14)||'Player'};o.players.push(p);save(PKEY,o);return p;}
+  function renamePlayer(id,name){const o=playersObj();const p=o.players.find(x=>x.id===id);if(p){p.name=String(name).trim().slice(0,14)||'Player';save(PKEY,o);}}
+  function removePlayer(id){const o=playersObj();if(o.players.length<=2)return false;o.players=o.players.filter(p=>p.id!==id);if(!o.removed.includes(id))o.removed.push(id);save(PKEY,o);return true;}
+
+  /* ranking from generic results: {ps:[ids], win:id|null} */
+  function record(results,id){
+    let g=0,w=0,l=0,d=0;
+    for(const r of results){if(!r.ps.includes(id))continue;g++;if(r.win==null)d++;else if(r.win===id)w++;else l++;}
+    return{games:g,w,l,d,pts:w+d/2,pct:g?Math.round(w/g*100):0};
+  }
+
+  /* sound */
+  let actx=null,soundOn=()=>true;
+  function ac(){if(!soundOn())return null;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}catch(e){return null;}}
+  function tone(f,d,type,vol,delay){const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();
+    o.type=type||'triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol||.1,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02);}
+  function noise(delay,dur,vol,freq){const a=ac();if(!a)return;const t=a.currentTime+(delay||0),len=Math.floor(a.sampleRate*(dur||.3)),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
+    const s=a.createBufferSource(),g=a.createGain(),f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=freq||900;s.buffer=buf;g.gain.value=vol||.3;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);}
+  const sfx={
+    tap(){tone(700,.04,'sine',.06);},
+    move(){tone(560,.07,'triangle',.12);tone(420,.08,'triangle',.08,.05);},
+    capture(){noise(.05,.3,.32);tone(140,.25,'triangle',.18,.05);},
+    good(){[523,659,784].forEach((f,i)=>tone(f,.14,'triangle',.11,i*.08));},
+    bad(){[392,330,262].forEach((f,i)=>tone(f,.18,'sawtooth',.05,i*.1));},
+    win(){[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.12,.1+i*.13));},
+    draw(){tone(440,.2,'sine',.1,.1);tone(440,.25,'sine',.1,.35);},
+    dice(){for(let i=0;i<6;i++)noise(i*.06,.05,.18,2400);},
+    step(){tone(880,.04,'square',.03);}
+  };
+
+  /* overlays */
+  const show=id=>{$(id).hidden=false;};
+  const hide=id=>{$(id).hidden=true;};
+  const overlayOpen=()=>[...document.querySelectorAll('.overlay')].some(o=>!o.hidden);
+  let toastT=0;
+  function toast(msg,ms){let t=$('fgToast');if(!t){t=document.createElement('div');t.id='fgToast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t);}
+    t.textContent=msg;t.hidden=false;t.style.animation='none';t.offsetWidth;t.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},ms||1800);}
+  function confetti(){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const bits=['🎉','⭐','🏆','✨','🎊'];
+    for(let i=0;i<34;i++){const s=document.createElement('span');s.className='confetti';s.textContent=bits[i%bits.length];
+      s.style.left=Math.random()*100+'vw';s.style.animationDuration=(1.8+Math.random()*1.8)+'s';s.style.animationDelay=Math.random()*.6+'s';
+      document.body.appendChild(s);setTimeout(()=>s.remove(),4500);}
+  }
+
+  /* full screen, exit, keep awake */
+  const root=document.documentElement,reqFS=root.requestFullscreen||root.webkitRequestFullscreen;
+  const appMode=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+  function exitFS(){try{if(isFS())(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}
+  function enterFS(){try{const r=reqFS.call(root,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+  function setupScreen(o){
+    // o: {fsBtn, exitBtn, autoFull:()=>bool, onExit:()=>void, autoRow}
+    let leaving=false,last=0;
+    if(o.fsBtn){if(reqFS&&!appMode)$(o.fsBtn).hidden=false;else $(o.fsBtn).hidden=true;
+      $(o.fsBtn).onclick=()=>{isFS()?exitFS():enterFS();};}
+    if(o.autoRow&&(!reqFS||appMode))$(o.autoRow).hidden=true;
+    const auto=e=>{if(appMode||!reqFS||leaving||isFS()||!o.autoFull()||Date.now()-last<600)return;
+      if(e.target.closest&&e.target.closest('[data-nofs]'))return;last=Date.now();enterFS();};
+    ['pointerup','touchend','click'].forEach(t=>document.addEventListener(t,auto,true));
+    if(o.exitBtn)$(o.exitBtn).onclick=()=>{
+      leaving=true;if(o.onExit)o.onExit();exitFS();try{window.close();}catch(e){}
+      setTimeout(()=>{toast('Game saved 👋 You can close this tab now.',3500);leaving=false;},350);
+    };
+    let wl=null;
+    const keep=async()=>{try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}};
+    document.addEventListener('visibilitychange',keep);document.addEventListener('pointerdown',keep);
+  }
+
+  /* a game clock that pauses when hidden, when a menu is open or after 5 idle minutes */
+  function clock(getRunning,onTick){
+    let lastTick=Date.now(),lastTouch=Date.now();
+    document.addEventListener('pointerdown',()=>{lastTouch=Date.now();},true);
+    setInterval(()=>{const now=Date.now(),d=Math.min(2000,now-lastTick);lastTick=now;
+      const run=!document.hidden&&!overlayOpen()&&now-lastTouch<300000&&getRunning();onTick(run?d:0);},500);
+  }
+
+  /* version history markup */
+  function newsHTML(log){return log.map(c=>`<li><span class="vh">Version ${c.v} <small>${c.date}</small></span><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></li>`).join('');}
+
+  /* engine in a worker built from source text, with a main-thread fallback */
+  function engine(src){
+    let worker=null,main=null,req=0;const cbs={};
+    try{worker=new Worker(URL.createObjectURL(new Blob([src+'\nonmessage=e=>{const d=e.data;let r=null;try{r=think(d.st,d.level);}catch(err){r=null;}postMessage({id:d.id,move:r});};'],{type:'text/javascript'})));
+      worker.onmessage=e=>{const cb=cbs[e.data.id];delete cbs[e.data.id];if(cb)cb(e.data.move);};worker.onerror=()=>{worker=null;};}catch(e){worker=null;}
+    return{
+      ask(st,level,cb){const id=++req;
+        if(worker){cbs[id]=mv=>{if(id===req)cb(mv);};worker.postMessage({id,st,level});return;}
+        setTimeout(()=>{try{main=main||new Function(src+';return think;')();const mv=main(st,level);if(id===req)cb(mv);}catch(e){}},30);},
+      cancel(){req++;}
+    };
+  }
+
+  return{$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
+    sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,engine,appMode};
+})();

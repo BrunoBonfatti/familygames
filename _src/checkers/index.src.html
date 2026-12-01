@@ -1,0 +1,514 @@
+<title>Checkers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*@include ../shared/fg.css*/
+/* checkers board */
+.boardwrap{position:relative}
+.frame{position:absolute;inset:0;box-sizing:border-box;padding:2.2%;border-radius:12px;background:var(--frame);box-shadow:var(--shadow)}
+.board{position:relative;width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:4px;overflow:hidden}
+.sq{position:relative;border:0;padding:0;margin:0;background:var(--lt);min-width:0;min-height:0}
+.sq.dk{background:var(--dk)}
+.sq::before{content:"";position:absolute;inset:0;pointer-events:none}
+.sq.last::before{background:rgba(255,214,64,.38)}
+.sq.sel::before{background:rgba(255,200,0,.6)}
+.sq.hint::before{background:rgba(34,197,94,.55)}
+.dot{position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 3px rgba(0,0,0,.25);pointer-events:none}
+.dot.cap{width:44%;height:44%;background:rgba(255,80,60,.55)}
+.coord{position:absolute;font:700 calc(var(--s)*.16)/1 var(--f-body);pointer-events:none;opacity:.85;color:var(--lt)}
+.coord.f{right:6%;bottom:4%}.coord.r{left:6%;top:5%}
+.layer{position:absolute;inset:0;pointer-events:none}
+.pc{position:absolute;width:12.5%;height:12.5%;display:grid;place-items:center;transition:transform .2s ease-out}
+.disc{position:relative;width:78%;height:78%;border-radius:50%;box-sizing:border-box;
+  background:radial-gradient(circle at 50% 50%,transparent 46%,rgba(0,0,0,.18) 47%,transparent 52%,transparent 60%,rgba(0,0,0,.16) 61%,transparent 66%),radial-gradient(circle at 35% 30%,var(--hi),var(--pc) 65%);
+  box-shadow:0 calc(var(--s)*.05) 0 var(--edge),0 calc(var(--s)*.09) calc(var(--s)*.08) rgba(0,0,0,.35);transform:translateY(calc(var(--s)*-.04))}
+.pc.w{--pc:var(--wpc);--hi:var(--whi);--edge:var(--wedge)}
+.pc.b{--pc:var(--bpc);--hi:var(--bhi);--edge:var(--bedge)}
+.crown{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-emoji);font-size:calc(var(--s)*.42);filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.pc.selp .disc{transform:translateY(calc(var(--s)*-.12)) scale(1.06);box-shadow:0 calc(var(--s)*.05) 0 var(--edge),0 calc(var(--s)*.2) calc(var(--s)*.14) rgba(0,0,0,.35)}
+.pc.must .disc{animation:must 1s ease-in-out infinite}
+@keyframes must{50%{box-shadow:0 calc(var(--s)*.05) 0 var(--edge),0 0 0 calc(var(--s)*.08) rgba(255,200,0,.9)}}
+.pc.doomed .disc{outline:calc(var(--s)*.05) solid rgba(255,60,40,.9);outline-offset:calc(var(--s)*.02)}
+.pc.gone{animation:gone .45s ease-in forwards}
+@keyframes gone{to{transform:scale(.2) rotate(160deg);opacity:0}}
+.pc.hop .disc{animation:hop .22s ease-out}
+@keyframes hop{50%{transform:translateY(calc(var(--s)*-.3)) scale(1.08)}}
+.pc.newking .crown{animation:crownIn .6s ease-out}
+@keyframes crownIn{0%{transform:translateY(-120%) scale(1.6);opacity:0}100%{transform:none;opacity:1}}
+.tok{flex:none;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.tok.w{background:var(--wpc)}.tok.b{background:var(--bpc)}
+.tstrip{display:grid;grid-template-columns:repeat(4,1fr);border-radius:8px;overflow:hidden}
+.tstrip span{aspect-ratio:1/1;display:grid;place-items:center}
+.tstrip i{width:62%;height:62%;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.capsrow{display:flex;flex-wrap:wrap;gap:2px;justify-content:flex-end;max-width:40%}
+.capsrow i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+</style>
+
+<main class="app" id="app">
+  <div class="card" id="topCard"></div>
+  <div class="stage" id="stage">
+    <div class="boardwrap" id="wrap"><div class="frame" id="frame"><div class="board" id="board" aria-label="Checkers board"></div></div></div>
+  </div>
+  <div class="card" id="bottomCard"></div>
+  <div class="turnbar" id="turnBar"></div>
+  <nav class="controls">
+    <button class="cbtn" id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+    <button class="cbtn" id="resetBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+    <button class="cbtn" id="flipBtn"><svg viewBox="0 0 24 24"><path d="M7 20V4M7 4 3 8M7 4l4 4M17 4v16M17 20l-4-4M17 20l4-4"/></svg>Flip</button>
+    <button class="cbtn" id="fsBtn" hidden data-nofs><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full</button>
+    <button class="cbtn" id="menuBtn"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
+    <button class="cbtn" id="rankBtn"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Ranking</button>
+    <button class="cbtn" id="exitBtn" data-nofs><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg>Exit</button>
+  </nav>
+</main>
+
+<div class="overlay home" id="homeOv" hidden>
+  <div class="homepanel" role="dialog" aria-labelledby="homeTitle">
+    <header class="hero" style="--heroBg:linear-gradient(135deg,#4a1f14 0%,#7a3524 55%,#a4512f 100%)">
+      <a class="hubLink" id="hubLink" href="../" hidden>← All games</a>
+      <div class="heroArt" aria-hidden="true"><span>🔴</span><span>⚫</span><span>👑</span><span>🔴</span><span>⚫</span></div>
+      <h1 id="homeTitle">Checkers <span class="ver" id="verBadge"></span></h1>
+      <p>Jump your pieces, crown a king and take them all. Play together or against the computer.</p>
+    </header>
+    <section class="hcard matchcard">
+      <h2 class="htitle">Who plays</h2>
+      <div class="vs">
+        <label class="ptile" for="selW"><span class="ptag"><span class="tok w" style="width:14px;height:14px"></span><span id="tagW">Light</span></span><select id="selW"></select></label>
+        <button class="swap" id="swapBtn" aria-label="Swap sides">⇄</button>
+        <label class="ptile" for="selB"><span class="ptag"><span class="tok b" style="width:14px;height:14px"></span><span id="tagB">Dark</span></span><select id="selB"></select></label>
+      </div>
+      <p class="hint">🤖 To play the computer, pick CPU Easy, Medium or Hard on one side.</p>
+      <p class="hint" id="matchHint" hidden>Changes start with the next new game.</p>
+      <div class="startrow"><button class="btn primary xl" id="startBtn">Start new game</button><button class="btn" id="backBtn">Back to game</button></div>
+    </section>
+    <section class="hcard">
+      <h2 class="htitle">Rules</h2>
+      <div class="seg" id="rulesSeg"><button data-r="br">🇧🇷 Brazilian</button><button data-r="en">🇬🇧 English</button></div>
+      <p class="hint" id="rulesText"></p>
+    </section>
+    <section class="hcard">
+      <h2 class="htitle">Board style</h2>
+      <div class="themes" id="themeGrid"></div>
+      <label class="toggle"><input type="checkbox" id="soundInput"> Sounds</label>
+      <label class="toggle" id="autoFullRow"><input type="checkbox" id="autoFullInput"> Full screen on first tap</label>
+      <label class="toggle"><input type="checkbox" id="autoFlipInput"> Turn the board toward whoever's move it is</label>
+    </section>
+    <details class="hcard" id="playersBox">
+      <summary class="htitle">Players <span class="count" id="pCount"></span></summary>
+      <ul class="roster" id="roster"></ul>
+      <div class="addrow"><input id="newName" maxlength="14" placeholder="New player's name" autocomplete="off"><button class="btn primary" id="addBtn">Add player</button></div>
+      <p class="hint">Players are shared with the other Family Games on this device.</p>
+    </details>
+    <details class="hcard" id="newsBox">
+      <summary class="htitle">What's new <span class="count" id="newsTag"></span></summary>
+      <ol class="news" id="newsList"></ol>
+    </details>
+    <details class="hcard">
+      <summary class="htitle">How to play</summary>
+      <ul class="howto" id="howto"></ul>
+    </details>
+  </div>
+</div>
+
+<div class="overlay" id="rankOv" hidden>
+  <div class="panel wide" role="dialog" aria-labelledby="rankTitle">
+    <h2 id="rankTitle">Checkers ranking</h2>
+    <div class="tabs" id="rankTabs"><button data-tab="rank" class="on">Ranking</button><button data-tab="stats">Stats</button><button data-tab="games">Games</button></div>
+    <div id="rankBody"></div>
+    <div class="actions"><button class="btn primary" id="rankClose">Close</button></div>
+    <div class="scoreline"><span id="rankFoot"></span><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="resetOv" hidden>
+  <div class="panel" role="dialog" aria-labelledby="resetTitle">
+    <h2 id="resetTitle">Start a new game?</h2>
+    <p class="lede">The board goes back to the start. Rankings stay. An unfinished game is not counted.</p>
+    <div class="actions two"><button class="btn primary" id="resetSameBtn">Same sides</button><button class="btn primary" id="resetSwapBtn">Swap sides</button></div>
+    <div id="endBox">
+      <span class="flabel">Or end this game and count it</span>
+      <div class="actions two" style="margin-top:0"><button class="btn" id="resignW"></button><button class="btn" id="resignB"></button></div>
+      <div class="actions" style="margin-top:8px"><button class="btn" id="agreeDraw">Call it a draw 🤝</button></div>
+    </div>
+    <div class="actions"><button class="btn" id="resetCancelBtn">Keep playing</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="overOv" hidden>
+  <div class="panel" role="dialog" aria-labelledby="overTitle">
+    <div class="bigicon" id="overIcon">🏆</div>
+    <h2 id="overTitle" style="text-align:center"></h2>
+    <p class="lede" id="overText" style="text-align:center"></p>
+    <div class="ogrid top">
+      <button class="obtn hl" id="overHomeBtn"><span class="oi">🏠</span><b>Home</b><small>Players &amp; board</small></button>
+      <button class="obtn hl" id="overRankBtn"><span class="oi">🏆</span><b>Ranking</b><small>Wins &amp; stats</small></button>
+    </div>
+    <span class="olabel">Play again</span>
+    <div class="ogrid">
+      <button class="obtn go" id="againSameBtn"><span class="oi">🔁</span><b>Same sides</b><small id="againSameSub"></small></button>
+      <button class="obtn go" id="againSwapBtn"><span class="oi">🔄</span><b>Swap sides</b><small id="againSwapSub"></small></button>
+    </div>
+    <span class="olabel">This game</span>
+    <div class="ogrid">
+      <button class="obtn" id="overUndoBtn"><span class="oi">↩️</span><b>Undo last move</b><small>Try it again</small></button>
+      <button class="obtn" id="seeBoardBtn"><span class="oi">👀</span><b>Look at the board</b><small>See how it ended</small></button>
+    </div>
+  </div>
+</div>
+
+<script type="text/plain" id="engineSrc">
+/*@include engine.js*/
+</script>
+<script>
+/*@include ../shared/fg.js*/
+</script>
+<script>
+(function(){
+const {$,esc,fmtT}=FG;
+const E=new Function($('engineSrc').textContent+';return{initialBoard,firstTurn,genMoves,applyMove,sideOf,isK,oppOf};')();
+const APP_VERSION='1.0';
+const CHANGELOG=[{v:'1.0',date:'1 Dec 2026',items:['First version: Brazilian and English rules, kings, multi-jumps.','Play together or against 🤖 CPU Easy, Medium or Hard, with hints and Undo.','Ranking, stats and game clock. Players are shared with the other Family Games.']}];
+const KEY='family-checkers-v1';
+const CPUS=[{id:'cpu-e',name:'🤖 CPU Easy',lvl:'e'},{id:'cpu-m',name:'🤖 CPU Medium',lvl:'m'},{id:'cpu-h',name:'🤖 CPU Hard',lvl:'h'}];
+const THEMES={
+  classic:{label:'Classic wood',teams:{w:'Light',b:'Dark'},lt:'#ecd9b6',dk:'#9b6a43',frame:'#5a3c26',w:['#f4ecdc','#ffffff','#bfae90'],b:['#3a2a22','#6a5246','#1c130e']},
+  redblack:{label:'Red & Black',teams:{w:'Red',b:'Black'},lt:'#efe3cc',dk:'#2e2e2e',frame:'#8e1b1b',w:['#d6332b','#ff7a6b','#8c1610'],b:['#2a2a2e','#5a5a62','#0c0c0e']},
+  ocean:{label:'Ocean',teams:{w:'Shells',b:'Waves'},lt:'#dff1fb',dk:'#2f7fb3',frame:'#164a6e',w:['#fff4e2','#ffffff','#d7c09a'],b:['#13375a','#3c6f9e','#081d31']},
+  candy:{label:'Candy',teams:{w:'Mint',b:'Grape'},lt:'#ffe7f1',dk:'#ff8fb8',frame:'#b3477a',w:['#7ee0c3','#c9fff0','#3aa588'],b:['#8d5cf6','#c4a8ff','#5b2fc7']}
+};
+const RULES={
+  br:{name:'Brazilian',text:'Light moves first. Men move forward but can capture backwards too. Kings fly across the board. You must capture, and you must take the most pieces possible.'},
+  en:{name:'English',text:'Dark moves first. Men move and capture forward only. Kings move one square in any direction. You must capture when you can, then keep jumping.'}
+};
+function newGame(rules){return{board:E.initialBoard(),turn:E.firstTurn(rules),rules,quiet:0,ply:0,last:null,result:null,taken:{w:0,b:0},kings:{w:0,b:0}};}
+let S={match:null,rules:'br',theme:'classic',sound:true,autoFull:true,autoFlip:false,flipped:false,game:null,hist:[],results:[],clock:{w:0,b:0},clockOn:false,seenVersion:null};
+let sel=-1,selMoves=[],hintMv=null,hintBusy=false,cpuBusy=false,animating=false,mustFlash=false;
+const engine=FG.engine($('engineSrc').textContent);
+FG.sound.set(()=>S.sound);
+const save=()=>FG.save(KEY,S);
+const allPlayers=()=>FG.players().concat(CPUS);
+const pById=id=>allPlayers().find(p=>p.id===id);
+const pname=id=>{const p=pById(id);return p?p.name:'?';};
+const nameOf=col=>pname(S.match[col]);
+const cpuLv=col=>{const c=CPUS.find(p=>p.id===S.match[col]);return c?c.lvl:null;};
+const vsCPU=()=>!!cpuLv('w')!==!!cpuLv('b');
+const th=()=>THEMES[S.theme]||THEMES.classic;
+
+/* ---------- rendering ---------- */
+function viewColor(){
+  const g=S.game;
+  if(vsCPU()){const h=cpuLv('w')?'b':'w';return S.flipped?E.oppOf(h):h;}
+  if(S.autoFlip&&!g.result)return S.flipped?E.oppOf(g.turn):g.turn;
+  return S.flipped?'b':'w';
+}
+const vpos=(sq,v)=>{const r=sq>>3,c=sq&7;return v==='w'?{vr:r,vc:c}:{vr:7-r,vc:7-c};};
+function applyTheme(){
+  const t=th(),r=document.documentElement.style;
+  r.setProperty('--lt',t.lt);r.setProperty('--dk',t.dk);r.setProperty('--frame',t.frame);
+  r.setProperty('--wpc',t.w[0]);r.setProperty('--whi',t.w[1]);r.setProperty('--wedge',t.w[2]);
+  r.setProperty('--bpc',t.b[0]);r.setProperty('--bhi',t.b[1]);r.setProperty('--bedge',t.b[2]);
+}
+function cardHTML(col){
+  const g=S.game,st=statsFor(S.match[col]);let pill='';
+  if(g.result){if(g.result.winner===col)pill='<span class="pill">Winner 🏆</span>';}
+  else if(g.turn===col)pill=`<span class="pill">${cpuLv(col)?'Thinking…':'Your move'}</span>`;
+  const caps=Array.from({length:Math.min(12,g.taken[col])},()=>`<i style="background:var(--${E.oppOf(col)}pc)"></i>`).join('');
+  return`<span class="tok ${col}"></span><div class="info"><div class="nm">${esc(nameOf(col))}</div><div class="sub">${esc(th().teams[col])} · ${st.w}W ${st.l}L${st.d?' '+st.d+'D':''}</div></div>
+    <div class="capsrow">${caps}</div><span class="clk" data-clk="${col}">⏱ ${fmtT(S.clock[col])}</span>${pill}`;
+}
+function render(){
+  const g=S.game,v=viewColor(),targets=new Map();
+  for(const m of selMoves)targets.set(m.to,m);
+  if(hintMv&&hintMv.ply!==g.ply)hintMv=null;
+  const moves=g.result?[]:E.genMoves(g),mustCap=moves.length&&moves[0].caps.length;
+  const movable=new Set(moves.map(m=>m.from));
+  let h='';
+  for(let i=0;i<64;i++){
+    const sq=v==='w'?i:63-i,r=sq>>3,c=sq&7,dark=(r+c)%2===1,cls=['sq',dark?'dk':'lt'];
+    if(g.last&&(g.last.from===sq||g.last.to===sq))cls.push('last');
+    if(sq===sel)cls.push('sel');
+    if(hintMv&&(hintMv.from===sq||hintMv.to===sq))cls.push('hint');
+    let inner='';
+    if((i>>3)===7)inner+=`<span class="coord f">${'abcdefgh'[c]}</span>`;
+    if((i&7)===0)inner+=`<span class="coord r">${8-r}</span>`;
+    const tm=targets.get(sq);if(tm)inner+=`<span class="dot${tm.caps.length?' cap':''}"></span>`;
+    h+=`<button class="${cls.join(' ')}" data-sq="${sq}" aria-label="${'abcdefgh'[c]}${8-r}">${inner}</button>`;
+  }
+  const doomed=new Set();for(const m of selMoves)for(const c of m.caps)doomed.add(c);
+  let p='';
+  for(let sq=0;sq<64;sq++){const pc=g.board[sq];if(!pc)continue;const {vr,vc}=vpos(sq,v),col=E.sideOf(pc),ex=[col];
+    if(sq===sel)ex.push('selp');if(doomed.has(sq))ex.push('doomed');
+    if(mustFlash&&mustCap&&movable.has(sq)&&!cpuLv(g.turn))ex.push('must');
+    p+=`<div class="pc ${ex.join(' ')}" data-sq="${sq}" style="left:${vc*12.5}%;top:${vr*12.5}%"><div class="disc">${E.isK(pc)?'<span class="crown">👑</span>':''}</div></div>`;}
+  $('board').innerHTML=h+`<div class="layer" id="layer">${p}</div>`;
+  $('bottomCard').innerHTML=cardHTML(v);$('topCard').innerHTML=cardHTML(E.oppOf(v));
+  $('bottomCard').classList.toggle('active',!g.result&&g.turn===v);$('topCard').classList.toggle('active',!g.result&&g.turn!==v);
+  const tb=$('turnBar');let cls='turnbar',tm,ts;
+  if(g.result){cls+=' done';tm=g.result.winner?`${nameOf(g.result.winner)} wins! 🏆`:"It's a draw 🤝";ts=g.result.why;}
+  else if(cpuLv(g.turn)){tm=`${nameOf(g.turn)} is thinking…`;ts=`Move ${Math.floor(g.ply/2)+1}`;}
+  else{tm=`${nameOf(g.turn)}'s move`;ts=`${th().teams[g.turn]} · Move ${Math.floor(g.ply/2)+1}`+(mustCap?' · You must capture!':'');}
+  tb.className=cls;
+  tb.innerHTML=`<span class="tok ${g.result&&g.result.winner?g.result.winner:g.turn}" style="width:38px;height:38px"></span><div class="btxt"><div class="bmain">${esc(tm)}</div><div class="bsub">${esc(ts)} · <span data-clk="t">⏱ ${fmtT(S.clock.w+S.clock.b)}</span></div></div>`+
+    ((!g.result&&vsCPU()&&!cpuLv(g.turn))?`<button class="hintbtn" id="hintBtn"${hintBusy?' disabled':''}>💡 ${hintBusy?'…':'Hint'}</button>`:'');
+  $('undoBtn').disabled=!S.hist.length;$('flipBtn').classList.toggle('on',!!S.flipped);
+  layout();
+  setTimeout(scheduleCPU,0);
+}
+const landQ=matchMedia('(orientation:landscape) and (min-width:600px)');
+function layout(){
+  const st=$('stage'),app=$('app'),port=!landQ.matches,W=st.clientWidth;let H;
+  if(port){const cs=getComputedStyle(app),inner=app.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    const tb=$('turnBar');tb.hidden=false;const bh=tb.offsetHeight+10;
+    H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-document.querySelector('.controls').offsetHeight-40;
+    if(H-bh>=W)H-=bh;else tb.hidden=true;
+    st.style.height=Math.max(200,Math.floor(Math.min(W,H)))+'px';}
+  else{st.style.height='';$('turnBar').hidden=false;}
+  H=st.clientHeight;const s=Math.max(200,Math.floor(Math.min(W,H)));
+  const w=$('wrap');w.style.width=s+'px';w.style.height=s+'px';w.style.setProperty('--s',(s*.956/8)+'px');
+}
+if(window.ResizeObserver)new ResizeObserver(()=>layout()).observe($('stage'));
+addEventListener('resize',layout);
+
+/* ---------- moves ---------- */
+function animateMove(m,v,done){
+  const layer=$('layer'),el=layer.querySelector(`.pc[data-sq="${m.from}"]`);
+  if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches){done();return;}
+  animating=true;const steps=m.path.slice();let prev=m.from;
+  const capEls=m.caps.map(c=>layer.querySelector(`.pc[data-sq="${c}"]`));
+  const hop=()=>{
+    if(!steps.length){capEls.forEach(e=>e&&e.classList.add('gone'));setTimeout(()=>{animating=false;done();},m.caps.length?380:60);return;}
+    const to=steps.shift(),a=vpos(m.from,v),b=vpos(to,v);
+    el.style.transform=`translate(${(b.vc-a.vc)*100}%,${(b.vr-a.vr)*100}%)`;el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop');
+    if(m.caps.length){const ci=m.path.indexOf(to);const ce=capEls[ci];if(ce)ce.style.opacity='.35';FG.sound.sfx.capture();}else FG.sound.sfx.move();
+    prev=to;setTimeout(hop,230);
+  };
+  hop();
+}
+function doMove(m){
+  if(animating)return;
+  const g=S.game,v=viewColor(),mover=g.turn;
+  sel=-1;selMoves=[];hintMv=null;mustFlash=false;
+  animateMove(m,v,()=>{
+    S.hist.push(g);if(S.hist.length>400)S.hist.shift();
+    const n=E.applyMove(g,m);
+    const ng=Object.assign({},n,{last:{from:m.from,to:m.to},result:null,taken:Object.assign({},g.taken),kings:Object.assign({},g.kings)});
+    ng.taken[mover]+=m.caps.length;if(n.crowned){ng.kings[mover]++;FG.sound.sfx.good();FG.toast('👑 Crowned! '+nameOf(mover)+' has a new king.');}
+    S.game=ng;S.clockOn=true;
+    finalize();save();render();
+  });
+}
+function finalize(){
+  const g=S.game;
+  if(!E.genMoves(g).length)endGame(E.oppOf(g.turn),'No moves left');
+  else if(g.quiet>=40)endGame(null,'40 king moves without a capture');
+}
+function endGame(winner,why){
+  const g=S.game;if(g.result)return;
+  engine.cancel();cpuBusy=false;
+  g.result={winner,why};recordResult(g);save();render();
+  if(winner)FG.sound.sfx.win();else FG.sound.sfx.draw();
+  setTimeout(showOver,winner?500:300);
+}
+function onTap(e){
+  const g=S.game;if(g.result||animating||cpuLv(g.turn))return;
+  const t=e.target.closest('.sq');if(!t)return;const sq=+t.dataset.sq;
+  if(sel>=0){
+    const opts=selMoves.filter(m=>m.to===sq);
+    if(opts.length){doMove(opts.sort((a,b)=>b.caps.length-a.caps.length)[0]);return;}
+  }
+  const p=g.board[sq];
+  if(p&&E.sideOf(p)===g.turn&&sq!==sel){
+    const all=E.genMoves(g),mine=all.filter(m=>m.from===sq);
+    if(mine.length){sel=sq;selMoves=mine;FG.sound.sfx.tap();}
+    else{sel=-1;selMoves=[];if(all.length&&all[0].caps.length){mustFlash=true;FG.toast('You must capture! Tap a glowing piece.');}}
+  }else{sel=-1;selMoves=[];}
+  render();
+}
+$('board').addEventListener('click',onTap);
+function sameMove(a,b){return a.from===b.from&&a.to===b.to&&a.caps.slice().sort().join()===b.caps.slice().sort().join();}
+function scheduleCPU(){
+  const g=S.game,lv=cpuLv(g.turn);
+  if(cpuBusy||g.result||!lv||animating||FG.overlayOpen())return;
+  cpuBusy=true;const g0=g,t0=Date.now();
+  engine.ask({board:g.board,turn:g.turn,rules:g.rules,quiet:g.quiet,ply:g.ply},lv,mv=>{
+    setTimeout(()=>{cpuBusy=false;
+      if(S.game!==g0||!mv)return;
+      if(FG.overlayOpen()){setTimeout(scheduleCPU,400);return;}
+      const m=E.genMoves(g0).find(x=>sameMove(x,mv));if(m)doMove(m);
+    },Math.max(0,650-(Date.now()-t0)));
+  });
+}
+setInterval(()=>{if(!cpuBusy)scheduleCPU();},600);
+$('turnBar').addEventListener('click',e=>{
+  if(!e.target.closest('#hintBtn')||hintBusy)return;
+  const g0=S.game;hintBusy=true;render();engine.cancel();cpuBusy=false;
+  engine.ask({board:g0.board,turn:g0.turn,rules:g0.rules,quiet:g0.quiet,ply:g0.ply},'hint',mv=>{hintBusy=false;
+    if(S.game!==g0||!mv){render();return;}
+    hintMv={from:mv.from,to:mv.to,ply:g0.ply};sel=mv.from;selMoves=E.genMoves(g0).filter(m=>m.from===mv.from);render();});
+});
+function undo(){
+  if(!S.hist.length||animating)return;
+  engine.cancel();cpuBusy=false;hintBusy=false;hintMv=null;
+  const g=S.game;if(g.result)unrecord(g);
+  S.game=S.hist.pop();
+  if(vsCPU()&&cpuLv(S.game.turn)&&S.hist.length)S.game=S.hist.pop();
+  sel=-1;selMoves=[];FG.hide('overOv');save();render();FG.sound.tone(330,.08,'triangle',.08);
+}
+function newRound(swap){
+  engine.cancel();cpuBusy=false;hintBusy=false;hintMv=null;
+  if(swap)S.match={w:S.match.b,b:S.match.w};
+  S.game=newGame(S.rules);S.hist=[];S.clock={w:0,b:0};S.clockOn=false;sel=-1;selMoves=[];save();render();
+}
+
+/* ---------- results ---------- */
+function recordResult(g){
+  const r={id:'g'+Date.now().toString(36),at:Date.now(),ps:[S.match.w,S.match.b],w:S.match.w,b:S.match.b,
+    win:g.result.winner?S.match[g.result.winner]:null,winSide:g.result.winner,why:g.result.why,plies:g.ply,
+    time:{w:S.clock.w,b:S.clock.b},taken:Object.assign({},g.taken),kings:Object.assign({},g.kings),rules:g.rules};
+  S.results.push(r);g.recId=r.id;
+}
+function unrecord(g){if(g.recId)S.results=S.results.filter(r=>r.id!==g.recId);}
+const statsFor=id=>FG.record(S.results,id);
+function detailFor(id){
+  const o={time:0,moves:0,taken:0,kings:0,fastest:null};
+  for(const r of S.results){const side=r.w===id?'w':r.b===id?'b':null;if(!side)continue;
+    const mv=Math.ceil(r.plies/2);o.time+=r.time[side]||0;o.moves+=mv;o.taken+=r.taken[side]||0;o.kings+=r.kings[side]||0;
+    if(r.winSide===side&&r.why==='No moves left'&&(o.fastest===null||mv<o.fastest))o.fastest=mv;}
+  return o;
+}
+
+/* ---------- overlays ---------- */
+function showOver(){
+  const g=S.game,r=g.result;if(!r)return;
+  const info=` ${Math.ceil(g.ply/2)} moves · ${fmtT(S.clock.w+S.clock.b)}.`;
+  if(r.winner){
+    const lw=cpuLv(r.winner),ll=cpuLv(E.oppOf(r.winner)),li=CPUS.findIndex(p=>p.id===S.match[E.oppOf(r.winner)]);
+    let extra='';
+    if(ll&&li<CPUS.length-1)extra=` Ready for ${CPUS[li+1].name}?`;else if(ll)extra=' You beat the Hard computer! 🌟';else if(lw)extra=' Tip: tap 💡 Hint when you are stuck.';
+    $('overIcon').textContent=lw?'🤖':'🏆';$('overTitle').textContent=`${nameOf(r.winner)} wins!`;
+    $('overText').textContent=r.why+'.'+info+extra;if(!lw)FG.confetti();
+  }else{$('overIcon').textContent='🤝';$('overTitle').textContent="It's a draw";$('overText').textContent=r.why+'.'+info;}
+  $('againSameSub').textContent=`${nameOf('w')} plays ${th().teams.w}`;$('againSwapSub').textContent=`${nameOf('b')} plays ${th().teams.w}`;
+  FG.show('overOv');
+}
+$('againSameBtn').onclick=()=>{FG.hide('overOv');newRound(false);};
+$('againSwapBtn').onclick=()=>{FG.hide('overOv');newRound(true);};
+$('seeBoardBtn').onclick=()=>FG.hide('overOv');
+$('overUndoBtn').onclick=undo;
+$('overHomeBtn').onclick=()=>{FG.hide('overOv');openHome();};
+$('overRankBtn').onclick=()=>{FG.hide('overOv');openRank();};
+$('undoBtn').onclick=undo;
+$('flipBtn').onclick=()=>{S.flipped=!S.flipped;save();render();};
+$('resetBtn').onclick=()=>{
+  const g=S.game,live=!g.result&&g.ply>0;$('endBox').hidden=!live;
+  $('resignW').textContent=`${nameOf('w')} gives up`;$('resignB').textContent=`${nameOf('b')} gives up`;
+  $('resignW').hidden=!!cpuLv('w');$('resignB').hidden=!!cpuLv('b');$('agreeDraw').hidden=vsCPU();FG.show('resetOv');};
+$('resignW').onclick=()=>{FG.hide('resetOv');S.hist.push(S.game);S.game=Object.assign({},S.game);endGame('b',`${nameOf('w')} gave up`);};
+$('resignB').onclick=()=>{FG.hide('resetOv');S.hist.push(S.game);S.game=Object.assign({},S.game);endGame('w',`${nameOf('b')} gave up`);};
+$('agreeDraw').onclick=()=>{FG.hide('resetOv');S.hist.push(S.game);S.game=Object.assign({},S.game);endGame(null,'Draw agreed');};
+$('resetSameBtn').onclick=()=>{FG.hide('resetOv');newRound(false);};
+$('resetSwapBtn').onclick=()=>{FG.hide('resetOv');newRound(true);};
+$('resetCancelBtn').onclick=()=>FG.hide('resetOv');
+FG.setupScreen({fsBtn:'fsBtn',exitBtn:'exitBtn',autoRow:'autoFullRow',autoFull:()=>S.autoFull,onExit:save});
+
+/* ---------- home ---------- */
+let draft=null,delArmed=null;
+const started=()=>S.game.ply>0&&!S.game.result;
+function renderMatch(){
+  const opt=list=>list.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  const html=`<optgroup label="Players">${opt(FG.players())}</optgroup><optgroup label="Computer">${opt(CPUS)}</optgroup>`;
+  $('selW').innerHTML=html;$('selB').innerHTML=html;$('selW').value=draft.w;$('selB').value=draft.b;
+  $('tagW').textContent=th().teams.w+(E.firstTurn(S.rules)==='w'?' · moves first':'');$('tagB').textContent=th().teams.b+(E.firstTurn(S.rules)==='b'?' · moves first':'');
+  $('matchHint').hidden=!(started()&&(draft.w!==S.match.w||draft.b!==S.match.b||S.rules!==S.game.rules));
+}
+function renderRoster(){
+  const ps=FG.players();$('pCount').textContent=ps.length;
+  $('roster').innerHTML=ps.map(p=>{const st=statsFor(p.id);
+    return`<li><input data-id="${p.id}" value="${esc(p.name)}" maxlength="14" aria-label="Player name"><span class="rec">${st.w}W ${st.l}L ${st.d}D</span>
+      <button class="del${delArmed===p.id?' armed':''}" data-del="${p.id}" aria-label="Remove ${esc(p.name)}">${delArmed===p.id?'Remove?':'✕'}</button></li>`;}).join('');
+}
+function renderHome(){
+  renderMatch();renderRoster();
+  document.querySelectorAll('#rulesSeg button').forEach(b=>b.classList.toggle('on',b.dataset.r===S.rules));
+  $('rulesText').textContent=RULES[S.rules].text;
+  $('themeGrid').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button class="tcard${k===S.theme?' on':''}" data-k="${k}"><span class="tn">${t.label}</span><span class="tstrip">${
+    [0,1,2,3].map(i=>`<span style="background:${i%2?t.dk:t.lt}"><i style="background:${i<2?t.w[0]:t.b[0]}"></i></span>`).join('')}</span></button>`).join('');
+  $('soundInput').checked=!!S.sound;$('autoFullInput').checked=!!S.autoFull;$('autoFlipInput').checked=!!S.autoFlip;
+  $('verBadge').textContent='v'+APP_VERSION;$('newsList').innerHTML=FG.newsHTML(CHANGELOG);
+  const fresh=S.seenVersion&&S.seenVersion!==APP_VERSION;$('newsTag').textContent=fresh?'New':'v'+APP_VERSION;$('newsTag').classList.toggle('new',!!fresh);
+  $('howto').innerHTML=[
+    'Tap one of your pieces, then tap a highlighted square. Red circles show captures.',
+    'Pieces move diagonally on the dark squares.','Jump over an opponent piece to capture it. If you can jump again, keep going.',
+    'Capturing is not optional. A glowing piece means you must capture with it.',
+    'Reach the far side to crown a king 👑.',RULES[S.rules].text,'You win when the other side has no pieces or no moves left.'].map(x=>`<li>${esc(x)}</li>`).join('');
+  $('startBtn').textContent=S.game.ply>0?'Start new game':'Start playing';
+}
+function openHome(){draft={w:S.match.w,b:S.match.b};delArmed=null;renderHome();FG.show('homeOv');
+  if(S.seenVersion!==APP_VERSION){if(S.seenVersion)$('newsBox').open=true;S.seenVersion=APP_VERSION;save();}}
+function applyDraft(){if(!started()){S.match={w:draft.w,b:draft.b};if(S.game.rules!==S.rules)S.game=newGame(S.rules);save();render();}renderMatch();}
+function pickSide(side,val){const o=side==='w'?'b':'w';if(val===draft[o])draft[o]=draft[side];draft[side]=val;
+  if(CPUS.some(c=>c.id===draft.w)&&CPUS.some(c=>c.id===draft.b))draft[o]=FG.players()[0].id;applyDraft();}
+$('selW').addEventListener('change',e=>pickSide('w',e.target.value));
+$('selB').addEventListener('change',e=>pickSide('b',e.target.value));
+$('swapBtn').onclick=()=>{draft={w:draft.b,b:draft.w};applyDraft();};
+$('rulesSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.rules=b.dataset.r;save();applyDraft();renderHome();});
+$('themeGrid').addEventListener('click',e=>{const b=e.target.closest('.tcard');if(!b)return;S.theme=b.dataset.k;applyTheme();save();renderHome();render();});
+$('soundInput').addEventListener('change',e=>{S.sound=e.target.checked;save();if(S.sound)FG.sound.sfx.move();});
+$('autoFullInput').addEventListener('change',e=>{S.autoFull=e.target.checked;save();});
+$('autoFlipInput').addEventListener('change',e=>{S.autoFlip=e.target.checked;save();render();});
+$('roster').addEventListener('input',e=>{const id=e.target.dataset.id;if(!id)return;FG.renamePlayer(id,e.target.value);render();renderMatch();});
+$('roster').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
+  if(FG.players().length<=2){b.textContent='Need 2';setTimeout(renderRoster,1200);return;}
+  if(delArmed!==id){delArmed=id;renderRoster();return;}
+  FG.removePlayer(id);delArmed=null;const first=FG.players()[0].id,second=FG.players()[1].id;
+  for(const o of[S.match,draft]){if(o.w===id)o.w=o.b===first?second:first;if(o.b===id)o.b=o.w===first?second:first;}
+  save();render();renderHome();});
+function addPlayer(){const v=$('newName').value.trim();if(!v){$('newName').focus();return;}FG.addPlayer(v);$('newName').value='';renderRoster();renderMatch();}
+$('addBtn').onclick=addPlayer;$('newName').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer();});
+$('startBtn').onclick=()=>{S.match={w:draft.w,b:draft.b};FG.hide('homeOv');newRound(false);};
+$('backBtn').onclick=()=>{FG.hide('homeOv');render();};
+$('menuBtn').onclick=openHome;
+
+/* ---------- ranking ---------- */
+let rankTab='rank',clearArmed=false;
+function renderRank(){
+  document.querySelectorAll('#rankTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===rankTab));
+  const rows=FG.players().concat(CPUS.filter(c=>statsFor(c.id).games>0)).map(p=>({p,st:statsFor(p.id),d:detailFor(p.id)}))
+    .sort((a,b)=>b.st.pts-a.st.pts||b.st.pct-a.st.pct||b.st.games-a.st.games);
+  let h='';
+  if(!S.results.length)h='<div class="empty">No finished games yet. Win, lose or draw a game and it shows up here.</div>';
+  else if(rankTab==='rank')h=`<div class="tscroll"><table class="rank"><thead><tr><th>#</th><th>Player</th><th>Games</th><th>Wins</th><th>Losses</th><th>Draws</th><th>Win %</th><th>Points</th></tr></thead><tbody>${
+    rows.map((r,i)=>`<tr class="${i===0&&r.st.games?'top1':''}"><td>${r.st.games?(['🥇','🥈','🥉'][i]||i+1):'–'}</td><td class="nm">${esc(r.p.name)}</td><td>${r.st.games}</td><td>${r.st.w}</td><td>${r.st.l}</td><td>${r.st.d}</td><td>${r.st.games?r.st.pct+'%':'–'}</td><td class="pts">${r.st.pts}</td></tr>`).join('')}</tbody></table></div><p class="hint">Points: win = 1, draw = ½.</p>`;
+  else if(rankTab==='stats')h=`<div class="tscroll"><table class="rank"><thead><tr><th></th><th>Player</th><th>Time played</th><th>Moves</th><th>Pieces taken</th><th>Kings made</th><th>Fastest win</th></tr></thead><tbody>${
+    rows.map(r=>`<tr><td></td><td class="nm">${esc(r.p.name)}</td><td>${fmtT(r.d.time)}</td><td>${r.d.moves}</td><td>${r.d.taken}</td><td>${r.d.kings}</td><td>${r.d.fastest===null?'–':r.d.fastest+' moves'}</td></tr>`).join('')}</tbody></table></div>`;
+  else h='<ul class="glist">'+S.results.slice().reverse().slice(0,50).map(g=>{const d=new Date(g.at);
+    const when=d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+    return`<li><span class="gt">${esc(pname(g.w))} vs ${esc(pname(g.b))}</span><span class="gm">${g.win?esc(pname(g.win))+' won':'Draw'} · ${RULES[g.rules].name} · ${Math.ceil(g.plies/2)} moves · ${fmtT(g.time.w+g.time.b)} · ${when}</span></li>`;}).join('')+'</ul>';
+  $('rankBody').innerHTML=h;$('rankFoot').textContent=`${S.results.length} ${S.results.length===1?'game':'games'} saved on this device`;
+  clearArmed=false;$('clearHistBtn').textContent='Clear all results';
+}
+function openRank(){rankTab='rank';renderRank();FG.show('rankOv');}
+$('rankBtn').onclick=openRank;
+$('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rankTab=b.dataset.tab;renderRank();});
+$('rankClose').onclick=()=>{FG.hide('rankOv');render();};
+$('clearHistBtn').onclick=()=>{if(!clearArmed){clearArmed=true;$('clearHistBtn').textContent='Tap again to clear everything';return;}S.results=[];if(S.game.result)S.game.recId=null;save();renderRank();render();};
+
+/* ---------- clock ---------- */
+FG.clock(()=>S.clockOn&&!S.game.result,d=>{
+  if(d){S.clock[S.game.turn]+=d;}
+  document.querySelectorAll('[data-clk]').forEach(el=>{const k=el.dataset.clk;el.textContent='⏱ '+fmtT(k==='t'?S.clock.w+S.clock.b:S.clock[k]);});
+});
+setInterval(()=>{if(S.clockOn&&!S.game.result)save();},5000);
+$('board').addEventListener('pointerdown',()=>{if(S.game.ply>0)S.clockOn=true;});
+
+/* ---------- boot ---------- */
+const saved=FG.load(KEY,null);let first=!saved||!saved.game;
+if(!first)S=Object.assign(S,saved);
+const ps=FG.players();
+if(!S.match||!pById(S.match.w)||!pById(S.match.b))S.match={w:ps[0].id,b:ps[1].id};
+if(!S.game)S.game=newGame(S.rules);
+if(first)S.seenVersion=APP_VERSION;
+if(location.protocol.startsWith('http'))$('hubLink').hidden=false;
+applyTheme();render();
+openHome();
+})();
+</script>

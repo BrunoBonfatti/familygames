@@ -1,0 +1,101 @@
+<title>Family Games</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*@include shared/fg.css*/
+/* Layout: one scrolling column; hero, game tiles grid (data-driven), family leaderboard, players */
+body{overflow:auto}
+.hub{box-sizing:border-box;width:min(100%,900px);margin:0 auto;display:grid;gap:16px;
+  padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(28px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));-webkit-user-select:text;user-select:text}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.game{position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:16px;border-radius:20px;color:#fff;text-decoration:none;min-height:190px;overflow:hidden;
+  background:var(--g);box-shadow:0 10px 24px rgba(0,0,0,.18);transition:transform .15s}
+.game:active{transform:scale(.98)}
+.game::after{content:"";position:absolute;right:-30px;bottom:-30px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}
+.game .gi{display:flex;gap:4px;font-family:var(--f-emoji);font-size:38px;line-height:1}
+.game h2{margin:0;font:900 1.7rem/1.05 var(--f-head)}
+.game p{margin:4px 0 0;font-size:.9rem;opacity:.88;line-height:1.35}
+.game .gf{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.game .play{background:#fff;color:#1b1b1b;font:900 1rem var(--f-head);padding:10px 16px;border-radius:12px}
+.game .meta{font-size:.78rem;font-weight:700;opacity:.85}
+.game.soon{background:var(--surface);color:var(--muted);border:2px dashed var(--line);box-shadow:none;place-content:center;text-align:center;min-height:150px}
+.game.soon h2{font-size:1.2rem;color:var(--ink)}
+.lb td.tot{font-weight:900}
+.lb .gcol{font-family:var(--f-emoji)}
+</style>
+
+<main class="hub">
+  <header class="hero">
+    <div class="heroArt" aria-hidden="true"><span>♟️</span><span>🔴</span><span>🎲</span><span>💰</span><span>🏆</span></div>
+    <h1>Family Games <span class="ver">v1.0</span></h1>
+    <p>Pick a game. Everything works without internet, and every game remembers your players and wins on this device.</p>
+  </header>
+  <section class="games" id="games" aria-label="Games"></section>
+  <section class="hcard">
+    <h2 class="htitle">Family leaderboard</h2>
+    <div id="lb"></div>
+  </section>
+  <details class="hcard" id="playersBox">
+    <summary class="htitle">Players <span class="count" id="pCount"></span></summary>
+    <ul class="roster" id="roster"></ul>
+    <div class="addrow"><input id="newName" maxlength="14" placeholder="New player's name" autocomplete="off"><button class="btn primary" id="addBtn">Add player</button></div>
+    <p class="hint">These players appear in every game.</p>
+  </details>
+  <details class="hcard">
+    <summary class="htitle">Install on your tablet or phone</summary>
+    <ul class="howto">
+      <li><b>Android (Chrome):</b> open a game, tap ⋮ and choose <b>Install app</b>. Each game can have its own icon, or install this page to get all games in one.</li>
+      <li><b>iPhone / iPad (Safari):</b> tap Share, then <b>Add to Home Screen</b>.</li>
+      <li>After the first visit, the games work without internet.</li>
+    </ul>
+  </details>
+</main>
+
+<script>
+/*@include shared/fg.js*/
+</script>
+<script>
+(function(){
+const {$,esc}=FG;
+/* Add new games here: the page builds itself from this list. */
+const GAMES=[
+  {id:'chess',name:'Chess',path:'chess/',icons:['♟️','👑'],blurb:'Superheroes, cats, race cars or a wooden 3D set. Play together or beat the computer.',
+   bg:'linear-gradient(135deg,#1d2950,#3b5296)',key:'family-chess-v1',
+   wins:(s,id)=>(s.results||[]).filter(r=>r.win&&r[r.win]===id).length,games:(s,id)=>(s.results||[]).filter(r=>r.w===id||r.b===id).length},
+  {id:'checkers',name:'Checkers',path:'checkers/',icons:['🔴','⚫'],blurb:'Brazilian or English rules. Jump, capture and crown your kings.',
+   bg:'linear-gradient(135deg,#4a1f14,#a4512f)',key:'family-checkers-v1',
+   wins:(s,id)=>(s.results||[]).filter(r=>r.win===id).length,games:(s,id)=>(s.results||[]).filter(r=>r.ps.includes(id)).length},
+  {id:'treasure',name:'Treasure Trail',path:'treasure/',icons:['🎲','💰'],blurb:'Roll the dice and race to the treasure. Dolphins help, sharks don\'t!',
+   bg:'linear-gradient(135deg,#06425f,#1aa3a3)',key:'family-treasure-v1',
+   wins:(s,id)=>(s.results||[]).filter(r=>r.win===id).length,games:(s,id)=>(s.results||[]).filter(r=>r.ps.includes(id)).length}
+];
+function renderGames(){
+  $('games').innerHTML=GAMES.map(g=>{const s=FG.load(g.key,null),n=s&&s.results?s.results.length:0;
+    return`<a class="game" href="${g.path}" style="--g:${g.bg}"><div class="gi">${g.icons.map(i=>`<span>${i}</span>`).join('')}</div>
+      <div><h2>${esc(g.name)}</h2><p>${esc(g.blurb)}</p></div>
+      <div class="gf"><span class="meta">${n?n+' '+(n===1?'game':'games')+' played':'New'}</span><span class="play">Play ▸</span></div></a>`;}).join('')+
+    `<div class="game soon"><h2>More games coming</h2><p>Ask for the next one!</p></div>`;
+}
+function renderLB(){
+  const ps=FG.players(),data=GAMES.map(g=>FG.load(g.key,{})||{});
+  const rows=ps.map(p=>{const per=GAMES.map((g,i)=>g.wins(data[i],p.id)),tot=per.reduce((a,b)=>a+b,0),gp=GAMES.reduce((a,g,i)=>a+g.games(data[i],p.id),0);return{p,per,tot,gp};})
+    .sort((a,b)=>b.tot-a.tot||b.gp-a.gp);
+  if(!rows.some(r=>r.gp)){$('lb').innerHTML='<div class="empty">No games finished yet. Wins from every game add up here.</div>';return;}
+  $('lb').innerHTML=`<div class="tscroll"><table class="rank lb"><thead><tr><th>#</th><th>Player</th>${GAMES.map(g=>`<th>${esc(g.name)}</th>`).join('')}<th>Total wins</th></tr></thead><tbody>${
+    rows.map((r,i)=>`<tr class="${i===0&&r.tot?'top1':''}"><td>${r.tot?(['🥇','🥈','🥉'][i]||i+1):'–'}</td><td class="nm">${esc(r.p.name)}</td>${r.per.map(w=>`<td>${w}</td>`).join('')}<td class="tot">${r.tot}</td></tr>`).join('')}</tbody></table></div>`;
+}
+let delArmed=null;
+function renderRoster(){
+  const ps=FG.players();$('pCount').textContent=ps.length;
+  $('roster').innerHTML=ps.map(p=>`<li><input data-id="${p.id}" value="${esc(p.name)}" maxlength="14" aria-label="Player name"><span class="rec"></span>
+    <button class="del${delArmed===p.id?' armed':''}" data-del="${p.id}" aria-label="Remove ${esc(p.name)}">${delArmed===p.id?'Remove?':'✕'}</button></li>`).join('');
+}
+$('roster').addEventListener('input',e=>{const id=e.target.dataset.id;if(!id)return;FG.renamePlayer(id,e.target.value);renderLB();});
+$('roster').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
+  if(FG.players().length<=2){b.textContent='Need 2';setTimeout(renderRoster,1200);return;}
+  if(delArmed!==id){delArmed=id;renderRoster();return;}FG.removePlayer(id);delArmed=null;renderRoster();renderLB();});
+function addPlayer(){const v=$('newName').value.trim();if(!v){$('newName').focus();return;}FG.addPlayer(v);$('newName').value='';renderRoster();renderLB();}
+$('addBtn').onclick=addPlayer;$('newName').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer();});
+renderGames();renderLB();renderRoster();
+addEventListener('pageshow',()=>{renderGames();renderLB();renderRoster();});
+})();
+</script>

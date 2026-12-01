@@ -1,0 +1,92 @@
+"""Builds the Family Games site from _src into the repository root (the published site).
+Run: python3 _src/build.py
+Resolves /*@include*/ markers, wraps pages, writes manifests and offline service workers."""
+import json, hashlib, os, re, shutil, sys
+ROOT = os.path.dirname(os.path.abspath(__file__))          # _src
+DIST = os.path.dirname(ROOT)                                # repository root = published site
+THREE = os.path.join(ROOT, 'vendor', 'three-r128.min.js')
+CHESS_SRC = os.path.join(ROOT, 'chess', 'family-chess.html')
+
+def include(text, base):
+    def rep(m):
+        p = os.path.normpath(os.path.join(base, m.group(1).strip()))
+        return include(open(p).read(), os.path.dirname(p))
+    return re.sub(r'/\*@include ([^*]+)\*/', rep, text)
+
+def head(title, color, apple, extra=''):
+    return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            f'<meta name="theme-color" content="{color}"><meta name="mobile-web-app-capable" content="yes">'
+            '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
+            f'<meta name="apple-mobile-web-app-title" content="{title}">'
+            f'<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="{extra or "icon-192.png"}"><link rel="apple-touch-icon" href="{apple}">\n'
+            '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style></head><body>\n')
+
+TAIL = "\n<script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}</script>\n</body></html>\n"
+
+def manifest(name, short, color, icons, scope='./'):
+    return json.dumps({"name": name, "short_name": short, "start_url": "./", "scope": scope, "display": "fullscreen",
+                       "display_override": ["fullscreen", "standalone"], "orientation": "any", "background_color": color, "theme_color": color,
+                       "icons": [{"src": icons[0], "sizes": "192x192", "type": "image/png"}, {"src": icons[1], "sizes": "512x512", "type": "image/png"},
+                                 {"src": icons[2], "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, indent=1)
+
+def sw(name, files, ver, only_own=False):
+    guard = ("  const u=new URL(e.request.url);if(u.origin!==location.origin)return;\n"
+             "  const own=FILES.map(f=>new URL(f,location).pathname);if(!own.includes(u.pathname))return;\n") if only_own else ""
+    return f"""const PREFIX='fg-{name}-',CACHE=PREFIX+'{ver}';
+const FILES={json.dumps(files)};
+self.addEventListener('install',e=>{{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));}});
+self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&(k.startsWith(PREFIX)||(PREFIX==='fg-chess-'&&k.startsWith('family-chess-')))).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));}});
+self.addEventListener('fetch',e=>{{
+  if(e.request.method!=='GET')return;
+{guard}  if(e.request.mode==='navigate'){{
+    e.respondWith(fetch(e.request).then(r=>{{const cp=r.clone();caches.open(CACHE).then(c=>c.put('index.html',cp));return r;}})
+      .catch(()=>caches.match('index.html').then(h=>h||caches.match('./'))));
+    return;
+  }}
+  e.respondWith(caches.match(e.request,{{ignoreSearch:true}}).then(hit=>{{
+    const net=fetch(e.request).then(r=>{{if(r&&r.ok){{const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));}}return r;}}).catch(()=>hit);
+    return hit||net;
+  }}));
+}});
+"""
+
+def app(folder, title, short, color, src_html, icons, apple, scope='./', only_own=False):
+    out = os.path.join(DIST, folder)
+    os.makedirs(out, exist_ok=True)
+    html = head(short, color, apple) + src_html + TAIL
+    open(os.path.join(out, 'index.html'), 'w').write(html)
+    open(os.path.join(out, 'manifest.webmanifest'), 'w').write(manifest(title, short, color, icons, scope))
+    srcdir = os.path.join(ROOT, folder) if folder else ROOT
+    for f in icons + [apple]:
+        shutil.copy(os.path.join(srcdir, f), os.path.join(out, f))
+    ver = hashlib.md5(html.encode()).hexdigest()[:8]
+    files = ['./', 'index.html', 'manifest.webmanifest'] + icons + [apple]
+    open(os.path.join(out, 'sw.js'), 'w').write(sw(folder or 'hub', files, ver, only_own))
+    return ver
+
+if __name__ == '__main__':
+    for d in ['chess', 'checkers', 'treasure']:
+        if os.path.isdir(os.path.join(DIST, d)):
+            shutil.rmtree(os.path.join(DIST, d))
+    std = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png']
+    vers = {}
+    # hub
+    vers['hub'] = app('', 'Family Games', 'Games', '#1d2950', include(open(os.path.join(ROOT, 'index.src.html')).read(), ROOT), std, 'icon-apple.png', './', True)
+    # checkers and treasure
+    for folder, title, color in [('checkers', 'Checkers', '#4a1f14'), ('treasure', 'Treasure Trail', '#06425f')]:
+        d = os.path.join(ROOT, folder)
+        vers[folder] = app(folder, title, title, color, include(open(os.path.join(d, 'index.src.html')).read(), d), std, 'icon-apple.png')
+    # chess: existing single-file game, with three.js inlined and neutral default names
+    s = open(CHESS_SRC).read()
+    tag = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
+    assert tag in s
+    s = s.replace(tag, '<script>/* three.js r128, MIT license */\n' + open(THREE).read() + '\n</script>')
+    s = s.replace("players:[{id:'p1',name:'Dad'},{id:'p2',name:'Arthur'}]", "players:[{id:'p1',name:'Player 1'},{id:'p2',name:'Player 2'}]")
+    vers['chess'] = app('chess', 'Family Chess', 'Chess', '#24315a', s, ['icon2-192.png', 'icon2-512.png', 'icon2-maskable-512.png'], 'apple-touch-icon2.png')
+    open(os.path.join(DIST, 'README.md'), 'w').write(
+        '# Family Games\n\nChess, Checkers and Treasure Trail for the family. Works offline once opened, and each game installs as an app.\n\n'
+        'Play at **https://brunobonfatti.github.io/familygames/**\n\n| Address | What |\n|---|---|\n| `/familygames/` | Games hub and family leaderboard |\n| `/familygames/chess/` | Chess (themes, 3D, CPU levels) |\n| `/familygames/checkers/` | Checkers (Brazilian and English rules, CPU) |\n| `/familygames/treasure/` | Treasure Trail dice race (2 to 4 players, CPU) |\n\n'
+        '## Editing\n\nSources live in `_src/` (ignored by GitHub Pages). Edit there, then run `python3 _src/build.py` to rebuild the published files at the root.\n'
+        'Shared code is in `_src/shared/`. Each game keeps its version history in its own page (What\'s new) and in `CHANGELOG.md`.\n')
+    print(json.dumps(vers))
