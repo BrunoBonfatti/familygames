@@ -101,7 +101,7 @@
         <li>A number tells how many mines touch that tile, also on the diagonals.</li>
         <li>When you are sure a tile hides a mine, switch to 🚩 Flag and tap it (or press and hold it).</li>
         <li>Tap a number whose mines are all flagged to dig all its other neighbours at once.</li>
-        <li>Dig every safe tile to win. Hit a mine and it's game over, but you can Undo that one dig.</li>
+        <li>Dig every safe tile to win. Hit a mine and it's game over, but you can Undo that dig (up to 5 times per game).</li>
         <li>Games won after an Undo count as wins, not as best times.</li>
       </ul>
     </details>
@@ -150,8 +150,8 @@
 <script>
 (function(){
 const {$,esc,fmtT}=FG;
-const APP_VERSION='1.0';
-const CHANGELOG=[{v:'1.0',date:'1 Dec 2026',items:['First version: Easy, Medium and Hard fields. The first dig is always safe.','Dig or Flag mode, press and hold to flag, tap a number to clear around it.','Best times for every player, stats, and one Undo when a mine goes off.']}];
+const APP_VERSION='1.1';
+const CHANGELOG=[{v:'1.1',date:'1 Dec 2026',items:['↩️ Undo after a mine is limited to 5 per game.']},{v:'1.0',date:'1 Dec 2026',items:['First version: Easy, Medium and Hard fields. The first dig is always safe.','Dig or Flag mode, press and hold to flag, tap a number to clear around it.','Best times for every player, stats, and one Undo when a mine goes off.']}];
 const KEY='family-mines-v1';
 const DIFFS={easy:{name:'Easy',c:9,r:9,m:10},medium:{name:'Medium',c:10,r:14,m:24},hard:{name:'Hard',c:12,r:18,m:42}};
 const ORDER=['easy','medium','hard'];
@@ -260,7 +260,7 @@ function render(){
   else{tm=`${pname(S.player)}, ${g.state==='ready'?'tap any tile to start':flagMode?'tap to place a flag':'dig carefully!'}`;
     ts=`${d.name} · ${g.mines} mines`+(best!=null?` · Best ${fmtT(best)}`:'');}
   tb.className=cls;tb.innerHTML=`<span class="tok" style="font-family:var(--f-emoji);font-size:30px">${g.state==='won'?'🏆':g.state==='lost'?'💥':flagMode?'🚩':'⛏️'}</span><div class="btxt"><div class="bmain">${esc(tm)}</div><div class="bsub">${esc(ts)}</div></div>`;
-  $('undoBtn').disabled=!(S.prev&&g.state==='lost');
+  $('undoBtn').disabled=!(S.prev&&g.state==='lost'&&(g.undos||0)<5);
   layout();
 }
 function layout(){
@@ -298,9 +298,11 @@ addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F'){flagMode=!flagMode;r
 function newRound(diff){S.diff=diff||S.diff;S.game=newGame(S.diff);S.prev=null;flagMode=false;save();render();}
 function undo(){
   if(!S.prev||S.game.state!=='lost')return;
+  if((S.game.undos||0)>=5){FG.toast('No undos left in this game (5 per game). Try a new field!');return;}
   const g=S.game;if(g.recId)S.results=S.results.filter(r=>r.id!==g.recId);
-  S.game=Object.assign(S.prev,{helped:true,time:g.time});S.prev=null;FG.hide('overOv');save();render();FG.sound.tone(330,.08,'triangle',.08);
-  FG.toast('Taken back! Careful now 🙂');
+  const used=(g.undos||0)+1;
+  S.game=Object.assign(S.prev,{helped:true,time:g.time,undos:used});S.prev=null;FG.hide('overOv');save();render();FG.sound.tone(330,.08,'triangle',.08);
+  FG.toast(`Taken back! ${5-used} ${5-used===1?'undo':'undos'} left this game 🙂`);
 }
 function showOver(prevBest,again){
   const g=S.game;if(g.state!=='won'&&g.state!=='lost')return;
@@ -316,7 +318,7 @@ function showOver(prevBest,again){
     $('overTitle').textContent='Boom! You found a mine';
     const r=S.results.find(x=>x.id===g.recId);$('overText').textContent=`${r?r.cleared:0}% of the field cleared. Undo that dig, or try a new field.`;
   }
-  $('overUndoBtn').hidden=won||!S.prev;
+  $('overUndoBtn').hidden=won||!S.prev||(g.undos||0)>=5;
   $('againSub').textContent=`${d.name} · ${d.m} mines`;
   if(nextI<ORDER.length){const n=DIFFS[ORDER[nextI]];$('nextBtn').hidden=false;$('nextTitle').textContent=`Try ${n.name}`;$('nextSub').textContent=`${n.m} mines`;$('nextBtn').dataset.d=ORDER[nextI];}
   else if(g.diff!=='easy'){$('nextBtn').hidden=false;$('nextTitle').textContent='Try Easy';$('nextSub').textContent='10 mines';$('nextBtn').dataset.d='easy';}

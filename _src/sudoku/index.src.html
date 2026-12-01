@@ -1,0 +1,203 @@
+<title>Sudoku</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*@include ../shared/fg.css*/
+/*@include ../shared/solo.css*/
+/* Sudoku grid built from buttons; thick lines mark the boxes */
+.sgrid{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);background:var(--sLine);border:3px solid var(--sLine);border-radius:10px;overflow:hidden;gap:1px;box-shadow:var(--shadow)}
+.sc{border:0;margin:0;padding:0;background:var(--sCell);color:var(--sGiven);font:800 calc(var(--cs)*.56)/1 var(--f-head);display:grid;place-items:center;position:relative;min-width:0;min-height:0}
+.sc.br{margin-right:2px}.sc.bb{margin-bottom:2px}
+.sc.user{color:var(--sUser)}
+.sc.peer{background:var(--sPeer)}
+.sc.same{background:var(--sSame)}
+.sc.sel{background:var(--sSel)}
+.sc.bad{color:#e53935;background:#ffd9d6}
+.sc.hintc{animation:hintc 1s ease-out}
+@keyframes hintc{from{background:#ffe082}}
+.sc .notes{position:absolute;inset:6%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font:700 calc(var(--cs)*.22)/1 var(--f-body);color:var(--sNote)}
+.sc .notes span{display:grid;place-items:center}
+.pausecover{position:absolute;inset:0;display:grid;place-items:center;background:var(--sCell);color:var(--sGiven);font:900 1.6rem var(--f-head);text-align:center;z-index:2}
+.pausecover small{display:block;font:700 .9rem var(--f-body);color:var(--muted);margin-top:6px}
+.spad{display:grid;gap:6px}
+.spad .nums{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}
+.spad .nums button{border:0;border-radius:12px;min-height:56px;background:var(--surface);color:var(--ink);font:900 1.5rem/1 var(--f-head);box-shadow:0 3px 0 var(--line);display:grid;place-items:center;padding:4px 0}
+.spad .nums button small{font:700 .62rem var(--f-body);color:var(--muted)}
+.spad .nums button.done{opacity:.3}
+.spad .nums button:active{transform:translateY(2px);background:var(--accent);color:var(--accentInk)}
+.spad .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.spad .tools button{border:0;border-radius:12px;min-height:44px;background:var(--surface);color:var(--ink);font:800 .95rem var(--f-head);box-shadow:0 2px 0 var(--line);display:flex;gap:6px;align-items:center;justify-content:center}
+.spad .tools button.on{background:var(--accent);color:var(--accentInk)}
+.spad .tools .e{font-family:var(--f-emoji)}
+@media (max-width:430px){.spad .nums{gap:3px}.spad .nums button{min-height:50px;font-size:1.3rem}}
+</style>
+
+<main class="app" id="app">
+  <div class="card bstat" id="topCard">
+    <div class="box"><b id="sMist">0/3</b><small>Mistakes</small></div>
+    <div class="box"><b id="sTime">0:00</b><small id="sCat">Easy</small></div>
+    <div class="box"><b id="sHints">3</b><small>Hints</small></div>
+  </div>
+  <div class="stage" id="stage"><div class="sgrid" id="grid" aria-label="Sudoku grid"></div></div>
+  <div class="spad" id="bottomCard">
+    <div class="tools"><button id="notesBtn"><span class="e">✏️</span>Notes</button><button id="eraseBtn"><span class="e">🧽</span>Erase</button><button id="hintBtn"><span class="e">💡</span>Hint</button></div>
+    <div class="nums" id="nums"></div>
+  </div>
+  <nav class="controls" id="controls"></nav>
+</main>
+
+<script>
+/*@include ../shared/fg.js*/
+</script>
+<script>
+/*@include ../shared/solo.js*/
+</script>
+<script>
+(function(){
+const {$,fmtT}=FG;
+const CATS=[{v:'junior',name:'Junior 6×6',small:'Small grid',n:6,bw:3,bh:2,clues:18},{v:'easy',name:'Easy',small:'9×9',n:9,bw:3,bh:3,clues:40},
+  {v:'medium',name:'Medium',small:'9×9',n:9,bw:3,bh:3,clues:32},{v:'hard',name:'Hard',small:'9×9',n:9,bw:3,bh:3,clues:26}];
+const THEMES={
+  classic:{label:'Classic',cell:'#ffffff',line:'#2b3a55',peer:'#e8eef8',same:'#cfe0ff',sel:'#9fc1ff',given:'#18202f',user:'#2563eb',note:'#5a6477',sw:['#2b3a55','#ffffff','#cfe0ff','#9fc1ff','#2563eb','#e8eef8']},
+  night:{label:'Night',cell:'#1b2230',line:'#5b8ff0',peer:'#232d40',same:'#2e3f63',sel:'#3b5a99',given:'#eaeef6',user:'#7cc4ff',note:'#9ba5b9',sw:['#5b8ff0','#1b2230','#2e3f63','#3b5a99','#7cc4ff','#232d40']},
+  forest:{label:'Forest',cell:'#fbfdf6',line:'#2d5a27',peer:'#eaf4dc',same:'#cfe8b5',sel:'#a9d66f',given:'#1d2b16',user:'#2f7d3c',note:'#5d6b52',sw:['#2d5a27','#fbfdf6','#cfe8b5','#a9d66f','#2f7d3c','#eaf4dc']},
+  candy:{label:'Candy',cell:'#fffafc',line:'#b3477a',peer:'#ffe9f2',same:'#ffd0e3',sel:'#ffa8cb',given:'#3a1a2b',user:'#8d5cf6',note:'#7a5a6a',sw:['#b3477a','#fffafc','#ffd0e3','#ffa8cb','#8d5cf6','#ffe9f2']}
+};
+const MAXMIST=3,MAXHINT=3;
+const app=FG.solo({
+  key:'family-sudoku-v1',version:'1.0',name:'Sudoku',mode:'time',cats:CATS,
+  changelog:[{v:'1.0',date:'1 Dec 2026',items:['First version: Junior 6×6, Easy, Medium and Hard puzzles, new every game.','Notes, Erase and 3 hints. Three mistakes and the puzzle is over.','Best times for every player and every size.']}],
+  heroBg:'linear-gradient(135deg,#1d2950 0%,#2b3a55 55%,#5b8ff0 100%)',heroArt:['🔢','✏️','💡','🧩','🏆'],
+  blurb:'Fill the grid so every row, column and box has each number once. Think, take notes, and beat your best time.',
+  themes:THEMES,
+  settings:[{id:'cat',label:'Puzzle size',def:'junior',choices:CATS.map(c=>({v:c.v,name:c.name,small:c.small}))}],
+  toggles:[{id:'showMist',label:'Show wrong numbers in red right away',def:true}],
+  howto:['Tap a square, then tap a number to put it there.','Each row, each column and each box must have every number once. No repeats!',
+    'Not sure? Turn on ✏️ Notes and write small numbers as reminders.','🧽 Erase clears your number. 💡 Hint fills one square (3 per puzzle; puzzles solved with hints don\'t count as best times).',
+    'Three mistakes and the puzzle is over. Think before you tap!','Start with Junior 6×6, then try Easy, Medium and Hard.'],
+  againSub:S=>CATS.find(c=>c.v===S.cat).name,
+  next:(S,r)=>{const i=CATS.findIndex(c=>c.v===S.cat);if(r&&!r.won)return null;return i<CATS.length-1?{title:'Try '+CATS[i+1].name,sub:'A bit harder',apply:()=>{S.cat=CATS[i+1].v;}}:null;},
+  loseText:r=>`Three mistakes. ${CATS.find(c=>c.v===r.cat).name} puzzle, ${fmtT(r.time)}. Try a new one!`,
+  newGame,onTheme:applyTheme,onSettings:()=>render(),onPause:()=>render(),onResume:()=>render(),overDelay:700,overIcon:'🧩',overTitle:'Out of mistakes'
+});
+const S=app.S,th=()=>THEMES[S.theme]||THEMES.classic;
+
+/* ---------- puzzle generator: random full grid, then remove clues while the answer stays unique ---------- */
+function geom(c){const n=c.n,box=[];for(let i=0;i<n*n;i++){const r=Math.floor(i/n),k=i%n;box.push(Math.floor(r/c.bh)*(n/c.bw)+Math.floor(k/c.bw));}return{n,box};}
+function solveCount(c,grid,limit){
+  const {n,box}=geom(c),R=Array(n).fill(0),Cc=Array(n).fill(0),B=Array(n).fill(0),g=grid.slice();
+  for(let i=0;i<n*n;i++)if(g[i]){const b=1<<g[i];R[Math.floor(i/n)]|=b;Cc[i%n]|=b;B[box[i]]|=b;}
+  let count=0,sol=null;const full=((1<<(n+1))-2);
+  function rec(){
+    let best=-1,bm=0,bc=99;
+    for(let i=0;i<n*n;i++)if(!g[i]){const m=full&~(R[Math.floor(i/n)]|Cc[i%n]|B[box[i]]);let k=0,x=m;while(x){x&=x-1;k++;}if(k<bc){bc=k;best=i;bm=m;if(k<=1)break;}}
+    if(best<0){count++;if(!sol)sol=g.slice();return count>=limit;}
+    if(!bm)return false;
+    const r=Math.floor(best/n),cc=best%n,bx=box[best];
+    const vals=[];for(let v=1;v<=n;v++)if(bm&(1<<v))vals.push(v);
+    if(limit===1)vals.sort(()=>Math.random()-.5);
+    for(const v of vals){const b=1<<v;g[best]=v;R[r]|=b;Cc[cc]|=b;B[bx]|=b;if(rec())return true;g[best]=0;R[r]&=~b;Cc[cc]&=~b;B[bx]&=~b;}
+    return false;
+  }
+  rec();return{count,sol};
+}
+function generate(cat){
+  const c=CATS.find(x=>x.v===cat),n=c.n;
+  const sol=solveCount(c,Array(n*n).fill(0),1).sol;
+  const puz=sol.slice(),order=[...Array(n*n).keys()].sort(()=>Math.random()-.5);let left=n*n;
+  for(const i of order){if(left<=c.clues)break;const v=puz[i];puz[i]=0;if(solveCount(c,puz,2).count!==1)puz[i]=v;else left--;}
+  return{puz,sol};
+}
+function newGame(S){
+  const c=CATS.find(x=>x.v===S.cat)||CATS[0],{puz,sol}=generate(c.v);
+  return{cat:c.v,n:c.n,given:puz.map(v=>v>0),val:puz.slice(),sol,notes:puz.map(()=>0),mist:0,hints:0,time:0,sel:-1,notesMode:false,started:true,helped:false};
+}
+
+/* ---------- play ---------- */
+const cat=()=>CATS.find(c=>c.v===S.game.cat);
+function peers(i){const g=S.game,n=g.n,c=cat(),{box}=geom(c),r=Math.floor(i/n),k=i%n,o=[];for(let j=0;j<n*n;j++)if(j!==i&&(Math.floor(j/n)===r||j%n===k||box[j]===box[i]))o.push(j);return o;}
+function place(v){
+  const g=S.game;if(!g||g.over||app.paused)return;const i=g.sel;if(i<0){FG.toast('Tap a square first');return;}
+  if(g.given[i]||(g.val[i]&&g.val[i]===g.sol[i]))return;
+  if(g.notesMode){g.notes[i]^=(1<<v);FG.sound.sfx.tap();app.save();render();return;}
+  g.val[i]=v;g.notes[i]=0;
+  if(v!==g.sol[i]){g.mist++;FG.sound.sfx.bad();if(navigator.vibrate)try{navigator.vibrate(80);}catch(e){}
+    if(g.mist>=MAXMIST){render();app.finish({won:false,cat:g.cat,time:g.time,mist:g.mist,helped:g.helped});return;}
+    if(!S.showMist)FG.toast(`Hmm, that ${v} doesn't fit. ${MAXMIST-g.mist} ${MAXMIST-g.mist===1?'mistake':'mistakes'} left.`);}
+  else{for(const j of peers(i))g.notes[j]&=~(1<<v);FG.sound.sfx.move();checkUnits(i);}
+  app.save();render();
+  if(g.val.every((x,j)=>x===g.sol[j])){FG.sound.sfx.win();app.finish({won:true,cat:g.cat,time:g.time,mist:g.mist,helped:g.helped});}
+}
+function checkUnits(i){ // a little chime when a row, column or box is complete
+  const g=S.game,n=g.n,{box}=geom(cat()),r=Math.floor(i/n),k=i%n;
+  const ok=f=>{for(let j=0;j<n*n;j++)if(f(j)&&g.val[j]!==g.sol[j])return false;return true;};
+  if(ok(j=>Math.floor(j/n)===r)||ok(j=>j%n===k)||ok(j=>box[j]===box[i]))FG.sound.sfx.good();
+}
+function erase(){const g=S.game;if(!g||g.over||app.paused)return;const i=g.sel;if(i<0||g.given[i])return;if(g.val[i]===g.sol[i])return;g.val[i]=0;g.notes[i]=0;FG.sound.sfx.tap();app.save();render();}
+function hint(){
+  const g=S.game;if(!g||g.over||app.paused)return;
+  if(g.hints>=MAXHINT){FG.toast('No hints left for this puzzle');return;}
+  let i=g.sel;if(i<0||g.val[i]===g.sol[i]){const empty=[];for(let j=0;j<g.n*g.n;j++)if(g.val[j]!==g.sol[j])empty.push(j);if(!empty.length)return;i=empty[Math.floor(Math.random()*empty.length)];}
+  g.hints++;g.helped=true;g.sel=i;g.flashHint=i;const nm=g.notesMode;g.notesMode=false;place(g.sol[i]);g.notesMode=nm;g.flashHint=-1;
+}
+
+/* ---------- drawing ---------- */
+function render(){
+  const g=S.game;if(!g)return;const n=g.n,c=cat(),{box}=geom(c),grid=$('grid');
+  grid.style.setProperty('--n',n);$('nums').style.setProperty('--n',n);
+  const sv=g.sel>=0?g.val[g.sel]:0,pe=g.sel>=0?new Set(peers(g.sel)):new Set();
+  let h='';
+  for(let i=0;i<n*n;i++){
+    const r=Math.floor(i/n),k=i%n,v=g.val[i],cls=['sc'];
+    if((k+1)%c.bw===0&&k<n-1)cls.push('br');if((r+1)%c.bh===0&&r<n-1)cls.push('bb');
+    if(!g.given[i]&&v)cls.push('user');
+    if(i===g.sel)cls.push('sel');else if(v&&v===sv)cls.push('same');else if(pe.has(i))cls.push('peer');
+    if(v&&v!==g.sol[i]&&(S.showMist||g.over))cls.push('bad');
+    if(i===g.flashHint)cls.push('hintc');
+    let inner=v?String(v):'';
+    if(!v&&g.notes[i]){inner='<span class="notes">'+[...Array(n).keys()].map(x=>`<span>${g.notes[i]&(1<<(x+1))?x+1:''}</span>`).join('')+'</span>';}
+    h+=`<button class="${cls.join(' ')}" data-i="${i}" aria-label="Row ${r+1} column ${k+1}${v?', '+v:''}">${inner}</button>`;
+  }
+  if(app.paused&&!g.over&&!FG.overlayOpen())h+='<div class="pausecover" id="pcover">Paused<small>Tap to keep playing</small></div>';
+  grid.innerHTML=h;
+  const cnt=Array(n+1).fill(0);g.val.forEach((v,j)=>{if(v&&v===g.sol[j])cnt[v]++;});
+  $('nums').innerHTML=[...Array(n).keys()].map(x=>`<button data-v="${x+1}" class="${cnt[x+1]>=n?'done':''}">${x+1}<small>${n-cnt[x+1]||''}</small></button>`).join('');
+  $('notesBtn').classList.toggle('on',!!g.notesMode);
+  $('sMist').textContent=`${g.mist}/${MAXMIST}`;$('sHints').textContent=MAXHINT-g.hints;$('sCat').textContent=c.name;$('sTime').textContent=fmtT(g.time);
+  layout();
+}
+function applyTheme(){const t=th(),r=document.documentElement.style;
+  for(const [k,v] of Object.entries({sCell:t.cell,sLine:t.line,sPeer:t.peer,sSame:t.same,sSel:t.sel,sGiven:t.given,sUser:t.user,sNote:t.note}))r.setProperty('--'+k,v);render();}
+const landQ=matchMedia('(orientation:landscape) and (min-width:600px)');
+function layout(){
+  const g=S.game;if(!g)return;const st=$('stage'),a=$('app');let W=st.clientWidth,H;
+  if(!landQ.matches){const cs=getComputedStyle(a),inner=a.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-$('controls').offsetHeight-40;st.style.height=Math.max(200,H)+'px';}
+  else st.style.height='';
+  H=st.clientHeight;const s=Math.floor(Math.min(W,H,640));const grid=$('grid');grid.style.width=s+'px';grid.style.height=s+'px';grid.style.setProperty('--cs',(s/g.n)+'px');
+}
+if(window.ResizeObserver)new ResizeObserver(()=>layout()).observe($('stage'));
+addEventListener('resize',layout);
+
+/* ---------- input ---------- */
+$('grid').addEventListener('click',e=>{
+  if(e.target.closest('#pcover')){app.resume();return;}
+  const b=e.target.closest('.sc');if(!b||!S.game||S.game.over)return;if(app.paused){app.resume();}
+  S.game.sel=+b.dataset.i;FG.sound.sfx.tap();render();});
+$('nums').addEventListener('click',e=>{const b=e.target.closest('button');if(b)place(+b.dataset.v);});
+$('notesBtn').onclick=()=>{const g=S.game;if(!g)return;g.notesMode=!g.notesMode;render();};
+$('eraseBtn').onclick=erase;$('hintBtn').onclick=hint;
+addEventListener('keydown',e=>{if(FG.overlayOpen()||!S.game)return;const g=S.game,n=g.n;
+  if(/^[1-9]$/.test(e.key)&&+e.key<=n){place(+e.key);return;}
+  if(e.key==='Backspace'||e.key==='Delete'||e.key==='0'){erase();return;}
+  if(e.key==='n'||e.key==='N'){g.notesMode=!g.notesMode;render();return;}
+  const mv={ArrowUp:-n,ArrowDown:n,ArrowLeft:-1,ArrowRight:1}[e.key];if(mv){e.preventDefault();const i=g.sel<0?0:g.sel,j=i+mv;if(j>=0&&j<n*n&&!(Math.abs(mv)===1&&Math.floor(j/n)!==Math.floor(i/n)))g.sel=j;render();}});
+
+/* ---------- clock ---------- */
+FG.clock(()=>S.game&&!S.game.over&&!app.paused,d=>{if(d&&S.game){S.game.time+=d;$('sTime').textContent=fmtT(S.game.time);}});
+
+/* ---------- boot ---------- */
+if(!S.game||!S.game.sol)S.game=newGame(S);
+applyTheme();
+app.openHome();
+})();
+</script>

@@ -624,8 +624,9 @@ function finalize(st){
 }
 
 /* ---------- version history ---------- */
-const APP_VERSION='1.3';
+const APP_VERSION='1.4';const UNDO_MAX=5;
 const CHANGELOG=[
+  {v:'1.4',date:'1 Dec 2026',items:['↩️ Undo is limited to 5 per player in each game. Learning from mistakes is part of the game!']},
   {v:'1.3',date:'1 Dec 2026',items:["📊 Who's winning bar under the board, updated after every move. Turn it off on the Home screen.",'Games open on the Home screen; full screen stays on inside Family Games.']},
   {v:'1.2',date:'1 Dec 2026',items:['🤖 CPU Beginner is a bit easier: now halfway between Starter and the 1.1 Beginner.',
     'Players are shared with the other Family Games (Checkers, Treasure Trail).','Link back to all Family Games from the Home screen.']},
@@ -1220,6 +1221,10 @@ $('turnBar').addEventListener('click',e=>{
 });
 function undo(){
   if(!S.hist.length)return;
+  const us=vsCPU()?(cpuLevel('w')?'b':'w'):S.hist[S.hist.length-1].turn;S.undos=S.undos||{w:0,b:0};
+  if(S.undos[us]>=UNDO_MAX){toast(`No undos left for ${nameOf(us)}: ${UNDO_MAX} per player each game. Keep going!`);return;}
+  S.undos[us]++;const left=UNDO_MAX-S.undos[us];setTimeout(()=>toast(`↩️ ${nameOf(us)}: ${left} ${left===1?'undo':'undos'} left this game`),60);
+
   cancelCPU();hintMv=null;
   let g=S.game;
   if(g.result&&g.scored)unrecord(g);
@@ -1231,7 +1236,7 @@ function undo(){
 function newRound(swap){
   if(swap)S.match={w:S.match.b,b:S.match.w};
   cancelCPU();hintMv=null;
-  S.game=newGame();S.hist=[];S.clock={w:0,b:0};S.clockOn=false;sel=-1;selMoves=[];anim=null;save();render();
+  S.game=newGame();S.hist=[];S.undos={w:0,b:0};S.clock={w:0,b:0};S.clockOn=false;sel=-1;selMoves=[];anim=null;save();render();
 }
 function endGame(type,winner){
   const g=S.game;if(g.result)return;
@@ -1243,6 +1248,10 @@ function endGame(type,winner){
 }
 
 /* ---------- overlays ---------- */
+let toastT=0;
+function toast(msg){let t=document.getElementById('chessToast');if(!t){t=document.createElement('div');t.id='chessToast';t.setAttribute('role','status');
+  t.style.cssText='position:fixed;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;max-width:min(92vw,520px);background:#18202f;color:#fff;font:800 15px system-ui,sans-serif;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);text-align:center';
+  document.body.appendChild(t);}t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},2600);}
 const show=id=>{$(id).hidden=false;};
 const hide=id=>{$(id).hidden=true;};
 function openPromo(){

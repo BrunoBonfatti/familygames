@@ -152,8 +152,8 @@
 (function(){
 const {$,esc,fmtT}=FG;
 const E=new Function($('engineSrc').textContent+';return{COLS,ROWS,emptyBoard,dropRow,play,oppOf,pieceOf};')();
-const APP_VERSION='1.0';
-const CHANGELOG=[{v:'1.0',date:'1 Dec 2026',items:['First version: drop your discs and line up four.','Play together or against 🤖 CPU Easy, Medium or Hard, with hints and Undo.',"Who's winning bar, ranking, stats and game clock. Players are shared with the other Family Games."]}];
+const APP_VERSION='1.1';const UNDO_MAX=5;
+const CHANGELOG=[{v:'1.1',date:'1 Dec 2026',items:['↩️ Undo is limited to 5 per player in each game.']},{v:'1.0',date:'1 Dec 2026',items:['First version: drop your discs and line up four.','Play together or against 🤖 CPU Easy, Medium or Hard, with hints and Undo.',"Who's winning bar, ranking, stats and game clock. Players are shared with the other Family Games."]}];
 const KEY='family-four-v1';
 const CPUS=[{id:'cpu-e',name:'🤖 CPU Easy',lvl:'e'},{id:'cpu-m',name:'🤖 CPU Medium',lvl:'m'},{id:'cpu-h',name:'🤖 CPU Hard',lvl:'h'}];
 const THEMES={
@@ -313,6 +313,10 @@ $('turnBar').addEventListener('click',e=>{
 });
 function undo(){
   if(!S.hist.length||animating)return;
+  const us=vsCPU()?(cpuLv('w')?'b':'w'):S.hist[S.hist.length-1].turn;S.undos=S.undos||{w:0,b:0};
+  if(S.undos[us]>=UNDO_MAX){FG.toast(`No undos left for ${nameOf(us)}: ${UNDO_MAX} per player each game. Keep going!`);return;}
+  S.undos[us]++;const left=UNDO_MAX-S.undos[us];setTimeout(()=>FG.toast(`↩️ ${nameOf(us)}: ${left} ${left===1?'undo':'undos'} left this game`),60);
+
   engine.cancel();cpuBusy=false;hintBusy=false;hintCol=null;
   const g=S.game;if(g.result)unrecord(g);
   S.game=S.hist.pop();
@@ -322,7 +326,7 @@ function undo(){
 function newRound(swap){
   engine.cancel();cpuBusy=false;hintBusy=false;hintCol=null;
   if(swap)S.match={w:S.match.b,b:S.match.w};
-  S.game=newGame();S.hist=[];S.clock={w:0,b:0};S.clockOn=false;save();render();
+  S.game=newGame();S.hist=[];S.undos={w:0,b:0};S.clock={w:0,b:0};S.clockOn=false;save();render();
 }
 
 /* ---------- results ---------- */

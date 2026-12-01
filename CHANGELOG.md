@@ -1,5 +1,11 @@
 # Changelog
 
+## 1 Dec 2026 (12 games)
+- **New: Sudoku 1.0** (Junior 6×6, Easy, Medium, Hard; notes, 3 hints, 3 mistakes; best times), **2048 1.0** (4×4, 5×5, 3×3; high scores) and **Brick Blaster 1.0** (aim and shoot balls at numbered bricks, move your base, ⊕ bonus balls).
+- **Turbo GP 1.0** replaces Turbo Lanes: 3D road with curves and hills, five rivals, three laps, turbo boosts, three tracks.
+- **Undo limit**: 5 undos per player in each game of Chess (1.4), Checkers (1.2) and Four in a Row (1.1); Minesweeper (1.1) allows 5 undos per game.
+- **Hub**: four games per row (two on phones), 12 games, Sudoku best times in Records.
+
 ## 1 Dec 2026 (late night)
 - **Three new arcade games**: **Cheese Chase 1.0** (maze game: a mouse eats crumbs and big cheese while four cats chase it; Easy/Normal, levels, bonus fruit), **Snake 1.0** (apples, golden stars, Slow/Normal/Fast, walls you pass through or solid walls) and **Turbo Lanes 1.0** (four-lane racing: dodge traffic, grab coins and shield stars, three hearts, five car colours).
 - Arcade games share one Home/Records shell (`_src/shared/solo.js`). The hub shows their high scores side by side.

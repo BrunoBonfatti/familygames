@@ -1,0 +1,211 @@
+<title>Brick Blaster</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*@include ../shared/fg.css*/
+/*@include ../shared/solo.css*/
+.pad.three{grid-template-columns:1fr 1.4fr 1fr;grid-auto-flow:row}
+.pad.three .fire{background:var(--accent);color:var(--accentInk);font:900 1.15rem var(--f-head)}
+</style>
+
+<main class="app" id="app">
+  <div class="card bstat" id="topCard">
+    <div class="box"><b id="sScore">0</b><small>Score</small></div>
+    <div class="box"><b id="sLevel">1</b><small>Round</small></div>
+    <div class="box"><b><span class="e">⚪</span> <span id="sBalls">1</span></b><small>Balls</small></div>
+  </div>
+  <div class="stage" id="stage"><div class="well" id="well"><canvas id="cv" aria-label="Bricks"></canvas></div></div>
+  <div class="pad three" id="bottomCard" aria-label="Controls">
+    <button data-k="left" aria-label="Move base left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button data-k="fire" class="fire" aria-label="Shoot">🎯 Shoot</button>
+    <button data-k="right" aria-label="Move base right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <nav class="controls" id="controls"></nav>
+</main>
+
+<script>
+/*@include ../shared/fg.js*/
+</script>
+<script>
+/*@include ../shared/solo.js*/
+</script>
+<script>
+(function(){
+const {$}=FG;
+const COLS=7,ROWS=9,FLOOR=9.75,R=.13,SPEED=15;
+const DIFFS=[{name:'Easy',small:'More bonus balls',bonus:2,max:4,dbl:.08},{name:'Normal',small:'Tougher bricks',bonus:1,max:5,dbl:.25}];
+const THEMES={
+  neon:{label:'Neon',bg:'#0f1226',frame:'#070a1a',line:'rgba(255,255,255,.06)',ball:'#ffffff',base:'#ffd54f',hues:[190,330],sw:['#0f1226','#22d3ee','#a78bfa','#f472b6','#ffd54f','#ffffff']},
+  sky:{label:'Sky',bg:'#e8f4ff',frame:'#1d4f7a',line:'rgba(0,40,80,.06)',ball:'#1d2950',base:'#f0b429',hues:[200,20],sw:['#e8f4ff','#38bdf8','#f59e0b','#fb7185','#1d2950','#ffffff']},
+  candy:{label:'Candy',bg:'#fff2f8',frame:'#b3477a',line:'rgba(120,40,80,.06)',ball:'#4a1631',base:'#8d5cf6',hues:[320,260],sw:['#fff2f8','#ff7aa8','#c084fc','#8d5cf6','#4a1631','#ffffff']},
+  lava:{label:'Volcano',bg:'#1c0f0c',frame:'#0e0705',line:'rgba(255,255,255,.05)',ball:'#fff3e0',base:'#ff7043',hues:[45,0],sw:['#1c0f0c','#fbbf24','#f97316','#ef4444','#fff3e0','#ff7043']}
+};
+const app=FG.solo({
+  key:'family-bricks-v1',version:'1.0',name:'Brick Blaster',
+  changelog:[{v:'1.0',date:'1 Dec 2026',items:['First version: aim, shoot a stream of balls and break the numbered bricks.','Move your base along the bottom, catch ⊕ bonus balls, survive as many rounds as you can.','Easy or Normal, four styles, high scores for every player.']}],
+  heroBg:'linear-gradient(135deg,#0f1226 0%,#7c3aed 55%,#22d3ee 100%)',heroArt:['⚪','🧱','🎯','➕','🏆'],
+  blurb:'Aim and shoot your balls up. Each brick shows how many hits it needs. Catch the bonus rings for more balls, and don\'t let the bricks reach the bottom!',
+  themes:THEMES,
+  settings:[{id:'diff',label:'Difficulty',def:0,choices:DIFFS.map((d,i)=>({v:i,name:d.name,small:d.small}))}],toggles:[],
+  howto:['Move your base with ◀ ▶ (or drag it along the bottom).','Touch the play area above your base and drag to aim. Let go (or tap 🎯 Shoot) to fire all your balls.',
+    'The number on a brick is how many hits it still needs.','Hit a ⊕ ring to win an extra ball for the next shots.',
+    'After every shot the bricks move down one row. If a brick reaches the bottom, the game is over.','Tip: aim at the walls to bounce balls behind the bricks!'],
+  resultMeta:r=>`round ${r.round} · ${r.balls} balls`,
+  againSub:S=>DIFFS[S.diff].name,
+  next:S=>S.diff===0?{title:'Try Normal',sub:'Tougher bricks',apply:()=>{S.diff=1;}}:null,
+  newGame,onTheme:()=>{applyTheme();},overDelay:900,overIcon:'🧱',overTitle:'The bricks reached the bottom!'
+});
+const S=app.S,th=()=>THEMES[S.theme]||THEMES.neon;
+
+/* ---------- state ---------- */
+function newGame(S){flying=[];toLaunch=0;const g={bricks:[],balls:1,round:0,score:0,baseX:COLS/2,aim:-Math.PI/2,phase:'aim',time:0,started:false,diff:S.diff};nextRound(g);return g;}
+function nextRound(g){
+  g.round++;
+  for(const b of g.bricks)b.r++;
+  const d=DIFFS[g.diff],cells=[...Array(COLS).keys()].sort(()=>Math.random()-.5);
+  const k=Math.min(COLS-1,1+Math.floor(Math.random()*Math.min(d.max,2+Math.floor(g.round/4))));
+  for(let i=0;i<k;i++){const dbl=Math.random()<d.dbl&&g.round>3;g.bricks.push({r:0,c:cells[i],hp:dbl?g.round*2:g.round,max:dbl?g.round*2:g.round});}
+  const free=cells.slice(k);for(let i=0;i<Math.min(d.bonus,free.length);i++)if(i===0||Math.random()<.35)g.bricks.push({r:0,c:free[i],bonus:1});
+  if(g.bricks.some(b=>!b.bonus&&b.r>=ROWS)){return false;}
+  g.bricks=g.bricks.filter(b=>b.r<ROWS);
+  return true;
+}
+
+/* ---------- shooting and physics (units: one brick column = 1) ---------- */
+let flying=[],toLaunch=0,launchT=0,shotT=0,firstLand=null;
+function fire(){
+  const g=S.game;if(!g||g.over||g.phase!=='aim')return;
+  if(app.paused){if(FG.overlayOpen())return;app.resume();return;}
+  g.started=true;g.phase='fly';toLaunch=g.balls;launchT=0;shotT=0;flying=[];FG.sound.tone(660,.05,'triangle',.06);
+}
+function step(g,dt){
+  shotT+=dt;const fast=shotT>5000?2.2:shotT>2500?1.5:1;const s=dt/1000*fast;
+  if(toLaunch>0){launchT-=dt*fast;if(launchT<=0){flying.push({x:g.baseX,y:FLOOR-.01,vx:Math.cos(g.aim)*SPEED,vy:Math.sin(g.aim)*SPEED,done:false});toLaunch--;launchT=70;}}
+  const sub=Math.max(1,Math.ceil(SPEED*s/.08));
+  for(const b of flying){if(b.done)continue;
+    for(let k=0;k<sub&&!b.done;k++){const h=s/sub;
+      b.x+=b.vx*h;if(b.x<R){b.x=R;b.vx=Math.abs(b.vx);}if(b.x>COLS-R){b.x=COLS-R;b.vx=-Math.abs(b.vx);}
+      if(hit(g,b,'x'))b.vx=-b.vx;
+      b.y+=b.vy*h;if(b.y<R){b.y=R;b.vy=Math.abs(b.vy);}
+      if(hit(g,b,'y'))b.vy=-b.vy;
+      if(b.y>=FLOOR&&b.vy>0){b.done=true;b.y=FLOOR;}
+    }
+    // avoid endless flat bounces
+    if(!b.done&&Math.abs(b.vy)<SPEED*.12){b.vy=(b.vy<0?-1:1)*SPEED*.12;}
+  }
+  if(toLaunch===0&&flying.length&&flying.every(b=>b.done)){
+    flying=[];g.phase='aim';
+    if(!nextRound(g)){g.dead=true;FG.sound.sfx.bad();app.finish({score:g.score,time:g.time,round:g.round,balls:g.balls});return;}
+    if(g.bricks.some(b=>!b.bonus&&b.r>=ROWS-1))FG.toast('⚠️ Careful! The bricks are close to the bottom',1500);
+    app.save();
+  }
+}
+function hit(g,b,axis){
+  for(const br of g.bricks){
+    const x0=br.c+.06,x1=br.c+.94,y0=br.r+.06,y1=br.r+.94;
+    if(br.bonus){const cx=br.c+.5,cy=br.r+.5;if((b.x-cx)**2+(b.y-cy)**2<.3**2){br.gone=1;g.balls++;sparks(cx,cy,'#3ddc97',10);FG.sound.tone(990,.06,'square',.05);FG.sound.tone(1320,.08,'square',.05,.05);}continue;}
+    if(b.x+R>x0&&b.x-R<x1&&b.y+R>y0&&b.y-R<y1){
+      // push the ball back out along the axis it moved on
+      if(axis==='x')b.x=b.vx>0?x0-R:x1+R;else b.y=b.vy>0?y0-R:y1+R;
+      br.hp--;g.score+=1;br.flash=1;
+      if(br.hp<=0){br.gone=1;g.score+=10;sparks(br.c+.5,br.r+.5,colorOf(br),14);FG.sound.noise(0,.12,.2,1500);}
+      else FG.sound.tone(300+Math.min(600,br.hp*8),.03,'square',.03);
+      g.bricks=g.bricks.filter(x=>!x.gone);return true;
+    }
+  }
+  if(g.bricks.some(x=>x.gone))g.bricks=g.bricks.filter(x=>!x.gone);
+  return false;
+}
+let fx=[];function sparks(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.3,v=1+Math.random()*3;fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c});}}
+
+/* ---------- loop ---------- */
+let lastT=0;
+function frame(t){
+  const dt=Math.min(40,t-(lastT||t));lastT=t;const g=S.game;
+  if(g&&!g.over&&!app.paused&&g.started){g.time+=dt;if(g.phase==='fly')step(g,dt);}
+  for(const p of fx){p.x+=p.vx*dt/1000;p.y+=p.vy*dt/1000;p.life-=dt/450;}fx=fx.filter(p=>p.life>0);
+  if(g)for(const b of g.bricks)if(b.flash)b.flash=Math.max(0,b.flash-dt/120);
+  draw();requestAnimationFrame(frame);
+}
+
+/* ---------- drawing ---------- */
+let u=40,dpr=1;const H_UNITS=10.4;
+function colorOf(b){const t=th(),k=Math.min(1,b.hp/Math.max(8,S.game.round*1.6));const h=t.hues[0]+(t.hues[1]-t.hues[0])*k;return`hsl(${h},85%,${58-k*8}%)`;}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function aimPath(g){ // preview: the first bounce off a wall
+  const pts=[[g.baseX,FLOOR]];let x=g.baseX,y=FLOOR,vx=Math.cos(g.aim),vy=Math.sin(g.aim),len=0;
+  while(len<7.5){x+=vx*.05;y+=vy*.05;len+=.05;if(x<R||x>COLS-R){vx=-vx;pts.push([x,y]);}if(y<R)break;
+    if(g.bricks.some(b=>!b.bonus&&x>b.c&&x<b.c+1&&y>b.r&&y<b.r+1))break;}
+  pts.push([x,y]);return pts;
+}
+function draw(){
+  const g=S.game;if(!g)return;const ctx=$('cv').getContext('2d'),t=th(),W=COLS*u,H=H_UNITS*u;ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle=t.bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=t.line;ctx.lineWidth=1;for(let c=1;c<COLS;c++){ctx.beginPath();ctx.moveTo(c*u,0);ctx.lineTo(c*u,ROWS*u);ctx.stroke();}
+  // danger line
+  ctx.strokeStyle='rgba(239,68,68,.45)';ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(0,ROWS*u);ctx.lineTo(W,ROWS*u);ctx.stroke();ctx.setLineDash([]);
+  for(const b of g.bricks){
+    if(b.bonus){const cx=(b.c+.5)*u,cy=(b.r+.5)*u,p=1+Math.sin(performance.now()/180)*.1;ctx.strokeStyle='#3ddc97';ctx.lineWidth=u*.07;ctx.beginPath();ctx.arc(cx,cy,u*.24*p,0,7);ctx.stroke();
+      ctx.fillStyle='#3ddc97';ctx.font=`900 ${Math.round(u*.32)}px ui-rounded,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('+1',cx,cy+1);continue;}
+    const x=b.c*u+u*.06,y=b.r*u+u*.06,w=u*.88;ctx.fillStyle=colorOf(b);rr(ctx,x,y,w,w,u*.14);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.22)';rr(ctx,x+u*.06,y+u*.06,w-u*.12,w*.32,u*.1);ctx.fill();
+    if(b.flash){ctx.fillStyle=`rgba(255,255,255,${b.flash*.6})`;rr(ctx,x,y,w,w,u*.14);ctx.fill();}
+    ctx.fillStyle='#fff';ctx.font=`900 ${Math.round(u*(b.hp>99?.32:.42))}px ui-rounded,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=3;ctx.strokeText(b.hp,x+w/2,y+w/2+1);ctx.fillText(b.hp,x+w/2,y+w/2+1);}
+  // aim line
+  if(g.phase==='aim'&&!g.over){const pts=aimPath(g);ctx.fillStyle=t.ball;let acc=0;
+    for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],L=Math.hypot(x1-x0,y1-y0);for(let d=acc;d<L;d+=.35){const k=d/L;ctx.globalAlpha=.7;ctx.beginPath();ctx.arc((x0+(x1-x0)*k)*u,(y0+(y1-y0)*k)*u,u*.05,0,7);ctx.fill();}acc=0;}ctx.globalAlpha=1;}
+  // base platform
+  const bx=g.baseX*u,by=FLOOR*u;ctx.fillStyle=t.base;rr(ctx,bx-u*.55,by+u*.12,u*1.1,u*.22,u*.1);ctx.fill();
+  if(g.phase==='aim'){ctx.fillStyle=t.ball;ctx.beginPath();ctx.arc(bx,by,R*u,0,7);ctx.fill();
+    ctx.fillStyle=t.ball;ctx.font=`800 ${Math.round(u*.3)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('×'+g.balls,bx,by+u*.55);}
+  ctx.fillStyle=t.ball;for(const b of flying)if(!b.done){ctx.beginPath();ctx.arc(b.x*u,b.y*u,R*u,0,7);ctx.fill();}
+  if(toLaunch>0&&g.phase==='fly'){ctx.font=`800 ${Math.round(u*.3)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.fillText('×'+toLaunch,bx,by+u*.55);}
+  for(const p of fx){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.fillRect(p.x*u-2,p.y*u-2,4,4);}ctx.globalAlpha=1;
+  if(!g.started&&!g.over&&!app.paused){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,H*.55,W,u*1.1);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font=`800 ${Math.round(u*.36)}px ui-rounded,system-ui,sans-serif`;ctx.fillText('Drag to aim, let go to shoot',W/2,H*.55+u*.55);}
+  app.drawPaused(ctx,W,H,u*.9);
+  $('sScore').textContent=app.fmt(g.score);$('sLevel').textContent=g.round;$('sBalls').textContent=g.balls;
+}
+function applyTheme(){document.documentElement.style.setProperty('--wellFrame',th().frame);}
+const landQ=matchMedia('(orientation:landscape) and (min-width:600px)');
+function layout(){
+  const st=$('stage'),a=$('app');let W=st.clientWidth,H;
+  if(!landQ.matches){const cs=getComputedStyle(a),inner=a.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-$('controls').offsetHeight-40;st.style.height=Math.max(220,H)+'px';}
+  else st.style.height='';
+  H=st.clientHeight;u=Math.max(20,Math.floor(Math.min((W-10)/COLS,(H-10)/H_UNITS)));dpr=Math.min(3,window.devicePixelRatio||1);
+  const cv=$('cv');cv.width=COLS*u*dpr;cv.height=H_UNITS*u*dpr;cv.style.width=COLS*u+'px';cv.style.height=H_UNITS*u+'px';
+}
+if(window.ResizeObserver)new ResizeObserver(()=>layout()).observe($('stage'));
+addEventListener('resize',layout);
+
+/* ---------- input ---------- */
+function moveBase(d){const g=S.game;if(!g||g.over||g.phase!=='aim')return;if(app.paused){if(FG.overlayOpen())return;app.resume();}g.baseX=Math.max(.5,Math.min(COLS-.5,g.baseX+d));FG.sound.tone(440,.02,'square',.02);}
+function setAim(px,py){const g=S.game,dx=px-g.baseX,dy=py-FLOOR;let a=Math.atan2(dy,dx);if(dy>-.2)a=dx<0?-Math.PI+.17:-.17;g.aim=Math.max(-Math.PI+.17,Math.min(-.17,a));}
+let rep=null;function stopRep(){if(rep){clearTimeout(rep.t);clearInterval(rep.i);rep.b.classList.remove('down');rep=null;}}
+$('bottomCard').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();stopRep();b.classList.add('down');const k=b.dataset.k;
+  if(k==='fire'){fire();rep={b,t:0};return;}
+  const d=k==='left'?-.25:.25;moveBase(d);rep={b,t:setTimeout(()=>{rep.i=setInterval(()=>moveBase(d),40);},220)};});
+['pointerup','pointercancel','pointerleave'].forEach(t=>$('bottomCard').addEventListener(t,stopRep));
+$('bottomCard').addEventListener('contextmenu',e=>e.preventDefault());
+let drag=null;
+const toU=e=>{const r=$('cv').getBoundingClientRect();return{x:(e.clientX-r.left)/u,y:(e.clientY-r.top)/u};};
+$('cv').addEventListener('pointerdown',e=>{const g=S.game;if(!g||g.over)return;
+  if(app.paused){if(!FG.overlayOpen())app.resume();return;}
+  if(g.phase!=='aim')return;const p=toU(e);try{$('cv').setPointerCapture(e.pointerId);}catch(x){}
+  drag=Math.abs(p.x-g.baseX)<.9&&p.y>FLOOR-.7?{mode:'base'}:{mode:'aim'};if(drag.mode==='aim')setAim(p.x,p.y);});
+$('cv').addEventListener('pointermove',e=>{if(!drag)return;const g=S.game,p=toU(e);if(drag.mode==='base')g.baseX=Math.max(.5,Math.min(COLS-.5,p.x));else setAim(p.x,p.y);});
+$('cv').addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&d.mode==='aim'){const p=toU(e);if(p.y<FLOOR-.3)fire();}});
+$('cv').addEventListener('pointercancel',()=>{drag=null;});
+addEventListener('keydown',e=>{if(FG.overlayOpen()||!S.game)return;const g=S.game;
+  if(e.key==='ArrowLeft'){e.preventDefault();moveBase(-.25);}else if(e.key==='ArrowRight'){e.preventDefault();moveBase(.25);}
+  else if(e.key==='ArrowUp'){e.preventDefault();g.aim=Math.max(-Math.PI+.17,g.aim-.05);}else if(e.key==='ArrowDown'){e.preventDefault();g.aim=Math.min(-.17,g.aim+.05);}
+  else if(e.key===' '||e.key==='Enter'){e.preventDefault();fire();}});
+
+/* ---------- boot ---------- */
+if(!S.game||!S.game.bricks)S.game=newGame(S);
+if(S.game.phase==='fly'){S.game.phase='aim';} // balls in the air are not saved; the shot is simply taken again
+applyTheme();layout();requestAnimationFrame(frame);
+app.openHome();
+})();
+</script>

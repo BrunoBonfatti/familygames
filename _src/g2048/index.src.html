@@ -1,0 +1,156 @@
+<title>2048</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*@include ../shared/fg.css*/
+/*@include ../shared/solo.css*/
+/* 2048: tiles slide on a square board; equal tiles merge into their sum */
+.b48{position:relative;border-radius:16px;background:var(--bFrame);box-shadow:var(--shadow);touch-action:none}
+.b48 .slot,.b48 .tile{position:absolute;box-sizing:border-box;border-radius:10px}
+.b48 .slot{background:var(--bSlot)}
+.b48 .tile{display:grid;place-items:center;font:900 calc(var(--ts)*.42)/1 var(--f-head);transition:left .11s ease-out,top .11s ease-out;z-index:1}
+.b48 .tile.big{font-size:calc(var(--ts)*.34)}.b48 .tile.huge{font-size:calc(var(--ts)*.27)}
+.b48 .tile.new{animation:tnew .18s ease-out}
+.b48 .tile.merged{animation:tmerge .18s ease-out;z-index:2}
+@keyframes tnew{from{transform:scale(.2);opacity:0}}
+@keyframes tmerge{50%{transform:scale(1.18)}}
+.b48 .pausecover{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;border-radius:16px;background:var(--bFrame);color:#fff;font:900 1.6rem var(--f-head)}
+.b48 .pausecover small{display:block;font:700 .9rem var(--f-body);opacity:.8;margin-top:6px}
+.pad.row4 button{min-height:52px}
+</style>
+
+<main class="app" id="app">
+  <div class="card bstat" id="topCard">
+    <div class="box"><b id="sScore">0</b><small>Score</small></div>
+    <div class="box"><b id="sTop">2</b><small>Best tile</small></div>
+    <div class="box"><b id="sBest">–</b><small>High score</small></div>
+  </div>
+  <div class="stage" id="stage"><div class="b48" id="board" aria-label="2048 board"></div></div>
+  <div class="pad row4" id="bottomCard" aria-label="Arrows">
+    <button data-k="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button data-k="up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+    <button data-k="down" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+    <button data-k="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <nav class="controls" id="controls"></nav>
+</main>
+
+<script>
+/*@include ../shared/fg.js*/
+</script>
+<script>
+/*@include ../shared/solo.js*/
+</script>
+<script>
+(function(){
+const {$}=FG;
+const PAL={
+  sunset:{label:'Sunset',frame:'#6b3a5c',slot:'#8a5577',ink:'#3a1a2b',light:'#fff',t:['#fde2d4','#fcc9b0','#ffa77a','#ff8a5c','#ff6b4a','#f2484b','#e0306b','#c42a8f','#9b2fb0','#7432c4','#4b33c9','#2a2e8f']},
+  ocean:{label:'Ocean',frame:'#0b4f6c',slot:'#2a7397',ink:'#06283d',light:'#fff',t:['#e0f7fa','#b2ebf2','#80deea','#4dd0e1','#26c6da','#00acc1','#0097a7','#00838f','#006064','#1565c0','#0d47a1','#1a237e']},
+  candy:{label:'Candy',frame:'#b3477a',slot:'#d2779f',ink:'#4a1631',light:'#fff',t:['#fff0f6','#ffd6e7','#ffb3d1','#ff8fba','#ff6aa2','#f84b8b','#e23a7c','#c2307a','#a12c7f','#8d5cf6','#6d3fe0','#4c2bb8']},
+  forest:{label:'Forest',frame:'#2d5a27',slot:'#4c7d3f',ink:'#1d2b16',light:'#fff',t:['#f1f8e9','#dcedc8','#c5e1a5','#aed581','#9ccc65','#8bc34a','#7cb342','#689f38','#558b2f','#33691e','#f9a825','#ff6f00']}
+};
+const THEMES={};for(const [k,p] of Object.entries(PAL))THEMES[k]={label:p.label,sw:[p.frame,p.t[0],p.t[3],p.t[6],p.t[9],p.t[11]]};
+const SIZES=[{v:4,name:'Classic 4×4'},{v:5,name:'Big 5×5',small:'Easier'},{v:3,name:'Tiny 3×3',small:'Very hard'}];
+const app=FG.solo({
+  key:'family-2048-v1',version:'1.0',name:'2048',
+  changelog:[{v:'1.0',date:'1 Dec 2026',items:['First version: slide and merge the tiles, reach 2048 and keep going.','Classic 4×4, Big 5×5 or Tiny 3×3, four colour styles.','Swipe, arrows or keyboard. High scores for every player.']}],
+  heroBg:'linear-gradient(135deg,#6b3a5c 0%,#e0306b 55%,#ffa77a 100%)',heroArt:['2️⃣','4️⃣','8️⃣','🔢','🏆'],
+  blurb:'Slide the tiles. When two equal numbers touch, they join into one: 2+2=4, 4+4=8... Can you reach 2048?',
+  themes:THEMES,
+  settings:[{id:'size',label:'Board',def:4,choices:SIZES}],toggles:[],
+  howto:['Swipe on the board (or use the arrows) to slide every tile that way.','Two tiles with the same number join into one with double the value. You score its new value.',
+    'After every move a new 2 (sometimes a 4) appears.','Reach the 2048 tile to win, then keep going for a bigger score!','The game ends when the board is full and nothing can join.','Tip: keep your biggest tile in a corner.'],
+  resultMeta:r=>`best tile ${r.top} · ${r.moves} moves · ${r.size}×${r.size}`,
+  againSub:S=>SIZES.find(x=>x.v===S.size).name,
+  next:S=>S.size!==4?{title:'Classic 4×4',sub:'The real challenge',apply:()=>{S.size=4;}}:null,
+  newGame,onTheme:()=>{applyTheme();render(true);},onPause:()=>render(true),onResume:()=>render(true),overDelay:900,overIcon:'🔢',overTitle:'No more moves!'
+});
+const S=app.S,P=()=>PAL[S.theme]||PAL.sunset;
+
+/* ---------- logic ---------- */
+let uid=1;
+function newGame(S){const n=S.size||4,g={n,tiles:[],score:0,moves:0,top:2,time:0,started:false,won:false};add(g);add(g);return g;}
+function empty(g){const used=new Set(g.tiles.map(t=>t.r*g.n+t.c)),o=[];for(let i=0;i<g.n*g.n;i++)if(!used.has(i))o.push(i);return o;}
+function add(g){const e=empty(g);if(!e.length)return;const i=e[Math.floor(Math.random()*e.length)];g.tiles.push({id:uid++,v:Math.random()<.1?4:2,r:Math.floor(i/g.n),c:i%g.n,isNew:true});}
+function canMove(g){if(empty(g).length)return true;const at={};for(const t of g.tiles)at[t.r*g.n+t.c]=t.v;
+  for(let r=0;r<g.n;r++)for(let c=0;c<g.n;c++){const v=at[r*g.n+c];if(c<g.n-1&&at[r*g.n+c+1]===v)return true;if(r<g.n-1&&at[(r+1)*g.n+c]===v)return true;}return false;}
+let busy=false;
+function move(dir){
+  const g=S.game;if(!g||g.over||busy)return;
+  if(app.paused){if(FG.overlayOpen())return;app.resume();}
+  const n=g.n,[dr,dc]={up:[-1,0],down:[1,0],left:[0,-1],right:[0,1]}[dir];
+  for(const t of g.tiles){t.isNew=false;t.merged=false;t.gone=false;}
+  const grid={};for(const t of g.tiles)grid[t.r*n+t.c]=t;
+  let moved=false,gain=0;
+  const lines=[];for(let a=0;a<n;a++){const line=[];for(let b=0;b<n;b++){const r=dr?(dr>0?n-1-b:b):a,c=dc?(dc>0?n-1-b:b):a;line.push([r,c]);}lines.push(line);}
+  for(const line of lines){
+    let pos=0,last=null;
+    for(const [r,c] of line){const t=grid[r*n+c];if(!t)continue;
+      if(last&&last.v===t.v&&!last.merged){const [tr,tc]=line[pos-1];t.r=tr;t.c=tc;t.gone=true;t.into=last;last.merged=true;moved=true;last=null;continue;}
+      const [tr,tc]=line[pos];if(tr!==t.r||tc!==t.c)moved=true;t.r=tr;t.c=tc;last=t;pos++;}
+  }
+  if(!moved){FG.sound.tone(180,.05,'triangle',.04);return;}
+  g.started=true;g.moves++;busy=true;render();FG.sound.tone(520,.04,'triangle',.05);
+  setTimeout(()=>{
+    for(const t of g.tiles)if(t.gone){t.into.v*=2;gain+=t.into.v;}
+    g.tiles=g.tiles.filter(t=>!t.gone);g.score+=gain;
+    const top=Math.max(...g.tiles.map(t=>t.v));
+    if(top>g.top){g.top=top;if(top>=64)FG.sound.sfx.good();}
+    if(gain&&top<64)FG.sound.tone(760,.06,'triangle',.06);
+    add(g);busy=false;render();app.save();
+    if(top>=2048&&!g.won){g.won=true;FG.sound.sfx.win();FG.confetti();FG.toast('🎉 2048! You did it! Keep going for more points.',3500);}
+    if(!canMove(g)){FG.sound.sfx.bad();app.finish({score:g.score,time:g.time,top:g.top,moves:g.moves,size:g.n});}
+  },120);
+}
+
+/* ---------- drawing ---------- */
+let ts=80,gap=10;
+function colorOf(v){const p=P(),k=Math.round(Math.log2(v))-1;return p.t[Math.min(p.t.length-1,Math.max(0,k))];}
+function inkOf(v){return Math.log2(v)>=4?P().light:P().ink;}
+function render(full){
+  const g=S.game;if(!g)return;const b=$('board'),n=g.n;layout();
+  const px=(i)=>gap+i*(ts+gap);
+  if(full||!b.querySelector('.slot')||b.dataset.n!=String(n)){b.dataset.n=n;let h='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)h+=`<div class="slot" style="left:${px(c)}px;top:${px(r)}px;width:${ts}px;height:${ts}px"></div>`;b.innerHTML=h;}
+  const have=new Map([...b.querySelectorAll('.tile')].map(e=>[+e.dataset.id,e]));
+  for(const t of g.tiles){let e=have.get(t.id);have.delete(t.id);
+    if(!e){e=document.createElement('div');e.className='tile';e.dataset.id=t.id;b.appendChild(e);}
+    e.style.left=px(t.c)+'px';e.style.top=px(t.r)+'px';e.style.width=ts+'px';e.style.height=ts+'px';
+    if(!t.gone){e.textContent=t.v;e.style.background=colorOf(t.v);e.style.color=inkOf(t.v);
+      e.classList.toggle('big',t.v>=128&&t.v<1024);e.classList.toggle('huge',t.v>=1024);
+      e.classList.toggle('new',!!t.isNew);if(t.merged&&!busy){e.classList.remove('merged');void e.offsetWidth;e.classList.add('merged');}}}
+  for(const e of have.values())e.remove();
+  const pc=b.querySelector('.pausecover');if(pc)pc.remove();
+  if(app.paused&&!g.over&&!FG.overlayOpen())b.insertAdjacentHTML('beforeend','<div class="pausecover">Paused<small>Tap to keep playing</small></div>');
+  $('sScore').textContent=app.fmt(g.score);$('sTop').textContent=g.top;const hb=app.best(S.player);$('sBest').textContent=hb==null?'–':app.fmt(Math.max(hb,g.over?0:g.score));
+}
+function applyTheme(){const p=P(),r=document.documentElement.style;r.setProperty('--bFrame',p.frame);r.setProperty('--bSlot',p.slot);}
+const landQ=matchMedia('(orientation:landscape) and (min-width:600px)');
+function layout(){
+  const g=S.game;if(!g)return;const st=$('stage'),a=$('app');let W=st.clientWidth,H;
+  if(!landQ.matches){const cs=getComputedStyle(a),inner=a.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-$('controls').offsetHeight-40;st.style.height=Math.max(200,H)+'px';}
+  else st.style.height='';
+  H=st.clientHeight;const s=Math.floor(Math.min(W,H,620)),n=g.n;gap=Math.max(6,Math.round(s*.028));ts=Math.floor((s-gap*(n+1))/n);
+  const real=ts*n+gap*(n+1),b=$('board');b.style.width=real+'px';b.style.height=real+'px';b.style.setProperty('--ts',ts+'px');
+}
+let lastW=0;
+if(window.ResizeObserver)new ResizeObserver(()=>{const w=$('stage').clientWidth+'x'+$('stage').clientHeight;if(w!==lastW){lastW=w;render(true);}}).observe($('stage'));
+
+/* ---------- input ---------- */
+$('bottomCard').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();b.classList.add('down');setTimeout(()=>b.classList.remove('down'),120);move(b.dataset.k);});
+$('bottomCard').addEventListener('contextmenu',e=>e.preventDefault());
+let sw=null;
+$('board').addEventListener('pointerdown',e=>{sw={x:e.clientX,y:e.clientY};try{$('board').setPointerCapture(e.pointerId);}catch(x){}});
+$('board').addEventListener('pointerup',e=>{const s=sw;sw=null;if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24){if(app.paused&&S.game&&!S.game.over)app.resume();return;}
+  move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));});
+addEventListener('keydown',e=>{if(FG.overlayOpen())return;const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'}[e.key];if(m){e.preventDefault();move(m);}});
+FG.clock(()=>S.game&&!S.game.over&&!app.paused&&S.game.started,d=>{if(d&&S.game)S.game.time+=d;});
+
+/* ---------- boot ---------- */
+if(!S.game||!S.game.tiles)S.game=newGame(S);
+uid=1+Math.max(0,...S.game.tiles.map(t=>t.id));
+applyTheme();render(true);
+app.openHome();
+})();
+</script>

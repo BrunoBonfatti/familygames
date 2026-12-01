@@ -1,4 +1,4 @@
-const PREFIX='fg-chess-',CACHE=PREFIX+'cb76c532';
+const PREFIX='fg-chess-',CACHE=PREFIX+'2a0088f5';
 const FILES=["./", "index.html", "manifest.webmanifest", "icon2-192.png", "icon2-512.png", "icon2-maskable-512.png", "apple-touch-icon2.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&(k.startsWith(PREFIX)||(PREFIX==='fg-chess-'&&k.startsWith('family-chess-')))).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

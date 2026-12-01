@@ -4,6 +4,7 @@
 FG.solo=function(C){
   const {$,esc,fmtT}=FG;
   const app={paused:true};
+  const TIME=C.mode==='time',catName=v=>{const c=(C.cats||[]).find(x=>String(x.v)===String(v));return c?c.name:'';};
   const def={player:null,theme:Object.keys(C.themes)[0],sound:true,autoFull:true,results:[],seenVersion:null,game:null};
   for(const s of C.settings||[])def[s.id]=s.def;
   for(const t of C.toggles||[])def[t.id]=t.def;
@@ -39,7 +40,7 @@ FG.solo=function(C){
       <div id="settingsBox"></div>
       <div class="startrow"><button class="btn primary xl" id="startBtn">Start playing</button><button class="btn" id="backBtn">Keep playing</button></div>
     </section>
-    <section class="hcard"><h2 class="htitle">High scores</h2><div id="homeRecords"></div></section>
+    <section class="hcard"><h2 class="htitle">${TIME?'Best times':'High scores'}</h2><div id="homeRecords"></div></section>
     <section class="hcard">
       <h2 class="htitle">Style</h2>
       <div class="themes" id="themeGrid"></div>
@@ -60,7 +61,7 @@ FG.solo=function(C){
 <div class="overlay" id="rankOv" hidden>
   <div class="panel wide" role="dialog" aria-labelledby="rankTitle">
     <h2 id="rankTitle">${esc(C.name)} records</h2>
-    <div class="tabs" id="rankTabs"><button data-tab="best" class="on">High scores</button><button data-tab="stats">Stats</button><button data-tab="games">Games</button></div>
+    <div class="tabs" id="rankTabs"><button data-tab="best" class="on">${TIME?'Best times':'High scores'}</button><button data-tab="stats">Stats</button><button data-tab="games">Games</button></div>
     <div id="rankBody"></div>
     <div class="actions"><button class="btn primary" id="rankClose">Close</button></div>
     <div class="scoreline"><span id="rankFoot"></span><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
@@ -110,15 +111,17 @@ FG.solo=function(C){
   $('newBtn').onclick=()=>{
     if(!over()&&S.game.started&&Date.now()-newArmed>3000){app.pause();newArmed=Date.now();FG.toast('Tap New again to start over',2500);return;}
     newArmed=0;start();};
-  const best=app.best=pid=>{let b=null;for(const r of S.results)if(r.p===pid&&(b===null||r.score>b))b=r.score;return b;};
+  const best=app.best=(pid,cat)=>{let b=null;for(const r of S.results){if(r.p!==pid)continue;
+    if(TIME){if(r.won&&!r.helped&&String(r.cat)===String(cat)&&(b===null||r.time<b))b=r.time;}else if(b===null||r.score>b)b=r.score;}return b;};
   app.finish=res=>{
     const g=S.game;if(g.over)return;g.over=true;
-    const prev=best(S.player);
+    const prev=best(S.player,res.cat);
     const r=Object.assign({id:'g'+Date.now().toString(36),at:Date.now(),p:S.player,ps:[S.player]},res);
     S.results.push(r);save();syncPause();
     setTimeout(()=>showOver(r,prev),C.overDelay||900);
   };
   function showOver(r,prev){
+    if(TIME)return showOverTime(r,prev);
     const nb=r.score>0&&(prev==null||r.score>prev);
     $('overIcon').textContent=nb?'🏆':C.overIcon||'🎮';
     $('overTitle').textContent=nb?`New high score, ${pname(S.player)}!`:(C.overTitle||'Game over');
@@ -130,6 +133,18 @@ FG.solo=function(C){
     else $('nextBtn').hidden=true;
     FG.show('overOv');
   }
+  function showOverTime(r,prev){
+    const nb=r.won&&!r.helped&&(prev==null||r.time<prev);
+    $('overIcon').textContent=r.won?'🏆':C.overIcon||'🎮';
+    $('overTitle').textContent=r.won?(nb?`New best time, ${pname(S.player)}!`:`Well done, ${pname(S.player)}!`):(C.overTitle||'Game over');
+    $('overText').textContent=r.won?`${catName(r.cat)} solved in ${fmtT(r.time)}.`+(prev!=null&&!nb?` Your best is ${fmtT(prev)}.`:'')+(r.helped?' Hints were used, so it is not a best time.':''):(C.loseText?C.loseText(r):'');
+    if(r.won)FG.confetti();
+    $('againSub').textContent=C.againSub?C.againSub(S):'';
+    const nx=C.next&&C.next(S,r);
+    if(nx){$('nextBtn').hidden=false;$('nextTitle').textContent=nx.title;$('nextSub').textContent=nx.sub||'';$('nextBtn').onclick=()=>{FG.hide('overOv');nx.apply();save();start();};}
+    else $('nextBtn').hidden=true;
+    FG.show('overOv');
+  }
   $('againBtn').onclick=()=>{FG.hide('overOv');start();};
   $('seeBoardBtn').onclick=()=>FG.hide('overOv');
   $('overHomeBtn').onclick=()=>{FG.hide('overOv');openHome();};
@@ -137,8 +152,13 @@ FG.solo=function(C){
   FG.setupScreen({fsBtn:'fsBtn',exitBtn:'exitBtn',autoRow:'autoFullRow',autoFull:()=>S.autoFull,onExit:()=>{app.pause();save();}});
 
   /* ---------- records ---------- */
-  function statsFor(pid){const o={games:0,best:null,sum:0,time:0};for(const r of S.results)if(r.p===pid){o.games++;o.sum+=r.score;o.time+=r.time||0;if(o.best===null||r.score>o.best)o.best=r.score;}return o;}
+  function statsFor(pid){const o={games:0,best:null,sum:0,time:0,wins:0};for(const r of S.results)if(r.p===pid){o.games++;o.sum+=r.score||0;o.time+=r.time||0;if(r.won)o.wins++;if(o.best===null||r.score>o.best)o.best=r.score;}return o;}
   function bestTable(){
+    if(TIME){const ps=FG.players().filter(p=>S.results.some(r=>r.p===p.id));
+      if(!ps.length)return'<div class="empty">Nothing solved yet. Your best times will show up here.</div>';
+      const top={};for(const c of C.cats){let b=null;for(const p of ps){const t=best(p.id,c.v);if(t!=null&&(b===null||t<b))b=t;}top[c.v]=b;}
+      return`<div class="tscroll"><table class="mini"><thead><tr><th>Player</th>${C.cats.map(c=>`<th>${esc(c.name)}</th>`).join('')}</tr></thead><tbody>${
+        ps.map(p=>`<tr><td><b>${esc(p.name)}</b></td>${C.cats.map(c=>{const t=best(p.id,c.v);return`<td>${t==null?'–':(t===top[c.v]?'🥇 ':'')+fmtT(t)}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`;}
     const rows=FG.players().map(p=>({p,s:statsFor(p.id)})).filter(x=>x.s.games).sort((a,b)=>b.s.best-a.s.best);
     if(!rows.length)return'<div class="empty">No games yet. Your high score will show up here.</div>';
     return`<div class="tscroll"><table class="mini"><thead><tr><th>Player</th><th>High score</th><th>Games</th></tr></thead><tbody>${
@@ -150,10 +170,13 @@ FG.solo=function(C){
     let h;
     if(!S.results.length)h='<div class="empty">No games yet. Play one and your score shows up here.</div>';
     else if(rankTab==='best')h=bestTable();
+    else if(rankTab==='stats'&&TIME)h=`<div class="tscroll"><table class="rank"><thead><tr><th></th><th>Player</th><th>Games</th><th>Solved</th><th>Time played</th></tr></thead><tbody>${
+      FG.players().map(p=>({p,s:statsFor(p.id)})).filter(x=>x.s.games).map(x=>`<tr><td></td><td class="nm">${esc(x.p.name)}</td><td>${x.s.games}</td><td>${x.s.wins}</td><td>${fmtT(x.s.time)}</td></tr>`).join('')}</tbody></table></div>`;
     else if(rankTab==='stats')h=`<div class="tscroll"><table class="rank"><thead><tr><th></th><th>Player</th><th>Games</th><th>Best</th><th>Average</th><th>Time played</th></tr></thead><tbody>${
       FG.players().map(p=>({p,s:statsFor(p.id)})).filter(x=>x.s.games).map(x=>`<tr><td></td><td class="nm">${esc(x.p.name)}</td><td>${x.s.games}</td><td>${fmt(x.s.best)}</td><td>${fmt(Math.round(x.s.sum/x.s.games))}</td><td>${fmtT(x.s.time)}</td></tr>`).join('')}</tbody></table></div>`;
     else h='<ul class="glist">'+S.results.slice().reverse().slice(0,50).map(r=>{const d=new Date(r.at);
       const when=d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+      if(TIME)return`<li><span class="gt">${esc(pname(r.p))} · ${esc(catName(r.cat))}</span><span class="gm">${r.won?'Solved ✅':'Not solved'} · ${fmtT(r.time)}${r.helped?' · with hints':''} · ${when}</span></li>`;
       return`<li><span class="gt">${esc(pname(r.p))} · ${fmt(r.score)} points</span><span class="gm">${esc(C.resultMeta(r))} · ${fmtT(r.time)} · ${when}</span></li>`;}).join('')+'</ul>';
     $('rankBody').innerHTML=h;$('rankFoot').textContent=`${S.results.length} ${S.results.length===1?'game':'games'} saved on this device`;
     clearArmed=false;$('clearHistBtn').textContent='Clear all results';
@@ -175,10 +198,11 @@ FG.solo=function(C){
     $('homeRecords').innerHTML=bestTable();
     $('themeGrid').innerHTML=Object.entries(C.themes).map(([k,t])=>`<button class="tcard${k===S.theme?' on':''}" data-k="${k}"><span class="tn">${esc(t.label)}</span><span class="tstrip" style="background:${t.sw[0]}">${
       t.sw.slice(1,6).map(c=>c.startsWith('#')?`<i style="background:${c}"></i>`:`<i>${c}</i>`).join('')}</span></button>`).join('');
+    $('themeGrid').hidden=Object.keys(C.themes).length<2;
     document.querySelectorAll('[data-t]').forEach(i=>{i.checked=!!S[i.dataset.t];});
     $('pCount').textContent=ps.length;
     $('roster').innerHTML=ps.map(p=>{const st=statsFor(p.id);
-      return`<li><input data-id="${p.id}" value="${esc(p.name)}" maxlength="14" aria-label="Player name"><span class="rec">${st.best==null?'–':'Best '+fmt(st.best)}</span>
+      return`<li><input data-id="${p.id}" value="${esc(p.name)}" maxlength="14" aria-label="Player name"><span class="rec">${TIME?st.wins+' solved':st.best==null?'–':'Best '+fmt(st.best)}</span>
         <button class="del${delArmed===p.id?' armed':''}" data-del="${p.id}" aria-label="Remove ${esc(p.name)}">${delArmed===p.id?'Remove?':'✕'}</button></li>`;}).join('');
     $('newsList').innerHTML=FG.newsHTML(C.changelog);
     const fresh=S.seenVersion&&S.seenVersion!==C.version;$('newsTag').textContent=fresh?'New':'v'+C.version;$('newsTag').classList.toggle('new',!!fresh);

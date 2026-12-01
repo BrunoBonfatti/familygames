@@ -1,6 +1,6 @@
 {
- "name": "Turbo Lanes",
- "short_name": "Turbo Lanes",
+ "name": "Turbo GP",
+ "short_name": "Turbo GP",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
@@ -9,8 +9,8 @@
   "standalone"
  ],
  "orientation": "any",
- "background_color": "#3b2a6b",
- "theme_color": "#3b2a6b",
+ "background_color": "#1b1446",
+ "theme_color": "#1b1446",
  "icons": [
   {
    "src": "icon-192.png",
