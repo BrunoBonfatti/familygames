@@ -227,7 +227,7 @@ body.ingame{overflow:hidden}
 <main class="hub">
   <header class="hero">
     <div class="herobtns"><button id="fsBtn" data-nofs hidden>⛶ Full screen</button><button class="exitbtn" id="hubExit" data-nofs><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg>Exit</button></div>
-    <div class="heroArt" aria-hidden="true"><span>♟️</span><span>🔴</span><span>🟠</span><span>💣</span><span>💎</span></div>
+    <div class="heroArt" aria-hidden="true"><span>♟️</span><span>🟠</span><span>🐭</span><span>🐍</span><span>🏎️</span></div>
     <h1>Family Games</h1>
     <p>Pick a game. Everything works without internet, and every game remembers your players and wins on this device.</p>
   </header>
@@ -412,7 +412,16 @@ const GAMES=[
    bg:'linear-gradient(135deg,#1f4d2b,#6fae3a)',key:'family-mines-v1',solo:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
   {id:'blocks',name:'Block Drop',path:'blocks/',icons:['💎','✨'],blurb:'Turn and slide the falling gem blocks. Fill a row to make it sparkle away.',
-   bg:'linear-gradient(135deg,#1a1446,#ff5d8f)',key:'family-blocks-v1',solo:true,
+   bg:'linear-gradient(135deg,#1a1446,#ff5d8f)',key:'family-blocks-v1',solo:true,score:true,
+   games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
+  {id:'chase',name:'Cheese Chase',path:'chase/',icons:['🐭','🧀'],blurb:'Eat every crumb in the maze and keep away from the cats. Big cheese makes them run!',
+   bg:'linear-gradient(135deg,#26331d,#4e9a2f 60%,#d9a400)',key:'family-chase-v1',solo:true,score:true,
+   games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
+  {id:'snake',name:'Snake',path:'snake/',icons:['🐍','🍎'],blurb:'Eat the apples, grow longer and don\'t bite your own tail.',
+   bg:'linear-gradient(135deg,#2d5a27,#7b4fd6)',key:'family-snake-v1',solo:true,score:true,
+   games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
+  {id:'racer',name:'Turbo Lanes',path:'racer/',icons:['🏎️','🏁'],blurb:'Race down the road, dodge the traffic and grab the coins. It gets faster and faster!',
+   bg:'linear-gradient(135deg,#3b2a6b,#d6423a 60%,#f0b429)',key:'family-racer-v1',solo:true,score:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length}
 ];
 const VS=GAMES.filter(g=>!g.solo);
@@ -432,18 +441,21 @@ function renderLB(){
   $('lb').innerHTML=`<div class="tscroll"><table class="rank lb"><thead><tr><th>#</th><th>Player</th>${VS.map(g=>`<th>${esc(g.name)}</th>`).join('')}<th>Total wins</th></tr></thead><tbody>${
     rows.map((r,i)=>`<tr class="${i===0&&r.tot?'top1':''}"><td>${r.tot?(['🥇','🥈','🥉'][i]||i+1):'–'}</td><td class="nm">${esc(r.p.name)}</td>${r.per.map(w=>`<td>${w}</td>`).join('')}<td class="tot">${r.tot}</td></tr>`).join('')}</tbody></table></div>`;
 }
-/* solo games: Minesweeper best times and Block Drop high scores */
+/* solo games: Minesweeper best times and high scores of the arcade games */
 function renderRecords(){
-  const ps=FG.players(),m=FG.load('family-mines-v1',{})||{},b=FG.load('family-blocks-v1',{})||{};
-  const mr=(m.results||[]),br=(b.results||[]),D=[['easy','Easy'],['medium','Medium'],['hard','Hard']];
+  const ps=FG.players(),m=FG.load('family-mines-v1',{})||{};
+  const mr=(m.results||[]),D=[['easy','Easy'],['medium','Medium'],['hard','Hard']];
   const best=(pid,d)=>{let t=null;for(const r of mr)if(r.p===pid&&r.diff===d&&r.won&&!r.helped&&(t===null||r.time<t))t=r.time;return t;};
   let h='';
   const mp=ps.filter(p=>mr.some(r=>r.p===p.id));
   if(mp.length)h+=`<div><h3>💣 Minesweeper best times</h3><div class="tscroll"><table class="mini"><thead><tr><th>Player</th>${D.map(d=>`<th>${d[1]}</th>`).join('')}</tr></thead><tbody>${
     mp.map(p=>`<tr><td><b>${esc(p.name)}</b></td>${D.map(d=>{const t=best(p.id,d[0]);return`<td>${t==null?'–':FG.fmtT(t)}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div></div>`;
-  const bp=ps.map(p=>({p,s:br.filter(r=>r.p===p.id).reduce((a,r)=>Math.max(a,r.score),-1)})).filter(x=>x.s>=0).sort((a,c)=>c.s-a.s);
-  if(bp.length)h+=`<div><h3>💎 Block Drop high scores</h3><table class="mini"><thead><tr><th>Player</th><th>Best score</th></tr></thead><tbody>${
-    bp.map((x,i)=>`<tr><td><b>${['🥇 ','🥈 ','🥉 '][i]||''}${esc(x.p.name)}</b></td><td><b>${x.s.toLocaleString()}</b></td></tr>`).join('')}</tbody></table></div>`;
+  const SG=GAMES.filter(g=>g.score).map(g=>({g,r:(FG.load(g.key,{})||{}).results||[]})).filter(x=>x.r.length);
+  const top=(r,pid)=>r.filter(x=>x.p===pid).reduce((a,x)=>Math.max(a,x.score),-1);
+  const sp=ps.filter(p=>SG.some(x=>top(x.r,p.id)>=0));
+  if(sp.length){const lead=SG.map(x=>Math.max(...sp.map(p=>top(x.r,p.id))));
+    h+=`<div><h3>🏆 High scores</h3><div class="tscroll"><table class="mini"><thead><tr><th>Player</th>${SG.map(x=>`<th>${esc(x.g.name)}</th>`).join('')}</tr></thead><tbody>${
+    sp.map(p=>`<tr><td><b>${esc(p.name)}</b></td>${SG.map((x,i)=>{const v=top(x.r,p.id);return`<td>${v<0?'–':(v===lead[i]&&v>0?'🥇 ':'')+v.toLocaleString()}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div></div>`;}
   $('recs').innerHTML=h;$('recBox').hidden=!h;
 }
 let delArmed=null;

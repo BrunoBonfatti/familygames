@@ -66,7 +66,7 @@ def app(folder, title, short, color, src_html, icons, apple, scope='./', only_ow
     return ver
 
 if __name__ == '__main__':
-    for d in ['chess', 'checkers', 'treasure', 'four', 'mines', 'blocks']:
+    for d in ['chess', 'checkers', 'treasure', 'four', 'mines', 'blocks', 'chase', 'snake', 'racer']:
         if os.path.isdir(os.path.join(DIST, d)):
             shutil.rmtree(os.path.join(DIST, d))
     std = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png']
@@ -74,7 +74,7 @@ if __name__ == '__main__':
     # hub
     vers['hub'] = app('', 'Family Games', 'Games', '#1d2950', include(open(os.path.join(ROOT, 'index.src.html')).read(), ROOT), std, 'icon-apple.png', './', True)
     # games built from _src/<folder>/index.src.html
-    for folder, title, color in [('checkers', 'Checkers', '#4a1f14'), ('treasure', 'Treasure Trail', '#06425f'), ('four', 'Four in a Row', '#3d2352'), ('mines', 'Minesweeper', '#1f4d2b'), ('blocks', 'Block Drop', '#1a1446')]:
+    for folder, title, color in [('checkers', 'Checkers', '#4a1f14'), ('treasure', 'Treasure Trail', '#06425f'), ('four', 'Four in a Row', '#3d2352'), ('mines', 'Minesweeper', '#1f4d2b'), ('blocks', 'Block Drop', '#1a1446'), ('chase', 'Cheese Chase', '#26331d'), ('snake', 'Snake', '#2d5a27'), ('racer', 'Turbo Lanes', '#3b2a6b')]:
         d = os.path.join(ROOT, folder)
         vers[folder] = app(folder, title, title, color, include(open(os.path.join(d, 'index.src.html')).read(), d), std, 'icon-apple.png')
     # chess: existing single-file game, with three.js inlined and neutral default names
@@ -85,8 +85,8 @@ if __name__ == '__main__':
     s = s.replace("players:[{id:'p1',name:'Dad'},{id:'p2',name:'Arthur'}]", "players:[{id:'p1',name:'Player 1'},{id:'p2',name:'Player 2'}]")
     vers['chess'] = app('chess', 'Family Chess', 'Chess', '#24315a', s, ['icon2-192.png', 'icon2-512.png', 'icon2-maskable-512.png'], 'apple-touch-icon2.png')
     open(os.path.join(DIST, 'README.md'), 'w').write(
-        '# Family Games\n\nSix games for the family: Chess, Checkers, Treasure Trail, Four in a Row, Minesweeper and Block Drop. Works offline once opened, and each game installs as an app.\n\n'
-        'Play at **https://brunobonfatti.github.io/familygames/**\n\n| Address | What |\n|---|---|\n| `/familygames/` | Games hub and family leaderboard |\n| `/familygames/chess/` | Chess (themes, 3D, CPU levels) |\n| `/familygames/checkers/` | Checkers (Brazilian and English rules, CPU) |\n| `/familygames/treasure/` | Treasure Trail dice race (2 to 4 players, CPU) |\n| `/familygames/four/` | Four in a Row (2 players or CPU) |\n| `/familygames/mines/` | Minesweeper (best times per player) |\n| `/familygames/blocks/` | Block Drop falling blocks (high scores) |\n\n'
+        '# Family Games\n\nNine games for the family: Chess, Checkers, Treasure Trail, Four in a Row, Minesweeper, Block Drop, Cheese Chase, Snake and Turbo Lanes. Works offline once opened, and each game installs as an app.\n\n'
+        'Play at **https://brunobonfatti.github.io/familygames/**\n\n| Address | What |\n|---|---|\n| `/familygames/` | Games hub and family leaderboard |\n| `/familygames/chess/` | Chess (themes, 3D, CPU levels) |\n| `/familygames/checkers/` | Checkers (Brazilian and English rules, CPU) |\n| `/familygames/treasure/` | Treasure Trail dice race (2 to 4 players, CPU) |\n| `/familygames/four/` | Four in a Row (2 players or CPU) |\n| `/familygames/mines/` | Minesweeper (best times per player) |\n| `/familygames/blocks/` | Block Drop falling blocks (high scores) |\n| `/familygames/chase/` | Cheese Chase maze game |\n| `/familygames/snake/` | Snake |\n| `/familygames/racer/` | Turbo Lanes racing |\n\n'
         '## Editing\n\nSources live in `_src/` (ignored by GitHub Pages). Edit there, then run `python3 _src/build.py` to rebuild the published files at the root.\n'
         'Shared code is in `_src/shared/`. Each game keeps its version history in its own page (What\'s new) and in `CHANGELOG.md`.\n')
     print(json.dumps(vers))

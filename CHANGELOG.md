@@ -1,5 +1,9 @@
 # Changelog
 
+## 1 Dec 2026 (late night)
+- **Three new arcade games**: **Cheese Chase 1.0** (maze game: a mouse eats crumbs and big cheese while four cats chase it; Easy/Normal, levels, bonus fruit), **Snake 1.0** (apples, golden stars, Slow/Normal/Fast, walls you pass through or solid walls) and **Turbo Lanes 1.0** (four-lane racing: dodge traffic, grab coins and shield stars, three hearts, five car colours).
+- Arcade games share one Home/Records shell (`_src/shared/solo.js`). The hub shows their high scores side by side.
+
 ## 1 Dec 2026 (night)
 - **Three new games**: **Four in a Row 1.0** (2 players or CPU Easy/Medium/Hard, hints, who's winning bar, ranking), **Minesweeper 1.0** (Easy/Medium/Hard, safe first dig, flag mode and press-and-hold, best times per player, one Undo after a mine) and **Block Drop 1.0** (falling gem blocks, levels, touch buttons and gestures, high scores per player).
 - **Hub**: clear **Exit** button that leaves full screen and shows a goodbye screen; the Exit button inside every game does the same. New Records card with Minesweeper best times and Block Drop high scores.
