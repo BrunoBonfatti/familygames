@@ -194,13 +194,17 @@ body{overflow:auto}
 .game.soon{background:var(--surface);color:var(--muted);border:2px dashed var(--line);box-shadow:none;place-content:center;text-align:center;min-height:150px}
 .game.soon h2{font-size:1.2rem;color:var(--ink)}
 .lb td.tot{font-weight:900}
+.fsbtn{position:absolute;top:14px;right:14px;z-index:2;border:0;border-radius:12px;padding:8px 12px;font-weight:800;font-size:.85rem;color:#fff;background:rgba(255,255,255,.16)}
+.gameframe{position:fixed;inset:0;z-index:100;width:100%;height:100%;border:0;background:var(--bg)}
+body.ingame{overflow:hidden}
 .lb .gcol{font-family:var(--f-emoji)}
 </style>
 
 <main class="hub">
   <header class="hero">
+    <button class="fsbtn" id="fsBtn" data-nofs hidden>⛶ Full screen</button>
     <div class="heroArt" aria-hidden="true"><span>♟️</span><span>🔴</span><span>🎲</span><span>💰</span><span>🏆</span></div>
-    <h1>Family Games <span class="ver">v1.0</span></h1>
+    <h1>Family Games</h1>
     <p>Pick a game. Everything works without internet, and every game remembers your players and wins on this device.</p>
   </header>
   <section class="games" id="games" aria-label="Games"></section>
@@ -221,8 +225,10 @@ body{overflow:auto}
       <li><b>iPhone / iPad (Safari):</b> tap Share, then <b>Add to Home Screen</b>.</li>
       <li>After the first visit, the games work without internet.</li>
     </ul>
+    <label class="toggle" id="autoFullRow"><input type="checkbox" id="autoFullInput"> Full screen on first tap</label>
   </details>
 </main>
+
 
 <script>
 /* Family Games shared helpers: storage, shared players, ranking, sound, overlays, fullscreen, clock helpers */
@@ -294,7 +300,8 @@ const FG=(function(){
 
   /* full screen, exit, keep awake */
   const root=document.documentElement,reqFS=root.requestFullscreen||root.webkitRequestFullscreen;
-  const appMode=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const embedded=(()=>{try{return window.parent!==window&&window.parent.FG_SHELL===true;}catch(e){return false;}})();
+  const appMode=embedded||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
   function exitFS(){try{if(isFS())(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}
   function enterFS(){try{const r=reqFS.call(root,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});}catch(e){}}
@@ -307,7 +314,9 @@ const FG=(function(){
     const auto=e=>{if(appMode||!reqFS||leaving||isFS()||!o.autoFull()||Date.now()-last<600)return;
       if(e.target.closest&&e.target.closest('[data-nofs]'))return;last=Date.now();enterFS();};
     ['pointerup','touchend','click'].forEach(t=>document.addEventListener(t,auto,true));
+    const hl=$('hubLink');if(embedded&&hl)hl.addEventListener('click',e=>{e.preventDefault();if(o.onExit)o.onExit();window.parent.postMessage('fg:home',location.origin);});
     if(o.exitBtn)$(o.exitBtn).onclick=()=>{
+      if(embedded){if(o.onExit)o.onExit();window.parent.postMessage('fg:exit',location.origin);return;}
       leaving=true;if(o.onExit)o.onExit();exitFS();try{window.close();}catch(e){}
       setTimeout(()=>{toast('Game saved 👋 You can close this tab now.',3500);leaving=false;},350);
     };
@@ -340,7 +349,7 @@ const FG=(function(){
     };
   }
 
-  return{$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
+  return{embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
     sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,engine,appMode};
 })();
 
@@ -389,6 +398,36 @@ function addPlayer(){const v=$('newName').value.trim();if(!v){$('newName').focus
 $('addBtn').onclick=addPlayer;$('newName').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer();});
 renderGames();renderLB();renderRoster();
 addEventListener('pageshow',()=>{renderGames();renderLB();renderRoster();});
+
+/* Games open inside this page, so full screen stays on while you switch games. */
+window.FG_SHELL=true;
+const HKEY='family-hub-v1',H=Object.assign({autoFull:true},FG.load(HKEY,{}));
+let frame=null;
+const fsOn=()=>{if(H.autoFull&&FG.canFS&&!FG.appMode&&!FG.isFS())FG.enterFS();};
+function openGame(id,push){
+  const g=GAMES.find(x=>x.id===id);if(!g)return;
+  if(frame)frame.remove();
+  frame=document.createElement('iframe');frame.className='gameframe';frame.id='gameFrame';frame.title=g.name;frame.allow='fullscreen; screen-wake-lock; autoplay';
+  frame.src=g.path;document.body.appendChild(frame);document.body.classList.add('ingame');
+  if(push)history.pushState({game:id},'','#'+id);
+}
+function closeGame(){if(!frame)return;frame.remove();frame=null;document.body.classList.remove('ingame');renderGames();renderLB();renderRoster();}
+$('games').addEventListener('click',e=>{const a=e.target.closest('a.game');if(!a)return;e.preventDefault();fsOn();openGame(a.getAttribute('href').replace(/\/$/,''),true);});
+addEventListener('popstate',()=>{const id=(history.state&&history.state.game)||location.hash.slice(1);if(id&&GAMES.some(g=>g.id===id))openGame(id,false);else closeGame();});
+addEventListener('message',e=>{
+  if(e.origin!==location.origin)return;
+  if(e.data==='fg:home'||e.data==='fg:exit'){
+    if(history.state&&history.state.game)history.back();else{closeGame();history.replaceState(null,'',location.pathname);}
+    if(e.data==='fg:exit'){FG.exitFS();setTimeout(()=>FG.toast('Games saved 👋 You can close this tab now.',3500),300);}
+  }
+});
+const start=location.hash.slice(1);if(start&&GAMES.some(g=>g.id===start)){history.replaceState({game:start},'',location.href);openGame(start,false);}
+if(FG.canFS&&!FG.appMode)$('fsBtn').hidden=false;else $('autoFullRow').hidden=true;
+$('fsBtn').onclick=()=>{FG.isFS()?FG.exitFS():FG.enterFS();};
+const syncFs=()=>{$('fsBtn').textContent=FG.isFS()?'⤢ Exit full screen':'⛶ Full screen';};
+document.addEventListener('fullscreenchange',syncFs);document.addEventListener('webkitfullscreenchange',syncFs);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-nofs],#autoFullRow'))return;fsOn();},true);
+$('autoFullInput').checked=!!H.autoFull;$('autoFullInput').addEventListener('change',e=>{H.autoFull=e.target.checked;FG.save(HKEY,H);});
 })();
 </script>
 

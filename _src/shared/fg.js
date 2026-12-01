@@ -67,7 +67,8 @@ const FG=(function(){
 
   /* full screen, exit, keep awake */
   const root=document.documentElement,reqFS=root.requestFullscreen||root.webkitRequestFullscreen;
-  const appMode=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const embedded=(()=>{try{return window.parent!==window&&window.parent.FG_SHELL===true;}catch(e){return false;}})();
+  const appMode=embedded||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
   function exitFS(){try{if(isFS())(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}
   function enterFS(){try{const r=reqFS.call(root,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});}catch(e){}}
@@ -80,7 +81,9 @@ const FG=(function(){
     const auto=e=>{if(appMode||!reqFS||leaving||isFS()||!o.autoFull()||Date.now()-last<600)return;
       if(e.target.closest&&e.target.closest('[data-nofs]'))return;last=Date.now();enterFS();};
     ['pointerup','touchend','click'].forEach(t=>document.addEventListener(t,auto,true));
+    const hl=$('hubLink');if(embedded&&hl)hl.addEventListener('click',e=>{e.preventDefault();if(o.onExit)o.onExit();window.parent.postMessage('fg:home',location.origin);});
     if(o.exitBtn)$(o.exitBtn).onclick=()=>{
+      if(embedded){if(o.onExit)o.onExit();window.parent.postMessage('fg:exit',location.origin);return;}
       leaving=true;if(o.onExit)o.onExit();exitFS();try{window.close();}catch(e){}
       setTimeout(()=>{toast('Game saved 👋 You can close this tab now.',3500);leaving=false;},350);
     };
@@ -113,6 +116,6 @@ const FG=(function(){
     };
   }
 
-  return{$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
+  return{embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
     sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,engine,appMode};
 })();

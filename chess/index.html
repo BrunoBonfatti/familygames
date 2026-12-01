@@ -298,7 +298,7 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
     <header class="hero">
       <a class="hubLink" id="hubLink" href="../" hidden>← All games</a>
       <div class="heroArt" id="heroArt" aria-hidden="true"></div>
-      <h1 id="setupTitle">Family Chess <span class="ver" id="verBadge"></span></h1>
+      <h1 id="setupTitle">Family Chess</h1>
       <p>Play together on one screen, or take on the computer. Works without internet.</p>
     </header>
 
@@ -334,14 +334,14 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
       <div class="addrow"><input id="newName" maxlength="14" placeholder="New player's name" autocomplete="off"><button class="btn primary" id="addBtn">Add player</button></div>
     </details>
 
-    <details class="hcard" id="newsBox">
-      <summary class="htitle">What's new <span class="count" id="newsTag"></span></summary>
-      <ol class="news" id="newsList"></ol>
-    </details>
-
     <details class="hcard">
       <summary class="htitle">How the pieces move</summary>
       <ul class="legend" id="legend"></ul>
+    </details>
+
+    <details class="hcard" id="newsBox">
+      <summary class="htitle">Version history <span class="count" id="newsTag"></span></summary>
+      <ol class="news" id="newsList"></ol>
     </details>
   </div>
 </div>
@@ -1267,7 +1267,9 @@ $('v3Btn').onclick=()=>{S.view3d=!S.view3d;save();render();};
 /* fullscreen (Android tablet, iPad) */
 const root=document.documentElement;
 const reqFS=root.requestFullscreen||root.webkitRequestFullscreen;
-const appMode=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const embedded=(()=>{try{return window.parent!==window&&window.parent.FG_SHELL===true;}catch(e){return false;}})();
+const appMode=embedded||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(embedded)$('hubLink').addEventListener('click',e=>{e.preventDefault();save();window.parent.postMessage('fg:home',location.origin);});
 if(reqFS&&!appMode)$('fsBtn').hidden=false;
 $('fsBtn').onclick=()=>{
   try{
@@ -1290,6 +1292,7 @@ $('exitBtn').onclick=()=>{$('exitTitle').textContent='Leave the game?';$('exitTe
   $('exitYes').hidden=false;$('exitNo').textContent='Keep playing';show('exitOv');};
 $('exitNo').onclick=()=>{leaving=false;hide('exitOv');};
 $('exitYes').onclick=()=>{
+  if(embedded){save();hide('exitOv');window.parent.postMessage('fg:exit',location.origin);return;}
   leaving=true;save();exitFS();
   try{window.close();}catch(e){}
   setTimeout(()=>{$('exitTitle').textContent='Game saved 👋';
@@ -1320,7 +1323,6 @@ function renderRoster(){
 function renderSetup(){
   if(!draft)draft={w:S.match.w,b:S.match.b};
   renderMatch();renderRoster();
-  $('verBadge').textContent='v'+APP_VERSION;
   $('newsList').innerHTML=CHANGELOG.map(c=>`<li><span class="vh">Version ${c.v} <small>${c.date}</small></span><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></li>`).join('');
   const fresh=S.seenVersion!==APP_VERSION;$('newsTag').textContent=fresh?'New':'v'+APP_VERSION;$('newsTag').classList.toggle('new',fresh);
   {const th0=THEMES[S.theme];$('heroArt').innerHTML=['K','Q','R','B','N','P'].map(t=>th0.classic?`<span class="g">${GLYPH[t]}${VS}</span>`:`<span>${th0.pieces[t][0]}</span>`).join('');}

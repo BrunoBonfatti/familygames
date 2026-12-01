@@ -86,7 +86,7 @@
     <header class="hero" style="--heroBg:linear-gradient(135deg,#06425f 0%,#0b6e8f 55%,#1aa3a3 100%)">
       <a class="hubLink" id="hubLink" href="../" hidden>← All games</a>
       <div class="heroArt" aria-hidden="true"><span>🏝️</span><span>🐬</span><span>🦈</span><span>🐙</span><span>💰</span></div>
-      <h1 id="homeTitle">Treasure Trail <span class="ver" id="verBadge"></span></h1>
+      <h1 id="homeTitle">Treasure Trail</h1>
       <p>Roll two dice, pick the best one and race to the treasure. Ride dolphins, dodge sharks and octopuses.</p>
     </header>
     <section class="hcard matchcard">
@@ -108,13 +108,13 @@
       <div class="addrow"><input id="newName" maxlength="14" placeholder="New player's name" autocomplete="off"><button class="btn primary" id="addBtn">Add player</button></div>
       <p class="hint">Players are shared with the other Family Games on this device.</p>
     </details>
-    <details class="hcard" id="newsBox">
-      <summary class="htitle">What's new <span class="count" id="newsTag"></span></summary>
-      <ol class="news" id="newsList"></ol>
-    </details>
     <details class="hcard" open>
       <summary class="htitle">How to play</summary>
       <ul class="legendT" id="legendT"></ul>
+    </details>
+    <details class="hcard" id="newsBox">
+      <summary class="htitle">Version history <span class="count" id="newsTag"></span></summary>
+      <ol class="news" id="newsList"></ol>
     </details>
   </div>
 </div>
@@ -352,7 +352,7 @@ function renderRoster(){
 function renderHome(){
   renderSeats();renderRoster();
   $('soundInput').checked=!!S.sound;$('fastInput').checked=!!S.fast;$('autoFullInput').checked=!!S.autoFull;
-  $('verBadge').textContent='v'+APP_VERSION;$('newsList').innerHTML=FG.newsHTML(CHANGELOG);
+  $('newsList').innerHTML=FG.newsHTML(CHANGELOG);
   const fresh=S.seenVersion&&S.seenVersion!==APP_VERSION;$('newsTag').textContent=fresh?'New':'v'+APP_VERSION;$('newsTag').classList.toggle('new',!!fresh);
   $('legendT').innerHTML=[['🎲','Roll two dice and choose which one to move. Doubles give you one more roll.'],['🐬','Dolphin: ride forward to the number shown.'],
     ['🦈','Shark: swim back to the number shown.'],['🐙','Octopus: you miss your next turn.'],['🐚','Magic shell: blocks the next shark or octopus.'],
