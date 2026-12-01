@@ -49,6 +49,7 @@
     <div class="boardwrap" id="wrap"><div class="frame" id="frame"><div class="board" id="board" aria-label="Checkers board"></div></div></div>
   </div>
   <div class="card" id="bottomCard"></div>
+  <div class="evalbar" id="evalBar" aria-label="Who is winning"><span class="en" id="evL"></span><div class="track"><div class="fill" id="evFill"></div></div><span class="en" id="evR"></span></div>
   <div class="turnbar" id="turnBar"></div>
   <nav class="controls">
     <button class="cbtn" id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
@@ -89,6 +90,7 @@
       <h2 class="htitle">Board style</h2>
       <div class="themes" id="themeGrid"></div>
       <label class="toggle"><input type="checkbox" id="soundInput"> Sounds</label>
+      <label class="toggle"><input type="checkbox" id="evalInput"> Show who's winning bar</label>
       <label class="toggle" id="autoFullRow"><input type="checkbox" id="autoFullInput"> Full screen on first tap</label>
       <label class="toggle"><input type="checkbox" id="autoFlipInput"> Turn the board toward whoever's move it is</label>
     </section>
@@ -165,8 +167,8 @@
 (function(){
 const {$,esc,fmtT}=FG;
 const E=new Function($('engineSrc').textContent+';return{initialBoard,firstTurn,genMoves,applyMove,sideOf,isK,oppOf};')();
-const APP_VERSION='1.0';
-const CHANGELOG=[{v:'1.0',date:'1 Dec 2026',items:['First version: Brazilian and English rules, kings, multi-jumps.','Play together or against 🤖 CPU Easy, Medium or Hard, with hints and Undo.','Ranking, stats and game clock. Players are shared with the other Family Games.']}];
+const APP_VERSION='1.1';
+const CHANGELOG=[{v:'1.1',date:'1 Dec 2026',items:["📊 Who's winning bar under the board, updated after every move. Turn it off on the Home screen."]},{v:'1.0',date:'1 Dec 2026',items:['First version: Brazilian and English rules, kings, multi-jumps.','Play together or against 🤖 CPU Easy, Medium or Hard, with hints and Undo.','Ranking, stats and game clock. Players are shared with the other Family Games.']}];
 const KEY='family-checkers-v1';
 const CPUS=[{id:'cpu-e',name:'🤖 CPU Easy',lvl:'e'},{id:'cpu-m',name:'🤖 CPU Medium',lvl:'m'},{id:'cpu-h',name:'🤖 CPU Hard',lvl:'h'}];
 const THEMES={
@@ -180,9 +182,27 @@ const RULES={
   en:{name:'English',text:'Dark moves first. Men move and capture forward only. Kings move one square in any direction. You must capture when you can, then keep jumping.'}
 };
 function newGame(rules){return{board:E.initialBoard(),turn:E.firstTurn(rules),rules,quiet:0,ply:0,last:null,result:null,taken:{w:0,b:0},kings:{w:0,b:0}};}
-let S={match:null,rules:'br',theme:'classic',sound:true,autoFull:true,autoFlip:false,flipped:false,game:null,hist:[],results:[],clock:{w:0,b:0},clockOn:false,seenVersion:null};
+let S={match:null,rules:'br',theme:'classic',sound:true,showEval:true,autoFull:true,autoFlip:false,flipped:false,game:null,hist:[],results:[],clock:{w:0,b:0},clockOn:false,seenVersion:null};
 let sel=-1,selMoves=[],hintMv=null,hintBusy=false,cpuBusy=false,animating=false,mustFlash=false;
-const engine=FG.engine($('engineSrc').textContent);
+const engine=FG.engine($('engineSrc').textContent),evalEngine=FG.engine($('engineSrc').textContent);
+let evKey=null,evP=.5;
+function setBar(pW,v){
+  const pb=v==='w'?pW:1-pW,bar=$('evalBar');bar.style.setProperty('--evA',`var(--${v}pc)`);bar.style.setProperty('--evB',`var(--${E.oppOf(v)}pc)`);
+  $('evFill').style.width=(pb*100).toFixed(1)+'%';
+  $('evL').textContent=`${nameOf(v)} ${Math.round(pb*100)}%`;$('evR').textContent=`${Math.round((1-pb)*100)}% ${nameOf(E.oppOf(v))}`;
+}
+function updateEval(v){
+  const bar=$('evalBar');bar.hidden=!S.showEval;if(!S.showEval)return;
+  const g=S.game;
+  if(g.result){evP=g.result.winner==='w'?1:g.result.winner==='b'?0:.5;evKey=g;setBar(evP,v);return;}
+  if(evKey!==g&&!g.ply)evP=.5;
+  setBar(evP,v);
+  if(evKey===g||!g.ply){evKey=g;return;}
+  evKey=g;
+  evalEngine.ask({board:g.board,turn:g.turn,rules:g.rules,quiet:g.quiet,ply:g.ply},'eval',m=>{
+    if(S.game!==g||!m||m.score==null)return;const sc=m.score*(g.turn==='w'?1:-1);
+    evP=Math.abs(sc)>90000?(sc>0?.99:.01):1/(1+Math.exp(-sc/200));setBar(evP,viewColor());});
+}
 FG.sound.set(()=>S.sound);
 const save=()=>FG.save(KEY,S);
 const allPlayers=()=>FG.players().concat(CPUS);
@@ -250,6 +270,7 @@ function render(){
   tb.innerHTML=`<span class="tok ${g.result&&g.result.winner?g.result.winner:g.turn}" style="width:38px;height:38px"></span><div class="btxt"><div class="bmain">${esc(tm)}</div><div class="bsub">${esc(ts)} · <span data-clk="t">⏱ ${fmtT(S.clock.w+S.clock.b)}</span></div></div>`+
     ((!g.result&&vsCPU()&&!cpuLv(g.turn))?`<button class="hintbtn" id="hintBtn"${hintBusy?' disabled':''}>💡 ${hintBusy?'…':'Hint'}</button>`:'');
   $('undoBtn').disabled=!S.hist.length;$('flipBtn').classList.toggle('on',!!S.flipped);
+  updateEval(v);
   layout();
   setTimeout(scheduleCPU,0);
 }
@@ -258,7 +279,7 @@ function layout(){
   const st=$('stage'),app=$('app'),port=!landQ.matches,W=st.clientWidth;let H;
   if(port){const cs=getComputedStyle(app),inner=app.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
     const tb=$('turnBar');tb.hidden=false;const bh=tb.offsetHeight+10;
-    H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-document.querySelector('.controls').offsetHeight-40;
+    H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-document.querySelector('.controls').offsetHeight-40-($('evalBar').hidden?0:$('evalBar').offsetHeight+10);
     if(H-bh>=W)H-=bh;else tb.hidden=true;
     st.style.height=Math.max(200,Math.floor(Math.min(W,H)))+'px';}
   else{st.style.height='';$('turnBar').hidden=false;}
@@ -432,7 +453,7 @@ function renderHome(){
   $('rulesText').textContent=RULES[S.rules].text;
   $('themeGrid').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button class="tcard${k===S.theme?' on':''}" data-k="${k}"><span class="tn">${t.label}</span><span class="tstrip">${
     [0,1,2,3].map(i=>`<span style="background:${i%2?t.dk:t.lt}"><i style="background:${i<2?t.w[0]:t.b[0]}"></i></span>`).join('')}</span></button>`).join('');
-  $('soundInput').checked=!!S.sound;$('autoFullInput').checked=!!S.autoFull;$('autoFlipInput').checked=!!S.autoFlip;
+  $('soundInput').checked=!!S.sound;$('evalInput').checked=!!S.showEval;$('autoFullInput').checked=!!S.autoFull;$('autoFlipInput').checked=!!S.autoFlip;
   $('newsList').innerHTML=FG.newsHTML(CHANGELOG);
   const fresh=S.seenVersion&&S.seenVersion!==APP_VERSION;$('newsTag').textContent=fresh?'New':'v'+APP_VERSION;$('newsTag').classList.toggle('new',!!fresh);
   $('howto').innerHTML=[
@@ -453,6 +474,7 @@ $('swapBtn').onclick=()=>{draft={w:draft.b,b:draft.w};applyDraft();};
 $('rulesSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.rules=b.dataset.r;save();applyDraft();renderHome();});
 $('themeGrid').addEventListener('click',e=>{const b=e.target.closest('.tcard');if(!b)return;S.theme=b.dataset.k;applyTheme();save();renderHome();render();});
 $('soundInput').addEventListener('change',e=>{S.sound=e.target.checked;save();if(S.sound)FG.sound.sfx.move();});
+$('evalInput').addEventListener('change',e=>{S.showEval=e.target.checked;save();render();});
 $('autoFullInput').addEventListener('change',e=>{S.autoFull=e.target.checked;save();});
 $('autoFlipInput').addEventListener('change',e=>{S.autoFlip=e.target.checked;save();render();});
 $('roster').addEventListener('input',e=>{const id=e.target.dataset.id;if(!id)return;FG.renamePlayer(id,e.target.value);render();renderMatch();});

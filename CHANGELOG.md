@@ -1,5 +1,9 @@
 # Changelog
 
+## 1 Dec 2026 (evening)
+- **Chess 1.3** and **Checkers 1.1**: who's winning bar under the board.
+- Games open on their Home screen; inside Family Games, full screen stays on while switching games.
+
 ## 1 Dec 2026
 - **Family Games hub 1.0**: one home for all games, family leaderboard, shared players.
 - **Chess 1.2**: CPU Beginner a bit easier (halfway between Starter and the 1.1 Beginner); players shared with the other games; link back to all games.

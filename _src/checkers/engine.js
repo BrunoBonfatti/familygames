@@ -61,7 +61,7 @@ function applyMove(st,m){
 }
 
 /* computer player */
-const LEVELS={e:{depth:2,noise:70,blunder:.25,ms:400},m:{depth:4,noise:22,blunder:.05,ms:900},h:{depth:10,noise:4,blunder:0,ms:1500},hint:{depth:10,noise:0,blunder:0,ms:1500}};
+const LEVELS={e:{depth:2,noise:70,blunder:.25,ms:400},m:{depth:4,noise:22,blunder:.05,ms:900},h:{depth:10,noise:4,blunder:0,ms:1500},hint:{depth:10,noise:0,blunder:0,ms:1500},eval:{depth:6,noise:0,blunder:0,ms:300}};
 const WIN=100000;let nodes=0,deadline=0;const STOP={};
 function evalB(st){
   const b=st.board,kv=st.rules==='br'?320:170;let s=0;
@@ -84,7 +84,7 @@ function search(st,d,a,beta,ply,ext){
 function think(st,level){
   const L=LEVELS[level]||LEVELS.m;nodes=0;
   const root=genMoves(st);if(!root.length)return null;
-  if(root.length===1)return root[0];
+  if(root.length===1&&level!=='eval')return root[0];
   if(Math.random()<L.blunder)return root[Math.floor(Math.random()*root.length)];
   let scored=root.map(m=>({m,s:0})),done=null;const t0=Date.now();deadline=t0+L.ms;
   try{
@@ -97,5 +97,5 @@ function think(st,level){
   }catch(e){if(e!==STOP)throw e;}
   const list=done||scored;let pick=list[0],bv=-1e9;
   for(const r of list){const v=r.s+(Math.random()*2-1)*L.noise;if(v>bv){bv=v;pick=r;}}
-  return pick.m;
+  return Object.assign({score:list[0].s},pick.m);
 }
