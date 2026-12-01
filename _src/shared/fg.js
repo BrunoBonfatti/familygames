@@ -110,6 +110,37 @@ const FG=(function(){
       const run=!document.hidden&&!overlayOpen()&&now-lastTouch<300000&&getRunning();onTick(run?d:0);},500);
   }
 
+
+  /* game controller: a d-pad you can slide your thumb on, plus A and B buttons.
+     o: {dpad:true, a:{label,sub}, b:{label,sub}, down(k), up(k), repeat:{left:[delay,every],...}}  keys: up down left right a b */
+  function gamepad(el,o){
+    const arrow=d=>`<svg viewBox="0 0 24 24"><path d="${{u:'M5 15l7-7 7 7',d:'M5 9l7 7 7-7',l:'M15 5l-7 7 7 7',r:'M9 5l7 7-7 7'}[d]}"/></svg>`;
+    const btn=(k,b)=>b?`<button class="gb ${k}" data-k="${k}" aria-label="${esc(b.sub||b.label||k)}"><span>${esc(b.label||k.toUpperCase())}</span>${b.sub?`<small>${esc(b.sub)}</small>`:''}</button>`:'';
+    const nb=(o.a?1:0)+(o.b?1:0);
+    el.classList.add('gpad');
+    el.innerHTML=(o.dpad===false?'':`<div class="dpad${nb?'':' only'}" aria-label="Direction pad"><i class="u">${arrow('u')}</i><i class="l">${arrow('l')}</i><i class="c"></i><i class="r">${arrow('r')}</i><i class="d">${arrow('d')}</i></div>`)+
+      (nb?`<div class="abtns${nb===1?' one':''}">${btn('b',o.b)}${btn('a',o.a)}</div>`:'');
+    const held=new Set(),reps={},cls={up:'u',down:'d',left:'l',right:'r'};
+    function press(k){if(held.has(k))return;held.add(k);mark(k,true);if(o.down)o.down(k);
+      const r=o.repeat&&o.repeat[k];if(r)reps[k]={t:setTimeout(()=>{reps[k].i=setInterval(()=>{if(o.down)o.down(k,true);},r[1]);},r[0])};}
+    function release(k){if(!held.has(k))return;held.delete(k);mark(k,false);if(reps[k]){clearTimeout(reps[k].t);clearInterval(reps[k].i);delete reps[k];}if(o.up)o.up(k);}
+    function mark(k,on){const e=cls[k]?el.querySelector('.dpad .'+cls[k]):el.querySelector('.gb.'+k);if(e)e.classList.toggle('on',on);}
+    const dp=el.querySelector('.dpad');let dpId=null,dpDir=null;
+    function dirAt(e){const r=dp.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<r.width*.12)return null;
+      return Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');}
+    function setDir(d){if(d===dpDir)return;if(dpDir)release(dpDir);dpDir=d;if(d)press(d);}
+    if(dp){
+      dp.addEventListener('pointerdown',e=>{e.preventDefault();dpId=e.pointerId;try{dp.setPointerCapture(e.pointerId);}catch(x){}setDir(dirAt(e));});
+      dp.addEventListener('pointermove',e=>{if(e.pointerId===dpId)setDir(dirAt(e));});
+      const end=e=>{if(e.pointerId===dpId){dpId=null;setDir(null);}};
+      dp.addEventListener('pointerup',end);dp.addEventListener('pointercancel',end);dp.addEventListener('lostpointercapture',end);
+    }
+    el.querySelectorAll('.gb').forEach(b=>{const k=b.dataset.k;
+      b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.disabled)return;try{b.setPointerCapture(e.pointerId);}catch(x){}press(k);});
+      const end=()=>release(k);b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end);});
+    el.addEventListener('contextmenu',e=>e.preventDefault());
+    return{held,setSub(k,t){const s=el.querySelector('.gb.'+k+' small');if(s)s.textContent=t;},setDisabled(k,v){const b=el.querySelector('.gb.'+k);if(b)b.disabled=!!v;},releaseAll(){[...held].forEach(release);dpDir=null;}};
+  }
   /* version history markup */
   function newsHTML(log){return log.map(c=>`<li><span class="vh">Version ${c.v} <small>${c.date}</small></span><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></li>`).join('');}
 
@@ -126,6 +157,6 @@ const FG=(function(){
     };
   }
 
-  return{goodbye,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
+  return{gamepad,goodbye,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
     sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,engine,appMode};
 })();

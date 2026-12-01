@@ -1,5 +1,11 @@
 # Changelog
 
+## 1 Dec 2026 (controller and Captain Boots)
+- **New: Captain Boots 1.0**, a 3D platform adventure: a cat in boots and a feathered hat runs, jumps, stomps, swings a sword and floats with a spinning hat across four worlds.
+- **Game controller** (arrow pad left, A/B right) in Block Drop 1.1 (A turn, B drop), Snake 1.1, 2048 1.1, Cheese Chase 1.1 (A sprint, B squeak), Turbo GP 1.1 (A turbo, B brake, boost strips and ⚡ pickups) and Brick Blaster.
+- **Brick Blaster 2.0** rebuilt as a paddle game: aim, launch, bounce the ball off your paddle, numbered bricks, falling bonuses.
+- **Hub**: two tabs, Play together (with the family leaderboard) and Play solo (with records).
+
 ## 1 Dec 2026 (12 games)
 - **New: Sudoku 1.0** (Junior 6×6, Easy, Medium, Hard; notes, 3 hints, 3 mistakes; best times), **2048 1.0** (4×4, 5×5, 3×3; high scores) and **Brick Blaster 1.0** (aim and shoot balls at numbered bricks, move your base, ⊕ bonus balls).
 - **Turbo GP 1.0** replaces Turbo Lanes: 3D road with curves and hills, five rivals, three laps, turbo boosts, three tracks.

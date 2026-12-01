@@ -12,12 +12,7 @@
     <div class="box"><b class="e" id="sLives">🐭🐭🐭</b><small>Lives</small></div>
   </div>
   <div class="stage" id="stage"><div class="well" id="well"><canvas id="cv" aria-label="Maze"></canvas></div></div>
-  <div class="pad cross" id="bottomCard" aria-label="Arrows">
-    <button data-k="up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
-    <button data-k="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <button data-k="down" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
-    <button data-k="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-  </div>
+  <div id="bottomCard" aria-label="Controller"></div>
   <nav class="controls" id="controls"></nav>
 </main>
 
@@ -67,8 +62,8 @@ const THEMES={
   candy:{label:'Candy',floor:'#fff2f8',wall:'#ff7aa8',wallHi:'#ffb3cf',crumb:'#c27c0e',door:'#8d5cf6',frame:'#b3477a',sw:['#fff2f8','#ff7aa8','#ffb3cf','🐭','🧀','🐱']}
 };
 const app=FG.solo({
-  key:'family-chase-v1',version:'1.0',name:'Cheese Chase',
-  changelog:[{v:'1.0',date:'1 Dec 2026',items:['First version: a mouse, four hungry cats and a maze full of cheese crumbs.','Big cheese turns the tables, bonus fruit, levels that get faster.','Easy or Normal, four maze styles, high scores for every player.']}],
+  key:'family-chase-v1',version:'1.1',name:'Cheese Chase',
+  changelog:[{v:'1.1',date:'1 Dec 2026',items:['🎮 New game controller: arrow pad on the left, A and B buttons on the right.','A: Sprint for a burst of speed. B: Squeak to make nearby cats dizzy.']},{v:'1.0',date:'1 Dec 2026',items:['First version: a mouse, four hungry cats and a maze full of cheese crumbs.','Big cheese turns the tables, bonus fruit, levels that get faster.','Easy or Normal, four maze styles, high scores for every player.']}],
   heroBg:'linear-gradient(135deg,#26331d 0%,#4e9a2f 55%,#ffc107 100%)',heroArt:['🐭','🧀','🐱','🐱','🍓'],
   blurb:'Help the little mouse eat every crumb in the maze, and keep away from the cats! Grab a big cheese and the cats run away scared.',
   themes:THEMES,
@@ -76,7 +71,7 @@ const app=FG.solo({
   toggles:[],
   howto:['Steer the mouse with the arrows, by swiping on the maze, or with the keyboard.','Eat all the yellow crumbs to finish the level. Each level the cats get a bit faster.',
     'Eat a big 🧀 cheese and the cats get scared 🙀 for a few seconds: catch them for 200, 400, 800 and 1600 points!',
-    'A fruit appears twice per level. Grab it for bonus points.','Use the tunnel at the sides to escape to the other side.','If a cat catches you, you lose a life 🐭.'],
+    'A fruit appears twice per level. Grab it for bonus points.','Button A: sprint, a short burst of speed (3 per level). Button B: squeak! Nearby cats get dizzy 💫 for a moment (2 per level).','Use the tunnel at the sides to escape to the other side.','If a cat catches you, you lose a life 🐭.'],
   resultMeta:r=>`level ${r.level} · ${DIFFS[r.diff]?DIFFS[r.diff].name:''}`,
   againSub:S=>DIFFS[S.diff].name,
   next:S=>S.diff===0?{title:'Try Normal',sub:'Faster cats',apply:()=>{S.diff=1;}}:null,
@@ -99,12 +94,13 @@ function placeActors(g){
 }
 function newGame(S){
   const cr=freshCrumbs(),d=DIFFS[S.diff];
-  const g={level:1,score:0,lives:d.lives,diff:S.diff,crumbs:cr.a,left:cr.n,eaten:0,fruit:null,time:0,started:false,dying:0,flash:0,freeze:0,clock:0};
+  const g={sprints:3,squeaks:2,sprintT:0,level:1,score:0,lives:d.lives,diff:S.diff,crumbs:cr.a,left:cr.n,eaten:0,fruit:null,time:0,started:false,dying:0,flash:0,freeze:0,clock:0};
   placeActors(g);return g;
 }
 const level=g=>Math.min(g.level-1,6);
-const mouseSpeed=g=>6.0+level(g)*.18;
+const mouseSpeed=g=>(6.0+level(g)*.18)*(g.sprintT>0?1.55:1);
 function catSpeed(g,c){
+  if(c.stun>0)return 0;
   if(c.st==='eyes')return 11;if(c.st==='home'||c.st==='leave')return 3.2;
   if(c.fr)return 3.0;
   const base=(5.2+level(g)*.25)*DIFFS[g.diff].cat;
@@ -166,16 +162,17 @@ function eat(g,x,y){
   }
   if(g.fruit&&x===START.x&&y===START.y){const pts=Math.min(1000,100*g.level+(g.level>2?100:0));g.score+=pts;g.fruit=null;pop(x,y,'+'+pts);FG.sound.sfx.good();}
 }
-let pops=[];function pop(x,y,txt){pops.push({x,y,txt,t:1000});}
+let pops=[],waves=[];function pop(x,y,txt){pops.push({x,y,txt,t:1000});}
 
 /* ---------- loop ---------- */
 function update(g,dt){
   g.time+=dt;g.clock+=dt;
-  if(g.flash>0){g.flash-=dt;if(g.flash<=0){g.level++;const cr=freshCrumbs();g.crumbs=cr.a;g.left=cr.n;g.eaten=0;g.fruit=null;placeActors(g);FG.toast(`🧀 Level ${g.level}!`,1500);}return;}
+  if(g.flash>0){g.flash-=dt;if(g.flash<=0){g.level++;const cr=freshCrumbs();g.crumbs=cr.a;g.left=cr.n;g.eaten=0;g.fruit=null;g.sprints=3;g.squeaks=2;placeActors(g);FG.toast(`🧀 Level ${g.level}!`,1500);}return;}
   if(g.dying>0){g.dying-=dt;if(g.dying<=0){if(g.lives<=0){app.finish({score:g.score,time:g.time,level:g.level,diff:g.diff});}else placeActors(g);}return;}
   if(g.ready>0){g.ready-=dt;return;}
   if(g.freeze>0){g.freeze-=dt;return;}
   const s=dt/1000;
+  g.sprintT=Math.max(0,(g.sprintT||0)-dt);for(const c of g.cats)if(c.stun>0)c.stun=Math.max(0,c.stun-dt);
   if(g.fright>0){g.fright-=dt;if(g.fright<=0)for(const c of g.cats)c.fr=false;}
   else{g.modeT-=s;if(g.modeT<=0){g.mode=Math.min(MODES.length-1,g.mode+1);g.modeT=MODES[g.mode];for(const c of g.cats)if(c.st==='out'&&c.dir&&c.p>0){c.tx+=c.dir[0];c.ty+=c.dir[1];wrap(c);c.p=1-c.p;c.dir=[-c.dir[0],-c.dir[1]];}}}
   if(g.fruit){g.fruit.t-=dt;if(g.fruit.t<=0)g.fruit=null;}
@@ -185,7 +182,7 @@ function update(g,dt){
     moveCat(g,c,catSpeed(g,c)*s);
   }
   const mp=pos(g.mouse);
-  for(const c of g.cats){if(c.st!=='out')continue;const cp=pos(c);
+  for(const c of g.cats){if(c.st!=='out'||c.stun>0)continue;const cp=pos(c);
     let dx=Math.abs(cp.x-mp.x);if(dx>COLS/2)dx=COLS-dx;
     if(dx*dx+(cp.y-mp.y)**2<.36){
       if(c.fr){c.fr=false;c.st='eyes';c.dir=null;const pts=200*Math.pow(2,g.chain++);g.score+=pts;pop(cp.x,cp.y,'+'+pts);g.freeze=450;FG.sound.tone(880,.08,'square',.08);FG.sound.tone(1320,.12,'square',.08,.08);}
@@ -196,7 +193,8 @@ let lastT=0;
 function frame(t){
   const dt=Math.min(50,t-(lastT||t));lastT=t;const g=S.game;
   if(g&&!g.over&&!app.paused&&g.started)update(g,dt);
-  for(const p of pops)p.t-=dt;pops=pops.filter(p=>p.t>0);
+  for(const p of pops)p.t-=dt;pops=pops.filter(p=>p.t>0);for(const w of waves)w.t-=dt;waves=waves.filter(w=>w.t>0);
+  if(g&&pad)pad.setSub('a','Sprint ×'+(g.sprints||0)),pad.setSub('b','Squeak ×'+(g.squeaks||0));
   draw();requestAnimationFrame(frame);
 }
 
@@ -235,12 +233,13 @@ function draw(){
     if(g.dying>0&&g.dying<1100)continue;
     const flashing=c.fr&&g.fright<2000&&Math.floor(now/180)%2;
     ctx.fillStyle=c.fr?(flashing?'#ffffff':'#3949ab'):CATS[c.i].c;ctx.beginPath();ctx.arc(cx,cy,s*.5,0,7);ctx.fill();
-    emoji(ctx,c.fr?'🙀':'🐱',cx,cy,s*.88);}
+    emoji(ctx,c.fr?'🙀':'🐱',cx,cy,s*.88);if(c.stun>0)emoji(ctx,'💫',cx,cy-s*.55,s*.6);}
   // mouse
   {const m=g.mouse,p=pos(m),cx=(p.x+.5)*s,cy=(p.y+.5)*s;ctx.save();ctx.translate(cx,cy);
     if(g.dying>0){const k=1-g.dying/1500;ctx.rotate(k*12);ctx.scale(Math.max(.05,1-k),Math.max(.05,1-k));}
     else if(m.dir)ctx.translate(0,-Math.abs(Math.sin(now/70))*s*.08);
-    if(m.face<0)ctx.scale(-1,1);emoji(ctx,'🐭',0,0,s*1.0);ctx.restore();}
+    if(m.face<0)ctx.scale(-1,1);if(g.sprintT>0){ctx.globalAlpha=.35;emoji(ctx,'💨',-s*.7,s*.1,s*.7);ctx.globalAlpha=1;}emoji(ctx,'🐭',0,0,s*1.0);ctx.restore();}
+  for(const w of waves){const k=1-w.t/700;ctx.strokeStyle=`rgba(255,255,255,${1-k})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc((w.x+.5)*s,(w.y+.5)*s,k*5*s,0,7);ctx.stroke();}
   for(const p of pops){ctx.globalAlpha=Math.min(1,p.t/400);ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=3;ctx.font=`900 ${Math.round(s*.6)}px ui-rounded,system-ui,sans-serif`;ctx.textAlign='center';
     const y=(p.y+.5)*s-(1-p.t/1000)*s;ctx.strokeText(p.txt,(p.x+.5)*s,y);ctx.fillText(p.txt,(p.x+.5)*s,y);}ctx.globalAlpha=1;
   const banner=txt=>{ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,(OUT.y+.05)*s+s*4,W,s*1.4);ctx.fillStyle='#ffd54f';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`900 ${Math.round(s*.85)}px ui-rounded,system-ui,sans-serif`;ctx.fillText(txt,W/2,(OUT.y+.75)*s+s*4);};
@@ -271,14 +270,19 @@ function steer(k){
   if(app.paused){if(FG.overlayOpen())return;app.resume();}
   g.started=true;g.mouse.want=DK[k];
 }
-$('bottomCard').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();b.classList.add('down');setTimeout(()=>b.classList.remove('down'),120);steer(b.dataset.k);});
-$('bottomCard').addEventListener('contextmenu',e=>e.preventDefault());
+function sprint(){const g=S.game;if(!g||g.over||!g.started||app.paused||g.dying>0||g.ready>0)return;if(g.sprints<=0){FG.toast('No sprints left this level',1000);return;}
+  if(g.sprintT>0)return;g.sprints--;g.sprintT=1800;FG.sound.tone(500,.15,'sawtooth',.06);FG.sound.tone(800,.15,'sawtooth',.05,.08);}
+function squeak(){const g=S.game;if(!g||g.over||!g.started||app.paused||g.dying>0||g.ready>0)return;if(g.squeaks<=0){FG.toast('No squeaks left this level',1000);return;}
+  g.squeaks--;const m=pos(g.mouse);waves.push({x:m.x,y:m.y,t:700});let n=0;
+  for(const c of g.cats){if(c.st!=='out'||c.fr)continue;const p=pos(c);if((p.x-m.x)**2+(p.y-m.y)**2<25){c.stun=2600;n++;}}
+  [1400,1800,1500].forEach((f,i)=>FG.sound.tone(f,.06,'sine',.08,i*.07));if(n)FG.toast(`💫 ${n} ${n===1?'cat':'cats'} dizzy!`,900);}
+const pad=FG.gamepad($('bottomCard'),{a:{label:'A',sub:'Sprint ×3'},b:{label:'B',sub:'Squeak ×2'},down:k=>{if(k==='a')sprint();else if(k==='b')squeak();else steer(k);}});
 let sw=null;
 $('cv').addEventListener('pointerdown',e=>{sw={x:e.clientX,y:e.clientY,used:false};try{$('cv').setPointerCapture(e.pointerId);}catch(x){}});
 $('cv').addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.max(Math.abs(dx),Math.abs(dy))<16)return;
   steer(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));sw={x:e.clientX,y:e.clientY,used:true};});
 $('cv').addEventListener('pointerup',()=>{const t=sw;sw=null;if(t&&!t.used&&app.paused&&S.game&&!S.game.over)app.resume();});
-addEventListener('keydown',e=>{if(FG.overlayOpen())return;const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'}[e.key];if(m){e.preventDefault();steer(m);}});
+addEventListener('keydown',e=>{if(FG.overlayOpen())return;if(e.key===' '||e.key==='x'||e.key==='X'){e.preventDefault();sprint();return;}if(e.key==='z'||e.key==='Z'){squeak();return;}const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'}[e.key];if(m){e.preventDefault();steer(m);}});
 
 /* ---------- boot ---------- */
 if(!S.game||!S.game.cats)S.game=newGame(S);

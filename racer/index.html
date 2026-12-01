@@ -179,6 +179,30 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;max-width:min(92vw,520px);
   background:var(--ink);color:var(--bg);font-weight:800;padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);text-align:center;animation:toastIn .25s ease-out}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-10px)}}
+/* game controller: d-pad on the left, round A/B buttons on the right */
+.gpad{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;--dp:clamp(128px,36vw,168px);--gb:clamp(58px,17vw,76px)}
+.gpad .dpad{position:relative;width:var(--dp);height:var(--dp);flex:none;touch-action:none;-webkit-touch-callout:none;border-radius:50%;background:radial-gradient(circle,var(--surface2) 0 62%,transparent 63%)}
+.gpad .dpad i{position:absolute;display:grid;place-items:center;background:#2b3140;color:#cfd6e4;font-style:normal;box-shadow:0 4px 0 #161a23,inset 0 1px 0 rgba(255,255,255,.12)}
+.gpad .dpad i svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.gpad .dpad .u{left:33%;top:2%;width:34%;height:34%;border-radius:10px 10px 0 0}
+.gpad .dpad .d{left:33%;bottom:2%;width:34%;height:34%;border-radius:0 0 10px 10px}
+.gpad .dpad .l{left:2%;top:33%;width:34%;height:34%;border-radius:10px 0 0 10px}
+.gpad .dpad .r{right:2%;top:33%;width:34%;height:34%;border-radius:0 10px 10px 0}
+.gpad .dpad .c{left:33%;top:33%;width:34%;height:34%;border-radius:0;box-shadow:0 4px 0 #161a23}
+.gpad .dpad .c::after{content:"";width:40%;height:40%;border-radius:50%;background:#20252f;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+.gpad .dpad i.on{background:var(--accent);color:var(--accentInk);transform:translateY(2px);box-shadow:0 2px 0 #161a23}
+.gpad .dpad.only{margin:0 auto}
+.gpad .abtns{position:relative;flex:none;width:calc(var(--gb)*2.2);height:calc(var(--gb)*1.9)}
+.gpad .abtns.one{width:calc(var(--gb)*1.3);height:var(--gb)}
+.gpad .gb{position:absolute;width:var(--gb);height:var(--gb);border:0;border-radius:50%;display:grid;place-content:center;text-align:center;color:#fff;touch-action:none;-webkit-touch-callout:none;
+  font:900 1.35rem/1 var(--f-head);box-shadow:0 5px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.3);padding:0}
+.gpad .gb small{display:block;font:800 .6rem/1.1 var(--f-body);opacity:.95;margin-top:2px;max-width:calc(var(--gb) - 8px)}
+.gpad .gb.a{right:0;top:0;background:radial-gradient(circle at 35% 30%,#ff6b6b,#d62828)}
+.gpad .gb.b{left:0;bottom:0;background:radial-gradient(circle at 35% 30%,#5aa9ff,#1e5fd6)}
+.gpad .abtns.one .gb.a{top:0;right:auto;left:0}
+.gpad .gb.on{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.gpad .gb:disabled{filter:grayscale(.8);opacity:.55}
+@media (orientation:landscape) and (min-width:600px){.gpad{--dp:clamp(120px,13vw,160px);--gb:clamp(54px,6vw,70px)}}
 /* goodbye screen shown by Exit */
 .bye{position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;color:#fff;background:linear-gradient(135deg,#1d2950,#3b5296);
   padding:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
@@ -218,7 +242,6 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .seg button small{display:block;font-weight:600;font-size:.72rem;color:var(--muted);margin-top:2px}
 .optlabel{display:block;margin:14px 0 8px;font:800 1rem var(--f-head)}
 
-.pad.race{grid-template-columns:1fr 1.25fr 1fr;grid-auto-flow:row}
 .pad.race button{min-height:74px}
 .pad.race .turbo{background:linear-gradient(135deg,#ff7a18,#ff3d3d);color:#fff;font:900 1.05rem/1.1 var(--f-head);box-shadow:0 3px 0 #a32121}
 .pad.race .turbo small{display:block;font:800 .72rem var(--f-body);opacity:.9}
@@ -233,11 +256,7 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
     <div class="box"><b id="sTime">0:00</b><small>Time</small></div>
   </div>
   <div class="stage" id="stage"><div class="well race" id="well"><canvas id="cv" aria-label="Race track"></canvas></div></div>
-  <div class="pad race" id="bottomCard" aria-label="Steering">
-    <button data-k="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <button data-k="turbo" class="turbo" id="turboBtn" aria-label="Turbo">🔥 TURBO<small id="turboN">×3</small></button>
-    <button data-k="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-  </div>
+  <div id="bottomCard" aria-label="Controller"></div>
   <nav class="controls" id="controls"></nav>
 </main>
 
@@ -354,6 +373,37 @@ const FG=(function(){
       const run=!document.hidden&&!overlayOpen()&&now-lastTouch<300000&&getRunning();onTick(run?d:0);},500);
   }
 
+
+  /* game controller: a d-pad you can slide your thumb on, plus A and B buttons.
+     o: {dpad:true, a:{label,sub}, b:{label,sub}, down(k), up(k), repeat:{left:[delay,every],...}}  keys: up down left right a b */
+  function gamepad(el,o){
+    const arrow=d=>`<svg viewBox="0 0 24 24"><path d="${{u:'M5 15l7-7 7 7',d:'M5 9l7 7 7-7',l:'M15 5l-7 7 7 7',r:'M9 5l7 7-7 7'}[d]}"/></svg>`;
+    const btn=(k,b)=>b?`<button class="gb ${k}" data-k="${k}" aria-label="${esc(b.sub||b.label||k)}"><span>${esc(b.label||k.toUpperCase())}</span>${b.sub?`<small>${esc(b.sub)}</small>`:''}</button>`:'';
+    const nb=(o.a?1:0)+(o.b?1:0);
+    el.classList.add('gpad');
+    el.innerHTML=(o.dpad===false?'':`<div class="dpad${nb?'':' only'}" aria-label="Direction pad"><i class="u">${arrow('u')}</i><i class="l">${arrow('l')}</i><i class="c"></i><i class="r">${arrow('r')}</i><i class="d">${arrow('d')}</i></div>`)+
+      (nb?`<div class="abtns${nb===1?' one':''}">${btn('b',o.b)}${btn('a',o.a)}</div>`:'');
+    const held=new Set(),reps={},cls={up:'u',down:'d',left:'l',right:'r'};
+    function press(k){if(held.has(k))return;held.add(k);mark(k,true);if(o.down)o.down(k);
+      const r=o.repeat&&o.repeat[k];if(r)reps[k]={t:setTimeout(()=>{reps[k].i=setInterval(()=>{if(o.down)o.down(k,true);},r[1]);},r[0])};}
+    function release(k){if(!held.has(k))return;held.delete(k);mark(k,false);if(reps[k]){clearTimeout(reps[k].t);clearInterval(reps[k].i);delete reps[k];}if(o.up)o.up(k);}
+    function mark(k,on){const e=cls[k]?el.querySelector('.dpad .'+cls[k]):el.querySelector('.gb.'+k);if(e)e.classList.toggle('on',on);}
+    const dp=el.querySelector('.dpad');let dpId=null,dpDir=null;
+    function dirAt(e){const r=dp.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<r.width*.12)return null;
+      return Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');}
+    function setDir(d){if(d===dpDir)return;if(dpDir)release(dpDir);dpDir=d;if(d)press(d);}
+    if(dp){
+      dp.addEventListener('pointerdown',e=>{e.preventDefault();dpId=e.pointerId;try{dp.setPointerCapture(e.pointerId);}catch(x){}setDir(dirAt(e));});
+      dp.addEventListener('pointermove',e=>{if(e.pointerId===dpId)setDir(dirAt(e));});
+      const end=e=>{if(e.pointerId===dpId){dpId=null;setDir(null);}};
+      dp.addEventListener('pointerup',end);dp.addEventListener('pointercancel',end);dp.addEventListener('lostpointercapture',end);
+    }
+    el.querySelectorAll('.gb').forEach(b=>{const k=b.dataset.k;
+      b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.disabled)return;try{b.setPointerCapture(e.pointerId);}catch(x){}press(k);});
+      const end=()=>release(k);b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end);});
+    el.addEventListener('contextmenu',e=>e.preventDefault());
+    return{held,setSub(k,t){const s=el.querySelector('.gb.'+k+' small');if(s)s.textContent=t;},setDisabled(k,v){const b=el.querySelector('.gb.'+k);if(b)b.disabled=!!v;},releaseAll(){[...held].forEach(release);dpDir=null;}};
+  }
   /* version history markup */
   function newsHTML(log){return log.map(c=>`<li><span class="vh">Version ${c.v} <small>${c.date}</small></span><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></li>`).join('');}
 
@@ -370,7 +420,7 @@ const FG=(function(){
     };
   }
 
-  return{goodbye,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
+  return{gamepad,goodbye,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
     sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,engine,appMode};
 })();
 
@@ -628,8 +678,8 @@ const DIFFS=[{name:'Easy',small:'Slower rivals, 4 turbos',cpu:[.66,.84],turbos:4
 const PTS=[1000,800,650,500,350,200];
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||'th');
 const app=FG.solo({
-  key:'family-racer-v2',version:'1.0',name:'Turbo GP',
-  changelog:[{v:'1.0',date:'1 Dec 2026',items:['New racing game, replacing Turbo Lanes: a 3D road with curves and hills, five rivals and three laps.','🔥 Turbo boosts, three tracks, five car colours, Easy or Normal rivals.','Points for your finishing place plus a time bonus. High scores for every player.']}],
+  key:'family-racer-v2',version:'1.1',name:'Turbo GP',
+  changelog:[{v:'1.1',date:'1 Dec 2026',items:['🎮 New game controller: arrow pad on the left, A = Turbo, B = Brake.','Yellow boost strips on the road and floating ⚡ that give an extra turbo.']},{v:'1.0',date:'1 Dec 2026',items:['New racing game, replacing Turbo Lanes: a 3D road with curves and hills, five rivals and three laps.','🔥 Turbo boosts, three tracks, five car colours, Easy or Normal rivals.','Points for your finishing place plus a time bonus. High scores for every player.']}],
   heroBg:'linear-gradient(135deg,#1b1446 0%,#d6423a 55%,#ff9f1c 100%)',heroArt:['🏎️','🔥','🏁','🏆','💨'],
   blurb:'Start last, race three laps and finish first! Steer through the curves, overtake the other cars and use your turbo at the right moment.',
   themes:{std:{label:'Standard',sw:['#55585f','#e53935','#ffffff','🏎️','🏁','#f0b429']}},
@@ -637,7 +687,7 @@ const app=FG.solo({
     {id:'diff',label:'Rivals',def:0,choices:DIFFS.map((d,i)=>({v:i,name:d.name,small:d.small}))},
     {id:'car',label:'Your car',def:'red',choices:CARS.map(c=>({v:c.v,name:c.name}))}],
   toggles:[],
-  howto:['Your car speeds up by itself. Hold ◀ ▶ to steer (or touch the left or right side of the road, or use the arrow keys).',
+  howto:['Your car speeds up by itself. Steer with the arrow pad on the left (or touch the left or right side of the road, or use the arrow keys).','Button A: 🔥 Turbo. Button B (or ▼): brake before a sharp curve.','Drive over the yellow ⚡ boost strips for a free burst of speed, and grab the floating ⚡ to win an extra turbo.',
     'Stay on the road: the sand and grass slow you down a lot.','In curves the car drifts outwards. Steer into the curve early!',
     'Bumping into a rival slows you down. Overtake them on the side.','🔥 TURBO gives a big burst of speed for a few seconds. You only have a few per race, so save one for the last lap!',
     'Finish 1st for 1000 points, plus a bonus for a fast time.'],
@@ -666,6 +716,9 @@ function buildTrack(key){
   trackLen=segs.length*SEG;const T=TRACKS[key];
   for(let n=10;n<segs.length;n+=6+Math.floor(Math.random()*6)){const side=Math.random()<.5?-1:1;segs[n].sprites.push({e:T.props[Math.floor(Math.random()*T.props.length)],x:side*(1.5+Math.random()*1.5),s:900+Math.random()*500});}
   for(let n=0;n<segs.length;n+=40)segs[n].sprites.push({sign:true,x:(n/40)%2?-1.3:1.3,s:700});
+  const lanesX=[-.6,0,.6];
+  for(let n=70;n<segs.length-20;n+=110){const x=lanesX[Math.floor(Math.random()*3)];for(let k=0;k<4;k++)segs[n+k].boost=x;}
+  for(let n=140;n<segs.length-20;n+=230){segs[n].item={x:lanesX[Math.floor(Math.random()*3)]};}
   curTrack=key;
 }
 const segAt=z=>segs[Math.floor(z/SEG)%segs.length];
@@ -689,6 +742,7 @@ function update(g,dt){
   // speed: always accelerating; turbo pushes harder; off-road holds you back
   const off=Math.abs(g.x)>1;
   if(g.finished)g.v=Math.max(0,g.v-MAXV*.35*s);
+  else if((padB||keyB)&&g.count<=0)g.v=Math.max(0,g.v-MAXV*.9*s);
   else if(off&&g.v>MAXV*.3)g.v-=MAXV*1.2*s;
   else g.v=Math.min(top,g.v+(turbo?MAXV*.9:MAXV*.28*(1.25-pct))*s);
   if(!turbo&&g.v>MAXV)g.v=Math.max(MAXV,g.v-MAXV*.5*s);
@@ -698,6 +752,8 @@ function update(g,dt){
   g.x-=s*2*pct*pct*seg.curve*.13;
   g.x=Math.max(-2.4,Math.min(2.4,g.x));
   if(off&&g.v>MAXV*.3&&Math.random()<.2)g.bump=1;
+  if(seg.boost!=null&&Math.abs(g.x-seg.boost)<.3&&!g.finished){if(g.lastBoost!==seg.i){g.lastBoost=seg.i;FG.sound.tone(880,.12,'sawtooth',.06);FG.sound.tone(1320,.15,'sawtooth',.05,.06);}g.turboT=Math.max(g.turboT,900);}
+  if(seg.item&&Math.abs(g.x-seg.item.x)<.32&&(g.got=g.got||{})[seg.i]!==g.lap&&!g.finished){g.got[seg.i]=g.lap;if(g.turbos<5){g.turbos++;FG.toast('⚡ +1 turbo!',900);}FG.sound.sfx.good();}
   // move
   g.z+=g.v*s;if(g.z>=trackLen){g.z-=trackLen;g.lap++;
     if(g.lap>=LAPS&&!g.finished){g.finished=true;g.pos=rank(g);finishRace(g);}
@@ -771,6 +827,8 @@ function draw(){
     poly(ctx,[a.x-a.w-r1,a.y],[a.x-a.w,a.y],[b.x-b.w,b.y],[b.x-b.w-r2,b.y],T.rumble[sh]);
     poly(ctx,[a.x+a.w+r1,a.y],[a.x+a.w,a.y],[b.x+b.w,b.y],[b.x+b.w+r2,b.y],T.rumble[sh]);
     poly(ctx,[a.x-a.w,a.y],[a.x+a.w,a.y],[b.x+b.w,b.y],[b.x-b.w,b.y],sg.i<3?(Math.floor(sg.i)%2?'#fff':'#222'):T.road[sh]);
+    if(sg.boost!=null){const bx1=a.x+a.w*sg.boost,bx2=b.x+b.w*sg.boost,bw1=a.w*.22,bw2=b.w*.22;poly(ctx,[bx1-bw1,a.y],[bx1+bw1,a.y],[bx2+bw2,b.y],[bx2-bw2,b.y],sh?'#ffd400':'#ff8a00');
+      const mid=(a.y+b.y)/2,cw=(bw1+bw2)/2*.7;ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,(a.y-b.y)*.25);ctx.beginPath();ctx.moveTo((bx1+bx2)/2-cw,a.y);ctx.lineTo((bx1+bx2)/2,mid-(a.y-b.y)*.3);ctx.lineTo((bx1+bx2)/2+cw,a.y);ctx.stroke();}
     if(sh&&sg.i>=3){const l1=a.w/40,l2=b.w/40;for(let L=1;L<LANES;L++){const ax=a.x-a.w+2*a.w*L/LANES,bx=b.x-b.w+2*b.w*L/LANES;poly(ctx,[ax-l1,a.y],[ax+l1,a.y],[bx+l2,b.y],[bx-l2,b.y],T.lane);}}
     maxy=b.y;
   }
@@ -781,6 +839,8 @@ function draw(){
     for(const sp of sg.sprites){const sx=sg.p1.s.x+sc*sp.x*ROADW*W/2,sy=sg.p1.s.y,sz=sc*sp.s*W/2;if(sz<3)continue;
       if(sp.sign){const w=sz*1.1;ctx.fillStyle='#555';ctx.fillRect(sx-w*.04,sy-w*.9,w*.08,w*.9);ctx.fillStyle='#fff';ctx.fillRect(sx-w*.5,sy-w*1.25,w,w*.45);ctx.fillStyle='#d6423a';ctx.font=`900 ${Math.round(w*.3)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sp.x<0?'▶▶':'◀◀',sx,sy-w*1.02);}
       else emoji(ctx,sp.e,sx,sy+sz*.08,sz);}
+    if(sg.item&&(g.got||{})[sg.i]!==g.lap){const sz=sc*700*W/2;if(sz>3){const ix=sg.p1.s.x+sc*sg.item.x*ROADW*W/2,bob=Math.sin(performance.now()/200)*sz*.08;
+      ctx.fillStyle='rgba(255,212,0,.35)';ctx.beginPath();ctx.arc(ix,sg.p1.s.y-sz*.55+bob,sz*.45,0,7);ctx.fill();emoji(ctx,'⚡',ix,sg.p1.s.y-sz*.1+bob,sz*.8);}}
     for(const c of g.cars){if(segOf.get(c)!==sg)continue;const pc=(c.z%SEG)/SEG,sc2=sg.p1.s.scale+(sg.p2.s.scale-sg.p1.s.scale)*pc;
       const cx=sg.p1.s.x+(sg.p2.s.x-sg.p1.s.x)*pc+sc2*c.x*ROADW*W/2,cy=sg.p1.s.y+(sg.p2.s.y-sg.p1.s.y)*pc,cw=sc2*560*W/2;
       if(cw>2)carRear(ctx,cx,cy,cw,c.c,'rgba(0,0,0,.3)',false);}
@@ -798,7 +858,7 @@ function draw(){
   if(Math.abs(g.x)>1&&!g.finished&&g.count<=0){ctx.fillStyle='rgba(0,0,0,.45)';rr(ctx,W/2-90,H*.2,180,32,10);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='800 15px system-ui,sans-serif';ctx.fillText('Back to the road!',W/2,H*.2+16);}
   app.drawPaused(ctx,W,H,Math.min(W,H)/12);
   $('sPos').textContent=ord(g.pos);$('sLap').textContent=`${Math.min(LAPS,g.lap+1)}/${LAPS}`;$('sTime').textContent=fmtT(g.time);
-  $('turboN').textContent='×'+g.turbos;$('turboBtn').disabled=g.turbos<=0;
+  pad.setSub('a','Turbo ×'+g.turbos);
 }
 const landQ=matchMedia('(orientation:landscape) and (min-width:600px)');
 function layout(){
@@ -821,20 +881,17 @@ function frame(t){
 }
 
 /* ---------- input: hold to steer ---------- */
-let padL=false,padR=false;
-const pads=new Map();
-function syncPad(){padL=[...pads.values()].includes('left');padR=[...pads.values()].includes('right');}
+let padL=false,padR=false,padB=false,keyB=false;
+const touches=new Map();
 function wake(){if(app.paused&&S.game&&!S.game.over&&!FG.overlayOpen())app.resume();}
-$('bottomCard').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const k=b.dataset.k;
-  if(k==='turbo'){turbo();return;}wake();b.classList.add('down');pads.set(e.pointerId,k);syncPad();try{b.setPointerCapture(e.pointerId);}catch(x){}});
-const lift=e=>{if(pads.has(e.pointerId)){pads.delete(e.pointerId);syncPad();}document.querySelectorAll('#bottomCard .down').forEach(b=>{if(![...pads.values()].includes(b.dataset.k))b.classList.remove('down');});};
-['pointerup','pointercancel'].forEach(t=>$('bottomCard').addEventListener(t,lift));
-$('bottomCard').addEventListener('contextmenu',e=>e.preventDefault());
-$('cv').addEventListener('pointerdown',e=>{wake();const r=$('cv').getBoundingClientRect();pads.set(e.pointerId,e.clientX-r.left<r.width/2?'left':'right');syncPad();try{$('cv').setPointerCapture(e.pointerId);}catch(x){}});
-['pointerup','pointercancel'].forEach(t=>$('cv').addEventListener(t,lift));
-addEventListener('keydown',e=>{if(FG.overlayOpen())return;if(e.key==='ArrowLeft'||e.key==='a'){keyL=true;e.preventDefault();wake();}if(e.key==='ArrowRight'||e.key==='d'){keyR=true;e.preventDefault();wake();}if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();turbo();}});
-addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keyL=false;if(e.key==='ArrowRight'||e.key==='d')keyR=false;});
-addEventListener('blur',()=>{keyL=keyR=false;pads.clear();syncPad();});
+const pad=FG.gamepad($('bottomCard'),{a:{label:'A',sub:'Turbo ×3'},b:{label:'B',sub:'Brake'},
+  down:k=>{wake();if(k==='a')turbo();sync();},up:()=>sync()});
+function sync(){const h=pad.held,t=[...touches.values()];padL=h.has('left')||t.includes('left');padR=h.has('right')||t.includes('right');padB=h.has('b')||h.has('down');}
+$('cv').addEventListener('pointerdown',e=>{wake();const r=$('cv').getBoundingClientRect();touches.set(e.pointerId,e.clientX-r.left<r.width/2?'left':'right');sync();try{$('cv').setPointerCapture(e.pointerId);}catch(x){}});
+['pointerup','pointercancel'].forEach(t=>$('cv').addEventListener(t,e=>{touches.delete(e.pointerId);sync();}));
+addEventListener('keydown',e=>{if(FG.overlayOpen())return;if(e.key==='ArrowLeft'||e.key==='a'){keyL=true;e.preventDefault();wake();}if(e.key==='ArrowRight'||e.key==='d'){keyR=true;e.preventDefault();wake();}if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();turbo();}if(e.key==='ArrowDown'||e.key==='s'){keyB=true;e.preventDefault();}});
+addEventListener('keyup',e=>{if(e.key==='ArrowDown'||e.key==='s')keyB=false;if(e.key==='ArrowLeft'||e.key==='a')keyL=false;if(e.key==='ArrowRight'||e.key==='d')keyR=false;});
+addEventListener('blur',()=>{keyL=keyR=keyB=false;touches.clear();pad.releaseAll();sync();});
 
 /* ---------- boot ---------- */
 if(!S.game||!S.game.cars)S.game=newGame(S);else buildTrack(S.game.track);

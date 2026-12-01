@@ -179,6 +179,30 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;max-width:min(92vw,520px);
   background:var(--ink);color:var(--bg);font-weight:800;padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);text-align:center;animation:toastIn .25s ease-out}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-10px)}}
+/* game controller: d-pad on the left, round A/B buttons on the right */
+.gpad{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;--dp:clamp(128px,36vw,168px);--gb:clamp(58px,17vw,76px)}
+.gpad .dpad{position:relative;width:var(--dp);height:var(--dp);flex:none;touch-action:none;-webkit-touch-callout:none;border-radius:50%;background:radial-gradient(circle,var(--surface2) 0 62%,transparent 63%)}
+.gpad .dpad i{position:absolute;display:grid;place-items:center;background:#2b3140;color:#cfd6e4;font-style:normal;box-shadow:0 4px 0 #161a23,inset 0 1px 0 rgba(255,255,255,.12)}
+.gpad .dpad i svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.gpad .dpad .u{left:33%;top:2%;width:34%;height:34%;border-radius:10px 10px 0 0}
+.gpad .dpad .d{left:33%;bottom:2%;width:34%;height:34%;border-radius:0 0 10px 10px}
+.gpad .dpad .l{left:2%;top:33%;width:34%;height:34%;border-radius:10px 0 0 10px}
+.gpad .dpad .r{right:2%;top:33%;width:34%;height:34%;border-radius:0 10px 10px 0}
+.gpad .dpad .c{left:33%;top:33%;width:34%;height:34%;border-radius:0;box-shadow:0 4px 0 #161a23}
+.gpad .dpad .c::after{content:"";width:40%;height:40%;border-radius:50%;background:#20252f;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+.gpad .dpad i.on{background:var(--accent);color:var(--accentInk);transform:translateY(2px);box-shadow:0 2px 0 #161a23}
+.gpad .dpad.only{margin:0 auto}
+.gpad .abtns{position:relative;flex:none;width:calc(var(--gb)*2.2);height:calc(var(--gb)*1.9)}
+.gpad .abtns.one{width:calc(var(--gb)*1.3);height:var(--gb)}
+.gpad .gb{position:absolute;width:var(--gb);height:var(--gb);border:0;border-radius:50%;display:grid;place-content:center;text-align:center;color:#fff;touch-action:none;-webkit-touch-callout:none;
+  font:900 1.35rem/1 var(--f-head);box-shadow:0 5px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.3);padding:0}
+.gpad .gb small{display:block;font:800 .6rem/1.1 var(--f-body);opacity:.95;margin-top:2px;max-width:calc(var(--gb) - 8px)}
+.gpad .gb.a{right:0;top:0;background:radial-gradient(circle at 35% 30%,#ff6b6b,#d62828)}
+.gpad .gb.b{left:0;bottom:0;background:radial-gradient(circle at 35% 30%,#5aa9ff,#1e5fd6)}
+.gpad .abtns.one .gb.a{top:0;right:auto;left:0}
+.gpad .gb.on{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.gpad .gb:disabled{filter:grayscale(.8);opacity:.55}
+@media (orientation:landscape) and (min-width:600px){.gpad{--dp:clamp(120px,13vw,160px);--gb:clamp(54px,6vw,70px)}}
 /* goodbye screen shown by Exit */
 .bye{position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;color:#fff;background:linear-gradient(135deg,#1d2950,#3b5296);
   padding:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
@@ -224,6 +248,14 @@ body{overflow:auto}
 .gameframe{position:fixed;inset:0;z-index:100;width:100%;height:100%;border:0;background:var(--bg)}
 body.ingame{overflow:hidden}
 .lb .gcol{font-family:var(--f-emoji)}
+.hubtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface);padding:6px;border-radius:20px;box-shadow:0 1px 0 var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.hubtabs button{border:0;border-radius:15px;padding:12px 8px;background:transparent;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:left;color:var(--ink)}
+.hubtabs button span{grid-row:span 2;font-family:var(--f-emoji);font-size:1.9rem;line-height:1}
+.hubtabs button b{font:900 1.15rem/1.1 var(--f-head)}
+.hubtabs button small{font-size:.78rem;color:var(--muted);font-weight:700}
+.hubtabs button.on{background:var(--accent);color:var(--accentInk);box-shadow:0 4px 12px rgba(240,180,41,.35)}
+.hubtabs button.on small{color:var(--accentInk);opacity:.8}
+@media (max-width:420px){.hubtabs button span{font-size:1.5rem}.hubtabs button b{font-size:1rem}}
 </style>
 
 <main class="hub">
@@ -233,13 +265,17 @@ body.ingame{overflow:hidden}
     <h1>Family Games</h1>
     <p>Pick a game. Everything works without internet, and every game remembers your players and wins on this device.</p>
   </header>
+  <nav class="hubtabs" id="hubTabs" aria-label="Kind of game">
+    <button data-tab="vs"><span>🤝</span><b>Play together</b><small>2 or more players</small></button>
+    <button data-tab="solo"><span>🎯</span><b>Play solo</b><small>Beat your best</small></button>
+  </nav>
   <section class="games" id="games" aria-label="Games"></section>
-  <section class="hcard">
+  <section class="hcard" id="lbBox">
     <h2 class="htitle">Family leaderboard</h2>
     <div id="lb"></div>
   </section>
   <section class="hcard" id="recBox" hidden>
-    <h2 class="htitle">Records</h2>
+    <h2 class="htitle">Solo records</h2>
     <div class="recs" id="recs"></div>
   </section>
   <details class="hcard" id="playersBox">
@@ -372,6 +408,37 @@ const FG=(function(){
       const run=!document.hidden&&!overlayOpen()&&now-lastTouch<300000&&getRunning();onTick(run?d:0);},500);
   }
 
+
+  /* game controller: a d-pad you can slide your thumb on, plus A and B buttons.
+     o: {dpad:true, a:{label,sub}, b:{label,sub}, down(k), up(k), repeat:{left:[delay,every],...}}  keys: up down left right a b */
+  function gamepad(el,o){
+    const arrow=d=>`<svg viewBox="0 0 24 24"><path d="${{u:'M5 15l7-7 7 7',d:'M5 9l7 7 7-7',l:'M15 5l-7 7 7 7',r:'M9 5l7 7-7 7'}[d]}"/></svg>`;
+    const btn=(k,b)=>b?`<button class="gb ${k}" data-k="${k}" aria-label="${esc(b.sub||b.label||k)}"><span>${esc(b.label||k.toUpperCase())}</span>${b.sub?`<small>${esc(b.sub)}</small>`:''}</button>`:'';
+    const nb=(o.a?1:0)+(o.b?1:0);
+    el.classList.add('gpad');
+    el.innerHTML=(o.dpad===false?'':`<div class="dpad${nb?'':' only'}" aria-label="Direction pad"><i class="u">${arrow('u')}</i><i class="l">${arrow('l')}</i><i class="c"></i><i class="r">${arrow('r')}</i><i class="d">${arrow('d')}</i></div>`)+
+      (nb?`<div class="abtns${nb===1?' one':''}">${btn('b',o.b)}${btn('a',o.a)}</div>`:'');
+    const held=new Set(),reps={},cls={up:'u',down:'d',left:'l',right:'r'};
+    function press(k){if(held.has(k))return;held.add(k);mark(k,true);if(o.down)o.down(k);
+      const r=o.repeat&&o.repeat[k];if(r)reps[k]={t:setTimeout(()=>{reps[k].i=setInterval(()=>{if(o.down)o.down(k,true);},r[1]);},r[0])};}
+    function release(k){if(!held.has(k))return;held.delete(k);mark(k,false);if(reps[k]){clearTimeout(reps[k].t);clearInterval(reps[k].i);delete reps[k];}if(o.up)o.up(k);}
+    function mark(k,on){const e=cls[k]?el.querySelector('.dpad .'+cls[k]):el.querySelector('.gb.'+k);if(e)e.classList.toggle('on',on);}
+    const dp=el.querySelector('.dpad');let dpId=null,dpDir=null;
+    function dirAt(e){const r=dp.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<r.width*.12)return null;
+      return Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');}
+    function setDir(d){if(d===dpDir)return;if(dpDir)release(dpDir);dpDir=d;if(d)press(d);}
+    if(dp){
+      dp.addEventListener('pointerdown',e=>{e.preventDefault();dpId=e.pointerId;try{dp.setPointerCapture(e.pointerId);}catch(x){}setDir(dirAt(e));});
+      dp.addEventListener('pointermove',e=>{if(e.pointerId===dpId)setDir(dirAt(e));});
+      const end=e=>{if(e.pointerId===dpId){dpId=null;setDir(null);}};
+      dp.addEventListener('pointerup',end);dp.addEventListener('pointercancel',end);dp.addEventListener('lostpointercapture',end);
+    }
+    el.querySelectorAll('.gb').forEach(b=>{const k=b.dataset.k;
+      b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.disabled)return;try{b.setPointerCapture(e.pointerId);}catch(x){}press(k);});
+      const end=()=>release(k);b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end);});
+    el.addEventListener('contextmenu',e=>e.preventDefault());
+    return{held,setSub(k,t){const s=el.querySelector('.gb.'+k+' small');if(s)s.textContent=t;},setDisabled(k,v){const b=el.querySelector('.gb.'+k);if(b)b.disabled=!!v;},releaseAll(){[...held].forEach(release);dpDir=null;}};
+  }
   /* version history markup */
   function newsHTML(log){return log.map(c=>`<li><span class="vh">Version ${c.v} <small>${c.date}</small></span><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></li>`).join('');}
 
@@ -388,7 +455,7 @@ const FG=(function(){
     };
   }
 
-  return{goodbye,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
+  return{gamepad,goodbye,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
     sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,engine,appMode};
 })();
 
@@ -410,34 +477,40 @@ const GAMES=[
   {id:'treasure',name:'Treasure Trail',path:'treasure/',icons:['🎲','💰'],blurb:'Roll the dice and race to the treasure. Dolphins help, sharks don\'t!',
    bg:'linear-gradient(135deg,#06425f,#1aa3a3)',key:'family-treasure-v1',
    wins:(s,id)=>(s.results||[]).filter(r=>r.win===id).length,games:(s,id)=>(s.results||[]).filter(r=>r.ps.includes(id)).length},
-  {id:'sudoku',name:'Sudoku',path:'sudoku/',icons:['🔢','✏️'],blurb:'Fill every row, column and box with each number once. Junior 6×6 up to Hard.',
-   bg:'linear-gradient(135deg,#1d2950,#2b3a55 55%,#5b8ff0)',key:'family-sudoku-v1',solo:true,
+  {id:'cat',name:'Captain Boots',path:'cat/',icons:['🐱','⚔️'],blurb:'A 3D adventure: run, jump, float with the magic hat and swing the sword across four worlds.',
+   bg:'linear-gradient(135deg,#4a2c6b,#c2410c 60%,#f6c453)',key:'family-cat-v1',solo:true,score:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
-  {id:'mines',name:'Minesweeper',path:'mines/',icons:['💣','🚩'],blurb:'Clear the field without digging up a mine. Beat your best time.',
-   bg:'linear-gradient(135deg,#1f4d2b,#6fae3a)',key:'family-mines-v1',solo:true,
+  {id:'racer',name:'Turbo GP',path:'racer/',icons:['🏎️','🔥'],blurb:'A 3D race with curves, hills and five rivals. Start last, use your turbo and finish first!',
+   bg:'linear-gradient(135deg,#1b1446,#d6423a 60%,#ff9f1c)',key:'family-racer-v2',solo:true,score:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
-  {id:'g2048',name:'2048',path:'g2048/',icons:['2️⃣','4️⃣'],blurb:'Slide the tiles and join equal numbers. Can you reach 2048?',
-   bg:'linear-gradient(135deg,#6b3a5c,#e0306b 55%,#ffa77a)',key:'family-2048-v1',solo:true,score:true,
+  {id:'chase',name:'Cheese Chase',path:'chase/',icons:['🐭','🧀'],blurb:'Eat every crumb in the maze and keep away from the cats. Big cheese makes them run!',
+   bg:'linear-gradient(135deg,#26331d,#4e9a2f 60%,#d9a400)',key:'family-chase-v1',solo:true,score:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
   {id:'blocks',name:'Block Drop',path:'blocks/',icons:['💎','✨'],blurb:'Turn and slide the falling gem blocks. Fill a row to make it sparkle away.',
    bg:'linear-gradient(135deg,#1a1446,#ff5d8f)',key:'family-blocks-v1',solo:true,score:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
   {id:'bricks',name:'Brick Blaster',path:'bricks/',icons:['⚪','🧱'],blurb:'Aim, shoot a stream of balls and break the numbered bricks. Grab ⊕ for more balls!',
-   bg:'linear-gradient(135deg,#0f1226,#7c3aed 55%,#22d3ee)',key:'family-bricks-v1',solo:true,score:true,
-   games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
-  {id:'chase',name:'Cheese Chase',path:'chase/',icons:['🐭','🧀'],blurb:'Eat every crumb in the maze and keep away from the cats. Big cheese makes them run!',
-   bg:'linear-gradient(135deg,#26331d,#4e9a2f 60%,#d9a400)',key:'family-chase-v1',solo:true,score:true,
+   bg:'linear-gradient(135deg,#0f1226,#7c3aed 55%,#22d3ee)',key:'family-bricks-v2',solo:true,score:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
   {id:'snake',name:'Snake',path:'snake/',icons:['🐍','🍎'],blurb:'Eat the apples, grow longer and don\'t bite your own tail.',
    bg:'linear-gradient(135deg,#2d5a27,#7b4fd6)',key:'family-snake-v1',solo:true,score:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
-  {id:'racer',name:'Turbo GP',path:'racer/',icons:['🏎️','🔥'],blurb:'A 3D race with curves, hills and five rivals. Start last, use your turbo and finish first!',
-   bg:'linear-gradient(135deg,#1b1446,#d6423a 60%,#ff9f1c)',key:'family-racer-v2',solo:true,score:true,
+  {id:'g2048',name:'2048',path:'g2048/',icons:['2️⃣','4️⃣'],blurb:'Slide the tiles and join equal numbers. Can you reach 2048?',
+   bg:'linear-gradient(135deg,#6b3a5c,#e0306b 55%,#ffa77a)',key:'family-2048-v1',solo:true,score:true,
+   games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
+  {id:'sudoku',name:'Sudoku',path:'sudoku/',icons:['🔢','✏️'],blurb:'Fill every row, column and box with each number once. Junior 6×6 up to Hard.',
+   bg:'linear-gradient(135deg,#1d2950,#2b3a55 55%,#5b8ff0)',key:'family-sudoku-v1',solo:true,
+   games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
+  {id:'mines',name:'Minesweeper',path:'mines/',icons:['💣','🚩'],blurb:'Clear the field without digging up a mine. Beat your best time.',
+   bg:'linear-gradient(135deg,#1f4d2b,#6fae3a)',key:'family-mines-v1',solo:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length}
 ];
 const VS=GAMES.filter(g=>!g.solo);
+let tab=(FG.load('family-hub-v1',{})||{}).tab||'vs';
 function renderGames(){
-  $('games').innerHTML=GAMES.map(g=>{const s=FG.load(g.key,null),n=s&&s.results?s.results.length:0;
+  document.querySelectorAll('#hubTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('lbBox').hidden=tab!=='vs';
+  $('games').innerHTML=GAMES.filter(g=>tab==='solo'?g.solo:!g.solo).map(g=>{const s=FG.load(g.key,null),n=s&&s.results?s.results.length:0;
     return`<a class="game" href="${g.path}" style="--g:${g.bg}"><div class="gi">${g.icons.map(i=>`<span>${i}</span>`).join('')}</div>
       <div><h2>${esc(g.name)}</h2><p>${esc(g.blurb)}</p></div>
       <div class="gf"><span class="meta">${n?n+' played':'New'}</span><span class="play">Play ▸</span></div></a>`;}).join('');
@@ -471,7 +544,7 @@ function renderRecords(){
   if(sp.length){const lead=SG.map(x=>Math.max(...sp.map(p=>top(x.r,p.id))));
     h+=`<div><h3>🏆 High scores</h3><div class="tscroll"><table class="mini"><thead><tr><th>Player</th>${SG.map(x=>`<th>${esc(x.g.name)}</th>`).join('')}</tr></thead><tbody>${
     sp.map(p=>`<tr><td><b>${esc(p.name)}</b></td>${SG.map((x,i)=>{const v=top(x.r,p.id);return`<td>${v<0?'–':(v===lead[i]&&v>0?'🥇 ':'')+v.toLocaleString()}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div></div>`;}
-  $('recs').innerHTML=h;$('recBox').hidden=!h;
+  $('recs').innerHTML=h||'<div class="empty">No solo games played yet. High scores and best times show up here.</div>';$('recBox').hidden=tab!=='solo';
 }
 let delArmed=null;
 function renderRoster(){
@@ -520,6 +593,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 let byeOpen=false;
 function goodbye(){byeOpen=true;FG.goodbye(()=>{byeOpen=false;});}
 $('hubExit').onclick=goodbye;
+$('hubTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;H.tab=tab;FG.save(HKEY,H);renderGames();renderLB();});
 $('autoFullInput').checked=!!H.autoFull;$('autoFullInput').addEventListener('change',e=>{H.autoFull=e.target.checked;FG.save(HKEY,H);});
 })();
 </script>

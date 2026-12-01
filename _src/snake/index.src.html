@@ -12,12 +12,7 @@
     <div class="box"><b id="sBest">–</b><small>Best</small></div>
   </div>
   <div class="stage" id="stage"><div class="well" id="well"><canvas id="cv" aria-label="Snake garden"></canvas></div></div>
-  <div class="pad cross" id="bottomCard" aria-label="Arrows">
-    <button data-k="up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
-    <button data-k="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <button data-k="down" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
-    <button data-k="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-  </div>
+  <div id="bottomCard" aria-label="Controller"></div>
   <nav class="controls" id="controls"></nav>
 </main>
 
@@ -40,15 +35,15 @@ const THEMES={
 };
 const land=()=>matchMedia('(orientation:landscape) and (min-width:600px)').matches;
 const app=FG.solo({
-  key:'family-snake-v1',version:'1.0',name:'Snake',
-  changelog:[{v:'1.0',date:'1 Dec 2026',items:['First version: eat apples, grow longer, catch the golden stars.','Slow, Normal or Fast, and walls that stop you or let you pass through.','Arrows, swipes or the keyboard. High scores for every player.']}],
+  key:'family-snake-v1',version:'1.1',name:'Snake',
+  changelog:[{v:'1.1',date:'1 Dec 2026',items:['🎮 New game controller: slide your thumb on the arrow pad.']},{v:'1.0',date:'1 Dec 2026',items:['First version: eat apples, grow longer, catch the golden stars.','Slow, Normal or Fast, and walls that stop you or let you pass through.','Arrows, swipes or the keyboard. High scores for every player.']}],
   heroBg:'linear-gradient(135deg,#2d5a27 0%,#4f8a2b 55%,#7b4fd6 100%)',heroArt:['🐍','🍎','🍎','⭐','🏆'],
   blurb:'Guide the hungry snake to the apples. Every apple makes it longer, so don\'t bite your own tail!',
   themes:THEMES,
   settings:[{id:'speed',label:'Speed',def:0,choices:SPEEDS.map((s,i)=>({v:i,name:s.name}))},
     {id:'wrap',label:'Walls',def:true,choices:[{v:true,name:'Pass through',small:'Come out the other side'},{v:false,name:'Solid',small:'Hitting a wall ends it'}]}],
   toggles:[],
-  howto:['Tap an arrow (or swipe on the garden) to start moving.','Eat 🍎 apples to grow and score. Faster speeds give more points per apple.',
+  howto:['Press the arrow pad (or swipe on the garden) to start moving. You can slide your thumb around the pad.','Eat 🍎 apples to grow and score. Faster speeds give more points per apple.',
     'Every 5 apples a ⭐ golden star appears for a few seconds: 50 points!','Don\'t bite your own body. With Solid walls, don\'t hit the edges either.',
     'The snake speeds up a little as it grows.','Keyboard: arrows or W A S D, P to pause.'],
   resultMeta:r=>`${r.apples} ${r.apples===1?'apple':'apples'} · ${SPEEDS[r.speed]?SPEEDS[r.speed].name:''}${r.wrap?'':' · solid walls'}`,
@@ -165,8 +160,7 @@ addEventListener('resize',layout);
 landQ.addEventListener('change',()=>{const g=S.game;if(g&&!g.started&&!g.over){S.game=newGame(S);layout();}});
 
 /* ---------- input ---------- */
-$('bottomCard').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();b.classList.add('down');setTimeout(()=>b.classList.remove('down'),120);turn(b.dataset.k);});
-$('bottomCard').addEventListener('contextmenu',e=>e.preventDefault());
+FG.gamepad($('bottomCard'),{down:k=>turn(k)});
 let sw=null;
 $('cv').addEventListener('pointerdown',e=>{sw={x:e.clientX,y:e.clientY,used:false};try{$('cv').setPointerCapture(e.pointerId);}catch(x){}});
 $('cv').addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;

@@ -25,12 +25,7 @@
     <div class="box"><b id="sBest">–</b><small>High score</small></div>
   </div>
   <div class="stage" id="stage"><div class="b48" id="board" aria-label="2048 board"></div></div>
-  <div class="pad row4" id="bottomCard" aria-label="Arrows">
-    <button data-k="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <button data-k="up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
-    <button data-k="down" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
-    <button data-k="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-  </div>
+  <div id="bottomCard" aria-label="Controller"></div>
   <nav class="controls" id="controls"></nav>
 </main>
 
@@ -52,8 +47,8 @@ const PAL={
 const THEMES={};for(const [k,p] of Object.entries(PAL))THEMES[k]={label:p.label,sw:[p.frame,p.t[0],p.t[3],p.t[6],p.t[9],p.t[11]]};
 const SIZES=[{v:4,name:'Classic 4×4'},{v:5,name:'Big 5×5',small:'Easier'},{v:3,name:'Tiny 3×3',small:'Very hard'}];
 const app=FG.solo({
-  key:'family-2048-v1',version:'1.0',name:'2048',
-  changelog:[{v:'1.0',date:'1 Dec 2026',items:['First version: slide and merge the tiles, reach 2048 and keep going.','Classic 4×4, Big 5×5 or Tiny 3×3, four colour styles.','Swipe, arrows or keyboard. High scores for every player.']}],
+  key:'family-2048-v1',version:'1.1',name:'2048',
+  changelog:[{v:'1.1',date:'1 Dec 2026',items:['🎮 New game controller: slide your thumb on the arrow pad.']},{v:'1.0',date:'1 Dec 2026',items:['First version: slide and merge the tiles, reach 2048 and keep going.','Classic 4×4, Big 5×5 or Tiny 3×3, four colour styles.','Swipe, arrows or keyboard. High scores for every player.']}],
   heroBg:'linear-gradient(135deg,#6b3a5c 0%,#e0306b 55%,#ffa77a 100%)',heroArt:['2️⃣','4️⃣','8️⃣','🔢','🏆'],
   blurb:'Slide the tiles. When two equal numbers touch, they join into one: 2+2=4, 4+4=8... Can you reach 2048?',
   themes:THEMES,
@@ -137,8 +132,7 @@ let lastW=0;
 if(window.ResizeObserver)new ResizeObserver(()=>{const w=$('stage').clientWidth+'x'+$('stage').clientHeight;if(w!==lastW){lastW=w;render(true);}}).observe($('stage'));
 
 /* ---------- input ---------- */
-$('bottomCard').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();b.classList.add('down');setTimeout(()=>b.classList.remove('down'),120);move(b.dataset.k);});
-$('bottomCard').addEventListener('contextmenu',e=>e.preventDefault());
+FG.gamepad($('bottomCard'),{down:k=>move(k)});
 let sw=null;
 $('board').addEventListener('pointerdown',e=>{sw={x:e.clientX,y:e.clientY};try{$('board').setPointerCapture(e.pointerId);}catch(x){}});
 $('board').addEventListener('pointerup',e=>{const s=sw;sw=null;if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
