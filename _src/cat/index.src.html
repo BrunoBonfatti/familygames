@@ -21,7 +21,7 @@
 .maphint{position:absolute;left:0;right:0;top:10px;text-align:center;color:#fff;font:800 .85rem ui-rounded,system-ui,sans-serif;text-shadow:0 2px 3px rgba(0,0,0,.6);pointer-events:none}
 </style>
 
-<main class="app" id="app">
+<main class="app gp" id="app">
   <div class="card bstat" id="topCard">
     <div class="box"><b id="sScore">0</b><small>Score</small></div>
     <div class="box"><b><span class="e">🪙</span> <span id="sCoins">0</span></b><small id="sWorld">Map</small></div>
@@ -121,7 +121,7 @@ const app=FG.solo({
   key:'family-cat-v1',version:'2.0',name:'Captain Boots',
   changelog:[{v:'2.0',date:'2 Dec 2026',items:['🗺️ A 3D world map: pick a level, and after each win Captain Boots walks to the next one. Levels you open stay open.',
       '8 levels in two kingdoms, with a boss at the end of each: Brutus the Bulldog and Baron Crow.','🐾 Three golden paws hide in every level.',
-      'New Captain Boots: slimmer, with a long sword and a big sword swing.','Smoother running and jumping, moving clouds, hopping frogs, and much faster on tablets.','🎮 With the screen sideways, the arrow pad sits on the left and the buttons on the right.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
+      'New Captain Boots: slimmer, with a long sword and a big sword swing.','Smoother running and jumping, moving clouds, hopping frogs, and much faster on tablets.','🎮 Game buttons (Pause, New, Home…) moved to the top. With the screen sideways: score top-left with the arrow pad under it, game buttons top-right with A and B under them. Bigger controls on iPad and tablets.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
     {v:'1.0',date:'1 Dec 2026',items:['First version: a brave cat in boots and a feathered hat, four worlds in 3D.']}],
   heroBg:'linear-gradient(135deg,#4a2c6b 0%,#c2410c 55%,#f6c453 100%)',heroArt:['🐱','👢','🎩','⚔️','🏰'],
   blurb:'Captain Boots, the bravest cat in the land, must cross two kingdoms, beat Brutus the Bulldog and Baron Crow, and find every golden paw.',
@@ -646,7 +646,7 @@ function frame(t){const dt=Math.min(100,t-(lastT||t));lastT=t;const g=S.game;
 const landQ=matchMedia('(orientation:landscape) and (min-width:600px)');
 function layout(){
   const st=$('stage'),a=$('app');let W=st.clientWidth,H;
-  if(!landQ.matches){const cs=getComputedStyle(a),inner=a.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  if(!landQ.matches&&!document.getElementById('app').classList.contains('gp')){const cs=getComputedStyle(a),inner=a.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
     H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-$('controls').offsetHeight-40;st.style.height=Math.max(220,H)+'px';}
   else st.style.height='';
   H=st.clientHeight;const w=Math.floor(W),h=Math.floor(Math.min(H,W*1.3));

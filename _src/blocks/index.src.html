@@ -29,7 +29,7 @@
 .mini th{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
 </style>
 
-<main class="app" id="app">
+<main class="app gp" id="app">
   <div class="card bstat" id="topCard">
     <div class="box"><b id="sScore">0</b><small>Score</small></div>
     <div class="box"><b id="sLines">0</b><small>Lines</small></div>
@@ -137,7 +137,7 @@
 (function(){
 const {$,esc,fmtT}=FG;
 const APP_VERSION='1.2';
-const CHANGELOG=[{v:'1.2',date:'2 Dec 2026',items:['🎮 With the screen sideways, the arrow pad sits on the left and the buttons on the right.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},{v:'1.1',date:'1 Dec 2026',items:['🎮 New game controller: arrow pad on the left, A = Turn, B = Drop.']},{v:'1.0',date:'1 Dec 2026',items:['First version: seven gem blocks, levels that speed up, and a preview of the next block.','Big touch buttons plus tap, drag and flick on the well. Keyboard works too.','High scores for every player. A game in progress is saved and waits, paused, for you.']}];
+const CHANGELOG=[{v:'1.2',date:'2 Dec 2026',items:['🎮 Game buttons (Pause, New, Home…) moved to the top. With the screen sideways: score top-left with the arrow pad under it, game buttons top-right with A and B under them. Bigger controls on iPad and tablets.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},{v:'1.1',date:'1 Dec 2026',items:['🎮 New game controller: arrow pad on the left, A = Turn, B = Drop.']},{v:'1.0',date:'1 Dec 2026',items:['First version: seven gem blocks, levels that speed up, and a preview of the next block.','Big touch buttons plus tap, drag and flick on the well. Keyboard works too.','High scores for every player. A game in progress is saved and waits, paused, for you.']}];
 const KEY='family-blocks-v1';
 const COLS=10,ROWS=20;
 const SPEEDS=[{lv:1,name:'Relaxed'},{lv:4,name:'Normal'},{lv:8,name:'Fast'}];
@@ -281,7 +281,7 @@ setInterval(()=>{if(S.game)updateStats();},250);
 const landQ=matchMedia('(orientation:landscape) and (min-width:600px)');
 function layout(){
   const st=$('stage'),app=$('app');let W=st.clientWidth,H;
-  if(!landQ.matches){const cs=getComputedStyle(app),inner=app.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  if(!landQ.matches&&!document.getElementById('app').classList.contains('gp')){const cs=getComputedStyle(app),inner=app.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
     H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-document.querySelector('.controls').offsetHeight-40;st.style.height=Math.max(200,H)+'px';}
   else st.style.height='';
   H=st.clientHeight;

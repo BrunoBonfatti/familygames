@@ -7,6 +7,7 @@
 - **Hub**: every tile shows a see-through picture of the game.
 - **Clear all results** moved from the Records window to the bottom of each game's Home (under Version history), in every game.
 - **Sound on iPhone**: audio unlocks on the first tap and plays as media, so the silent switch no longer mutes the games.
+- **Layout on iPhone, iPad and Lenovo Tab**: in games with the controller, Pause/New/Home/Records/Exit sit at the top; sideways, the score is top-left above the arrow pad and the game buttons top-right above A/B. Bigger buttons on tablets, compact side panels on phones lying down, games open inside the iPhone safe area (no more content under the clock), and the hub no longer runs off the right edge.
 - Versions: Chess 1.5, Checkers 1.3, Four in a Row 1.2, Treasure Trail 1.1, Minesweeper 1.2, Block Drop 1.2, Cheese Chase 1.2, Snake 1.2, Turbo GP 1.2, 2048 1.2, Sudoku 1.1.
 
 ## 1 Dec 2026 (controller and Captain Boots)

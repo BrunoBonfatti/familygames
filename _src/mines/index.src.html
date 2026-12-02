@@ -268,7 +268,7 @@ function layout(){
   const g=S.game,st=$('stage'),app=$('app'),W=st.clientWidth;let H;
   if(!land()){const cs=getComputedStyle(app),inner=app.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
     const tb=$('turnBar');tb.hidden=false;
-    H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-document.querySelector('.controls').offsetHeight-tb.offsetHeight-50;
+    H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-document.querySelector('.controls').offsetHeight-tb.offsetHeight-64;
     const need=g.rows*Math.min(56,(W-12-(g.cols-1)*2)/g.cols)+12;
     if(H<need*.92){tb.hidden=true;H+=tb.offsetHeight+10;}
     st.style.height=Math.max(160,Math.floor(H))+'px';}

@@ -66,6 +66,13 @@
 .legendT{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .legendT li{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;font-size:.9rem}
 .legendT .ic{font-family:var(--f-emoji);font-size:24px;text-align:center}
+@media (orientation:landscape) and (max-height:520px){
+  .chips{grid-template-columns:1fr 1fr;gap:4px}.chip{padding:3px 6px;gap:6px}.chip .av{width:26px;height:26px;font-size:15px}.chip .sub{font-size:.66rem}
+  .dicebar{flex-direction:row;flex-wrap:wrap;justify-content:center;text-align:center;gap:6px;padding:8px;min-height:0}.dicebar .dt{flex:1 1 100%}
+  .dicebar .dm{font-size:1.05rem}.dicebar .ds{font-size:.72rem}.rollbtn{padding:8px 14px;font-size:1rem}
+  .die{width:44px;height:44px}.die .pips{grid-template-columns:repeat(3,7px);grid-template-rows:repeat(3,7px);gap:3px}.die .pips i{width:7px;height:7px}
+  .tapp .controls{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 </style>
 
 <main class="tapp" id="app">

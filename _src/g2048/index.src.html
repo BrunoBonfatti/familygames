@@ -18,7 +18,7 @@
 .pad.row4 button{min-height:52px}
 </style>
 
-<main class="app" id="app">
+<main class="app gp" id="app">
   <div class="card bstat" id="topCard">
     <div class="box"><b id="sScore">0</b><small>Score</small></div>
     <div class="box"><b id="sTop">2</b><small>Best tile</small></div>
@@ -48,7 +48,7 @@ const THEMES={};for(const [k,p] of Object.entries(PAL))THEMES[k]={label:p.label,
 const SIZES=[{v:4,name:'Classic 4×4'},{v:5,name:'Big 5×5',small:'Easier'},{v:3,name:'Tiny 3×3',small:'Very hard'}];
 const app=FG.solo({
   key:'family-2048-v1',version:'1.2',name:'2048',
-  changelog:[{v:'1.2',date:'2 Dec 2026',items:['🎮 With the screen sideways, the arrow pad sits on the left and the buttons on the right.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
+  changelog:[{v:'1.2',date:'2 Dec 2026',items:['🎮 Game buttons (Pause, New, Home…) moved to the top. With the screen sideways: score top-left with the arrow pad under it, game buttons top-right with A and B under them. Bigger controls on iPad and tablets.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
     {v:'1.1',date:'1 Dec 2026',items:['🎮 New game controller: slide your thumb on the arrow pad.']},{v:'1.0',date:'1 Dec 2026',items:['First version: slide and merge the tiles, reach 2048 and keep going.','Classic 4×4, Big 5×5 or Tiny 3×3, four colour styles.','Swipe, arrows or keyboard. High scores for every player.']}],
   heroBg:'linear-gradient(135deg,#6b3a5c 0%,#e0306b 55%,#ffa77a 100%)',heroArt:['2️⃣','4️⃣','8️⃣','🔢','🏆'],
   blurb:'Slide the tiles. When two equal numbers touch, they join into one: 2+2=4, 4+4=8... Can you reach 2048?',
@@ -123,7 +123,7 @@ function applyTheme(){const p=P(),r=document.documentElement.style;r.setProperty
 const landQ=matchMedia('(orientation:landscape) and (min-width:600px)');
 function layout(){
   const g=S.game;if(!g)return;const st=$('stage'),a=$('app');let W=st.clientWidth,H;
-  if(!landQ.matches){const cs=getComputedStyle(a),inner=a.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  if(!landQ.matches&&!document.getElementById('app').classList.contains('gp')){const cs=getComputedStyle(a),inner=a.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
     H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-$('controls').offsetHeight-40;st.style.height=Math.max(200,H)+'px';}
   else st.style.height='';
   H=st.clientHeight;const s=Math.floor(Math.min(W,H,620)),n=g.n;gap=Math.max(6,Math.round(s*.028));ts=Math.floor((s-gap*(n+1))/n);

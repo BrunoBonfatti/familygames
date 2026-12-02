@@ -5,7 +5,7 @@
 /*@include ../shared/solo.css*/
 </style>
 
-<main class="app" id="app">
+<main class="app gp" id="app">
   <div class="card bstat" id="topCard">
     <div class="box"><b id="sScore">0</b><small>Score</small></div>
     <div class="box"><b id="sLevel">1</b><small>Level</small></div>
@@ -37,7 +37,7 @@ const THEMES={
 };
 const app=FG.solo({
   key:'family-bricks-v2',version:'2.1',name:'Brick Blaster',
-  changelog:[{v:'2.1',date:'2 Dec 2026',items:['Each wall is taller than the screen. Every time you lose a ball the wall moves down and shows more bricks.','When the bottom bricks are all gone, the wall slides down by itself.','🎮 With the screen sideways, the arrow pad sits on the left and the buttons on the right.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
+  changelog:[{v:'2.1',date:'2 Dec 2026',items:['Each wall is taller than the screen. Every time you lose a ball the wall moves down and shows more bricks.','When the bottom bricks are all gone, the wall slides down by itself.','🎮 Game buttons (Pause, New, Home…) moved to the top. With the screen sideways: score top-left with the arrow pad under it, game buttons top-right with A and B under them. Bigger controls on iPad and tablets.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
     {v:'2.0',date:'1 Dec 2026',items:['Rebuilt: choose your angle, launch, and keep the ball bouncing with your paddle.','Each brick shows how many hits it needs. Broken bricks drop bonuses: +2 balls, wide paddle, slow ball, fire ball, extra life.','🎮 Game controller: arrow pad moves and aims, A launches.']},
     {v:'1.0',date:'1 Dec 2026',items:['First version: shoot a stream of balls at numbered bricks.']}],
   heroBg:'linear-gradient(135deg,#0f1226 0%,#7c3aed 55%,#22d3ee 100%)',heroArt:['⚪','🧱','🎯','🔥','🏆'],
@@ -205,7 +205,7 @@ function applyTheme(){document.documentElement.style.setProperty('--wellFrame',t
 const landQ=matchMedia('(orientation:landscape) and (min-width:600px)');
 function layout(){
   const st=$('stage'),a=$('app');let W=st.clientWidth,H;
-  if(!landQ.matches){const cs=getComputedStyle(a),inner=a.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  if(!landQ.matches&&!document.getElementById('app').classList.contains('gp')){const cs=getComputedStyle(a),inner=a.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
     H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-$('controls').offsetHeight-40;st.style.height=Math.max(220,H)+'px';}
   else st.style.height='';
   H=st.clientHeight;u=Math.max(14,Math.floor(Math.min((W-10)/FW,(H-10)/FH)));dpr=Math.min(3,window.devicePixelRatio||1);

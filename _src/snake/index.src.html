@@ -5,7 +5,7 @@
 /*@include ../shared/solo.css*/
 </style>
 
-<main class="app" id="app">
+<main class="app gp" id="app">
   <div class="card bstat" id="topCard">
     <div class="box"><b id="sScore">0</b><small>Score</small></div>
     <div class="box"><b><span class="e">🍎</span> <span id="sApples">0</span></b><small>Apples</small></div>
@@ -36,7 +36,7 @@ const THEMES={
 const land=()=>matchMedia('(orientation:landscape) and (min-width:600px)').matches;
 const app=FG.solo({
   key:'family-snake-v1',version:'1.2',name:'Snake',
-  changelog:[{v:'1.2',date:'2 Dec 2026',items:['🎮 With the screen sideways, the arrow pad sits on the left and the buttons on the right.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
+  changelog:[{v:'1.2',date:'2 Dec 2026',items:['🎮 Game buttons (Pause, New, Home…) moved to the top. With the screen sideways: score top-left with the arrow pad under it, game buttons top-right with A and B under them. Bigger controls on iPad and tablets.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
     {v:'1.1',date:'1 Dec 2026',items:['🎮 New game controller: slide your thumb on the arrow pad.']},{v:'1.0',date:'1 Dec 2026',items:['First version: eat apples, grow longer, catch the golden stars.','Slow, Normal or Fast, and walls that stop you or let you pass through.','Arrows, swipes or the keyboard. High scores for every player.']}],
   heroBg:'linear-gradient(135deg,#2d5a27 0%,#4f8a2b 55%,#7b4fd6 100%)',heroArt:['🐍','🍎','🍎','⭐','🏆'],
   blurb:'Guide the hungry snake to the apples. Every apple makes it longer, so don\'t bite your own tail!',
@@ -150,7 +150,7 @@ function applyTheme(){const t=th();document.documentElement.style.setProperty('-
 const landQ=matchMedia('(orientation:landscape) and (min-width:600px)');
 function layout(){
   const g=S.game;if(!g)return;const st=$('stage'),app_=$('app');let W=st.clientWidth,H;
-  if(!landQ.matches){const cs=getComputedStyle(app_),inner=app_.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  if(!landQ.matches&&!document.getElementById('app').classList.contains('gp')){const cs=getComputedStyle(app_),inner=app_.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
     H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-$('controls').offsetHeight-40;st.style.height=Math.max(200,H)+'px';}
   else st.style.height='';
   H=st.clientHeight;cell=Math.max(10,Math.floor(Math.min((W-10)/g.cols,(H-10)/g.rows)));dpr=Math.min(3,window.devicePixelRatio||1);

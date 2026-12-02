@@ -92,7 +92,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 
 /* home */
 .overlay.home{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);animation:none;padding:0}
-.homepanel{box-sizing:border-box;width:min(100%,760px);margin:0 auto;display:grid;gap:14px;
+.homepanel{box-sizing:border-box;width:min(100%,760px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;
   padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));-webkit-user-select:text;user-select:text}
 .hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 22px 20px;color:#fff;background:var(--heroBg,linear-gradient(135deg,#1d2950 0%,#2c3f7a 60%,#3b5296 100%))}
 .hero::before{content:"";position:absolute;inset:0;opacity:.12;pointer-events:none;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/48px 48px;
@@ -202,17 +202,52 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .gpad .abtns.one .gb.a{top:0;right:auto;left:0}
 .gpad .gb.on{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .gpad .gb:disabled{filter:grayscale(.8);opacity:.55}
-@media (orientation:landscape) and (min-width:600px){.gpad{--dp:clamp(124px,15vw,168px);--gb:clamp(56px,7vw,74px)}
-  /* lying down: arrows on the left edge, A and B on the right, the game in the middle */
-  .app.gp{grid-template-columns:auto minmax(0,1fr) clamp(210px,25vw,320px);grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr) auto;
-    grid-template-areas:"dpad stage top" "dpad stage ." "dpad stage bottom" "dpad stage ." "dpad stage controls";column-gap:14px}
+/* joystick games. Standing up: game buttons on top, stats, the game, and the controller at the bottom.
+   Lying down: stats top-left with the arrow pad under them, game buttons top-right with A and B under them, the game in the middle. */
+.app.gp{grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"controls" "top" "stage" "bottom"}
+@media (orientation:portrait) and (min-width:600px){.gpad{--dp:clamp(168px,28vw,230px);--gb:clamp(76px,11vw,96px)}.gpad .gb small{font-size:.72rem}}
+.app.gp .cbtn{min-height:46px}
+@media (orientation:landscape) and (min-width:600px){.gpad{--dp:clamp(118px,17vw,210px);--gb:clamp(54px,7.5vw,92px)}
+  .app.gp{grid-template-columns:clamp(150px,19vw,250px) minmax(0,1fr) clamp(170px,21vw,280px);grid-template-rows:auto minmax(0,1fr) auto;
+    grid-template-areas:"top stage controls" ". stage ." "dpad stage bottom";column-gap:12px;row-gap:10px}
   .app.gp .gpad{display:contents}
-  .app.gp .gpad .dpad{grid-area:dpad;align-self:center}
-  .app.gp .gpad .abtns{grid-area:bottom;justify-self:center}
+  .app.gp .gpad .dpad{grid-area:dpad;justify-self:center;align-self:end}
+  .app.gp .gpad .abtns{grid-area:bottom;justify-self:center;align-self:end}
   .app.gp .gpad .dpad.only{margin:0}
+  .app.gp .controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .app.gp .cbtn{min-height:48px}
+  .app.gp #topCard{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:6px;align-self:start}
+  .app.gp #topCard>*{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:8px;padding:5px 10px;min-height:0}
+  .app.gp #topCard>* b{font-size:1.05rem}
 }
 .clearrow{display:flex;justify-content:center;padding:2px 0 8px}
 .clearrow .linkbtn.armed{color:#e5484d;font-weight:900}
+
+/* landscape: long messages wrap; phones lying down (short screens) get a compact side column */
+@media (orientation:landscape) and (min-width:600px){.turnbar .bmain{white-space:normal;font-size:clamp(1.15rem,2.4vw,1.8rem)}}
+@media (orientation:landscape) and (max-height:520px){
+  .app,.tapp{row-gap:6px;padding-block:6px}
+  .controls{gap:4px}.cbtn,.app.gp .cbtn{min-height:40px;font-size:.6rem;padding:2px}.cbtn svg{width:18px;height:18px}
+  .card,.player,.chip{min-height:40px;padding:3px 8px}
+  .turnbar{flex-direction:row;text-align:left;padding:7px 10px;gap:8px;border-radius:12px}
+  .turnbar .bmain{font-size:1rem;white-space:normal}.turnbar .bsub{font-size:.7rem}
+  .turnbar>:first-child:not(.btxt){font-size:20px!important}
+  .evalbar{font-size:.68rem}.hintbtn{padding:6px 10px;font-size:.8rem}
+  .app:not(.gp)>.controls{grid-template-columns:repeat(auto-fit,minmax(46px,1fr))}
+  .player .pill,.card .pill{display:none}
+}
+
+/* tablets (iPad, Lenovo Tab): bigger buttons and text */
+@media (min-width:590px) and (min-height:590px){
+  .cbtn{min-height:60px;font-size:.84rem;gap:4px}.cbtn svg{width:25px;height:25px}.controls{gap:8px}.app.gp .cbtn{min-height:58px}
+  .card,.player{min-height:60px}.card .nm,.player .nm{font-size:1.2rem}.card .sub,.player .sub{font-size:.84rem}
+  .bstat .box b{font-size:1.45rem}.bstat .box small{font-size:.74rem}
+  .evalbar{font-size:.88rem}.evalbar .track{height:16px}
+  .turnbar .bsub{font-size:1rem}
+  .app.gp #topCard>* b{font-size:1.3rem}.app.gp #topCard>*{padding:8px 12px}
+}
+
+@media (orientation:landscape) and (max-width:1100px){.player .pill,.card .pill{display:none}}
 /* goodbye screen shown by Exit */
 .bye{position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;color:#fff;background:linear-gradient(135deg,#1d2950,#3b5296);
   padding:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
@@ -225,7 +260,7 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 
 /* Layout: one scrolling column; hero, game tiles grid (data-driven), family leaderboard, players */
 body{overflow:auto}
-.hub{box-sizing:border-box;width:min(100%,1200px);margin:0 auto;display:grid;gap:16px;
+.hub{box-sizing:border-box;width:min(100%,1200px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;
   padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(28px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));-webkit-user-select:text;user-select:text}
 .games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media (max-width:740px){.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
@@ -260,7 +295,11 @@ body{overflow:auto}
 .mini th,.mini td{padding:7px 6px;text-align:right;border-top:1px solid var(--line)}
 .mini th:first-child,.mini td:first-child{text-align:left}
 .mini th{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
-.gameframe{position:fixed;inset:0;z-index:100;width:100%;height:100%;border:0;background:var(--bg)}
+/* the game frame stays inside the safe area (a page inside a frame cannot see the iPhone notch or home bar) */
+.gameframe{position:fixed;z-index:100;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px);
+  width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;background:var(--bg)}
+body.ingame{background:var(--bg)}
+body.ingame .hub{visibility:hidden}
 body.ingame{overflow:hidden}
 .lb .gcol{font-family:var(--f-emoji)}
 .hubtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface);padding:6px;border-radius:20px;box-shadow:0 1px 0 var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}

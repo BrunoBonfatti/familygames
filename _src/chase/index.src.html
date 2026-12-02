@@ -5,7 +5,7 @@
 /*@include ../shared/solo.css*/
 </style>
 
-<main class="app" id="app">
+<main class="app gp" id="app">
   <div class="card bstat" id="topCard">
     <div class="box"><b id="sScore">0</b><small>Score</small></div>
     <div class="box"><b id="sLevel">1</b><small>Level</small></div>
@@ -63,7 +63,7 @@ const THEMES={
 };
 const app=FG.solo({
   key:'family-chase-v1',version:'1.2',name:'Cheese Chase',
-  changelog:[{v:'1.2',date:'2 Dec 2026',items:['🎮 With the screen sideways, the arrow pad sits on the left and the buttons on the right.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
+  changelog:[{v:'1.2',date:'2 Dec 2026',items:['🎮 Game buttons (Pause, New, Home…) moved to the top. With the screen sideways: score top-left with the arrow pad under it, game buttons top-right with A and B under them. Bigger controls on iPad and tablets.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
     {v:'1.1',date:'1 Dec 2026',items:['🎮 New game controller: arrow pad on the left, A and B buttons on the right.','A: Sprint for a burst of speed. B: Squeak to make nearby cats dizzy.']},{v:'1.0',date:'1 Dec 2026',items:['First version: a mouse, four hungry cats and a maze full of cheese crumbs.','Big cheese turns the tables, bonus fruit, levels that get faster.','Easy or Normal, four maze styles, high scores for every player.']}],
   heroBg:'linear-gradient(135deg,#26331d 0%,#4e9a2f 55%,#ffc107 100%)',heroArt:['🐭','🧀','🐱','🐱','🍓'],
   blurb:'Help the little mouse eat every crumb in the maze, and keep away from the cats! Grab a big cheese and the cats run away scared.',
@@ -256,7 +256,7 @@ function applyTheme(){document.documentElement.style.setProperty('--wellFrame',t
 const landQ=matchMedia('(orientation:landscape) and (min-width:600px)');
 function layout(){
   const st=$('stage'),a=$('app');let W=st.clientWidth,H;
-  if(!landQ.matches){const cs=getComputedStyle(a),inner=a.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  if(!landQ.matches&&!document.getElementById('app').classList.contains('gp')){const cs=getComputedStyle(a),inner=a.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
     H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-$('controls').offsetHeight-40;st.style.height=Math.max(200,H)+'px';}
   else st.style.height='';
   H=st.clientHeight;s=Math.max(10,Math.floor(Math.min((W-10)/COLS,(H-10)/ROWS)));dpr=Math.min(3,window.devicePixelRatio||1);

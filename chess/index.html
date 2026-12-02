@@ -272,6 +272,31 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .confetti{position:fixed;top:-40px;z-index:60;font-family:var(--f-emoji);font-size:26px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+
+/* landscape: long messages wrap; phones lying down (short screens) get a compact side column */
+@media (orientation:landscape) and (min-width:600px){.turnbar .bmain{white-space:normal;font-size:clamp(1.15rem,2.4vw,1.8rem)}}
+@media (orientation:landscape) and (max-height:520px){
+  .app,.tapp{row-gap:6px;padding-block:6px}
+  .controls{gap:4px}.cbtn,.app.gp .cbtn{min-height:40px;font-size:.6rem;padding:2px}.cbtn svg{width:18px;height:18px}
+  .card,.player,.chip{min-height:40px;padding:3px 8px}
+  .turnbar{flex-direction:row;text-align:left;padding:7px 10px;gap:8px;border-radius:12px}
+  .turnbar .bmain{font-size:1rem;white-space:normal}.turnbar .bsub{font-size:.7rem}
+  .turnbar>:first-child:not(.btxt){font-size:20px!important}
+  .evalbar{font-size:.68rem}.hintbtn{padding:6px 10px;font-size:.8rem}
+  .app:not(.gp)>.controls{grid-template-columns:repeat(auto-fit,minmax(46px,1fr))}
+  .player .pill,.card .pill{display:none}
+}
+
+/* tablets (iPad, Lenovo Tab): bigger buttons and text */
+@media (min-width:590px) and (min-height:590px){
+  .cbtn{min-height:60px;font-size:.84rem;gap:4px}.cbtn svg{width:25px;height:25px}.controls{gap:8px}.app.gp .cbtn{min-height:58px}
+  .card,.player{min-height:60px}.card .nm,.player .nm{font-size:1.2rem}.card .sub,.player .sub{font-size:.84rem}
+  .bstat .box b{font-size:1.45rem}.bstat .box small{font-size:.74rem}
+  .evalbar{font-size:.88rem}.evalbar .track{height:16px}
+  .turnbar .bsub{font-size:1rem}
+}
+
+@media (orientation:landscape) and (max-width:1100px){.player .pill,.card .pill{display:none}}
 </style>
 
 <main class="app" id="app">

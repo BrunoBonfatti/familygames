@@ -172,7 +172,7 @@ const landQ=matchMedia('(orientation:landscape) and (min-width:600px)');
 function layout(){
   const g=S.game;if(!g)return;const st=$('stage'),a=$('app');let W=st.clientWidth,H;
   if(!landQ.matches){const cs=getComputedStyle(a),inner=a.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-    H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-$('controls').offsetHeight-40;st.style.height=Math.max(200,H)+'px';}
+    H=inner-$('topCard').offsetHeight-$('bottomCard').offsetHeight-$('controls').offsetHeight-54;st.style.height=Math.max(200,H)+'px';}
   else st.style.height='';
   H=st.clientHeight;const s=Math.floor(Math.min(W,H,640));const grid=$('grid');grid.style.width=s+'px';grid.style.height=s+'px';grid.style.setProperty('--cs',(s/g.n)+'px');
 }
