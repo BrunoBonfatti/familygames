@@ -105,8 +105,9 @@ const MODES=[{v:'cup',name:'Grand Prix',small:'10 races, points and a podium'},{
 const PTS=[25,18,15,12,10,8],SCORE1=[1000,800,650,500,350,200];
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||'th');
 const app=FG.solo({
-  key:'family-racer-v2',version:'3.0',name:'Turbo GP',
-  changelog:[{v:'3.0',date:'2 Dec 2026',items:['🏎️ Real 3D: a new road with hills and banked curves, cartoon race cars with outlines and a chase camera.',
+  key:'family-racer-v2',version:'3.1',name:'Turbo GP',
+  changelog:[{v:'3.1',date:'2 Dec 2026',items:['🦶 New gas pedal: hold A to go, let go to slow down, ▲ for turbo. "Automatic" is still in the settings.','🏎️ Cars now turn like real cars: the nose points where you steer and the back follows.']},
+    {v:'3.0',date:'2 Dec 2026',items:['🏎️ Real 3D: a new road with hills and banked curves, cartoon race cars with outlines and a chase camera.',
       '🌍 Every track is its own place: pyramids and cacti, a lighthouse and boats by the sea, fences full of animals, giant mushrooms in the fog, giant toys, a world of cubes, skyscrapers under neon arches, snowmen in falling snow, glowing alien crystals with a UFO, and a smoking volcano with lava.',
       '🪞 Rear-view mirror at the top, and a live list of who is in front of you.',
       '⚖️ Fair rivals: mud, puddles, lava and goo slow them down too, and they slide on ice and oil. On Hard they see trouble coming more often, take the boost strips and use turbos.']},
@@ -121,10 +122,12 @@ const app=FG.solo({
   settings:[{id:'mode',label:'Game',def:'cup',choices:MODES},
     {id:'diff',label:'Rivals',def:0,choices:DIFFS.map((d,i)=>({v:i,name:d.name,small:d.small}))},
     {id:'track',label:'Track (single race)',def:'desert',choices:CUP.map(k=>({v:k,name:TRACKS[k].ic+' '+TRACKS[k].name,small:TRACKS[k].small}))},
+    {id:'gas',label:'Gas pedal',def:'hold',choices:[{v:'hold',name:'Hold A to go',small:'A = gas, ▲ = turbo, B = brake'},{v:'auto',name:'Automatic',small:'The car speeds up by itself, A = turbo'}]},
     {id:'car',label:'Your car',def:'red',choices:CARS.map(c=>({v:c.v,name:c.name}))}],
   toggles:[],
   howto:['Grand Prix: race all 10 tracks, 2 laps each. After every race you get points: 1st 25, 2nd 18, 3rd 15, 4th 12, 5th 10, 6th 8. The most points after race 10 wins the cup!',
-    'Your car speeds up by itself. Steer with the arrow pad (or touch the left or right side of the screen, or use the arrow keys).','Button A: 🔥 Turbo. Button B (or ▼): brake before a sharp curve.',
+    'Gas pedal "Hold A to go": hold A to speed up and let go to slow down; tap ▲ for a 🔥 turbo. Gas pedal "Automatic": the car speeds up by itself and A is the turbo.',
+    'Steer with ◀ ▶ on the arrow pad (or touch the left or right side of the screen). Button B (or ▼) is the brake: use it before a sharp curve. Keyboard: arrows, ▲ or W = gas, Space = turbo.',
     'Drive over the yellow boost strips for a free burst of speed, and grab the floating ⚡ to win an extra turbo.',
     'Mud, puddles, lava and goo slow every car down, and ice and oil make every car slide, the rivals too. On Frozen Peaks the whole road is slippery.',
     'The mirror at the top shows who is behind you. The list on the left shows the order of the race, and the minimap shows the whole track.','Stay on the road: the grass and sand slow you down a lot. In curves the car drifts outwards, so steer into the curve early!'],
@@ -134,7 +137,7 @@ const app=FG.solo({
     const i=CUP.indexOf(S.track);return{title:'Next track',sub:TRACKS[CUP[(i+1)%CUP.length]].name,apply:()=>{S.track=CUP[(i+1)%CUP.length];}};},
   newGame,onSettings:()=>{if(S.game&&!S.game.started){S.game=newGame(S);cupUI();}},overDelay:1200,overIcon:'🏁',overTitle:'Race over!'
 });
-const S=app.S;S.theme='std';if(!TRACKS[S.track])S.track='desert';if(!MODES.some(m=>m.v===S.mode))S.mode='cup';if(S.diff==null||!DIFFS[S.diff])S.diff=0;
+const S=app.S;S.theme='std';if(S.gas!=='auto'&&S.gas!=='hold')S.gas='hold';if(!TRACKS[S.track])S.track='desert';if(!MODES.some(m=>m.v===S.mode))S.mode='cup';if(S.diff==null||!DIFFS[S.diff])S.diff=0;
 
 /* ---------- track: segments, then the 3D centre line ---------- */
 let segs=[],trackLen=0,curTrack='',mini=null,path=null;
@@ -214,6 +217,7 @@ function update(g,dt){
   else if((padB||keyB)&&g.count<=0)g.v=Math.max(0,g.v-MAXV*.9*s);
   else if(off&&g.v>MAXV*.3)g.v-=MAXV*1.2*s;
   else if(g.slow>0&&g.v>MAXV*.45&&!turbo)g.v-=MAXV*1.1*s;
+  else if(S.gas==='hold'&&!(padG||keyG)&&!turbo)g.v=Math.max(0,g.v-MAXV*.3*s);
   else g.v=Math.min(top,g.v+(turbo?MAXV*.9:MAXV*.28*(1.25-pct))*s);
   if(!turbo&&g.v>MAXV)g.v=Math.max(MAXV,g.v-MAXV*.5*s);
   const grip=(T.grip||1)*(g.slip>0?.35:1);
@@ -354,7 +358,7 @@ const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(-40,80,30);s
 
 /* ---------- cars: a cartoon formula racer baked into one mesh, with an outline ---------- */
 function makeCar(col,dark){
-  const g=new THREE.Group(),B=new Bake(),hl='#fff6c8',tyre='#1d1d22';
+  const g0=new THREE.Group(),g=new THREE.Group(),B=new Bake(),hl='#fff6c8',tyre='#1d1d22';g.position.z=1.3;g0.add(g); // the outer group turns around the rear axle
   B.add(GEO.rb,new THREE.Color(col),new THREE.Matrix4().compose(new THREE.Vector3(0,.62,-.1),new THREE.Quaternion(),new THREE.Vector3(1.35,.6,3.3)))
    .part(GEO.rb,col,0,.52,1.75,.95,.36,1.2).part(GEO.box,dark,0,.36,2.4,2.4,.1,.55).part(GEO.box,'#ffffff',0,.43,2.4,2.42,.03,.2)   // nose and front wing
    .part(GEO.rb,dark,0,.48,-.1,2.1,.38,1.55)                                                                   // side pods
@@ -369,7 +373,7 @@ function makeCar(col,dark){
   const tail=new Bake().part(GEO.box,'#ff3b3b',-.6,.78,-1.82,.32,.13,.05).part(GEO.box,'#ff3b3b',.6,.78,-1.82,.32,.13,.05).mesh(GLOWV,g);
   const sh=new THREE.Mesh(SHADOW_G,SHADOW_M);sh.rotation.x=-Math.PI/2;sh.scale.set(1.45,2.5,1);sh.position.y=.06;sh.renderOrder=-1;g.add(sh);
   const fl=new THREE.Mesh(FLAME_G,FLAME_M);fl.rotation.x=-Math.PI/2;fl.position.set(0,.95,-2.7);fl.visible=false;g.add(fl);
-  g.userData={body,tail,flame:fl};return g;
+  g0.userData={body,tail,flame:fl,inner:g};return g0;
 }
 const SHADOW_G=new THREE.CircleGeometry(1,20),SHADOW_M=new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.24,depthWrite:false});
 const FLAME_G=new THREE.ConeGeometry(.3,1.6,10),FLAME_M=new THREE.MeshBasicMaterial({color:0xffa726,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});
@@ -536,23 +540,26 @@ function buildWorld(g){
   const pc=CARS.find(c=>c.v===g.car)||CARS[0];const me=makeCar(pc.c,pc.d);root.add(me);
   const riv=g.cars.map(c=>{const m=makeCar(RIV[c.id].c,RIV[c.id].d);root.add(m);return m;});
   [me,...riv].forEach(m=>{dispose.push(m.userData.body.geometry,m.userData.tail.geometry);});
-  if(T.night)[me,...riv].forEach((m,k)=>{const lg=new THREE.Mesh(LIGHT_G,LIGHT_M);lg.rotation.set(-Math.PI/2,0,Math.PI);lg.position.set(0,.12,8.5);lg.scale.set(k?.8:1,k?.8:1,1);m.add(lg);});
+  if(T.night)[me,...riv].forEach((m,k)=>{const lg=new THREE.Mesh(LIGHT_G,LIGHT_M);lg.rotation.set(-Math.PI/2,0,Math.PI);lg.position.set(0,.12,8.5);lg.scale.set(k?.8:1,k?.8:1,1);m.userData.inner.add(lg);});
   camera.far=2600;camera.updateProjectionMatrix();
   world={root,dispose,me,riv,items,pts,anim,near,fogFar:T.fogFar||360,key:g.track,game:g,ol:null};
 }
 
 /* ---------- each frame ---------- */
-let lastR=0,W=360,H=520,dpr=1,camA=null,camY=null,quality=2,mirrorRect=null;
+let SPDW=112,lastR=0,W=360,H=520,dpr=1,camA=null,camY=null,quality=2,mirrorRect=null;
 const tmp={},tmp2={},tmp3={},vLook=new THREE.Vector3();
-function placeCar(m,z,x,yaw,bump){const p=at(z,x,tmp);m.position.set(p.x,p.y+(bump?Math.sin(performance.now()/25)*.07:0),p.z);m.rotation.set(-Math.atan(p.slope)*.9,p.a+yaw,-p.bank*.8,'YXZ');}
+function placeCar(m,z,x,yaw,bump){const p=at(z-SEG*.65,x,tmp);m.position.set(p.x,p.y+(bump?Math.sin(performance.now()/25)*.07:0),p.z);m.rotation.set(-Math.atan(p.slope)*.9,p.a+yaw,-p.bank*.8,'YXZ');}
 function render3d(){
   const g=S.game;if(!renderer||!g||!path)return;
   if(!world||world.game!==g||world.key!==g.track)buildWorld(g);
   const t=performance.now()/1000,rdt=Math.min(.1,Math.max(0,t-(lastR||t))),pz=g.z+PLAYERZ,ol=quality>=2;lastR=t;const kA=1-Math.exp(-rdt*9),kY=1-Math.exp(-rdt*12);
-  placeCar(world.me,pz,g.x,g.steer*.16+(g.slip>0?Math.sin(t*12)*.35:0),g.bump);
+  // the car points where it is going: sideways speed against forward speed, plus a little of the steering
+  const yawOf=(o,key,x,v,steer)=>{const px=o[key]==null?x:o[key];o[key]=x;const lat=rdt>0?(x-px)/rdt*HALF:0,fwd=Math.max(6,v/SEG*LS);
+    const want=Math.max(-.5,Math.min(.5,-Math.atan2(lat,fwd)*.85-steer*.08)),yk=key+'y';o[yk]=(o[yk]||0)+(want-(o[yk]||0))*(1-Math.exp(-rdt*14));return o[yk];};
+  placeCar(world.me,pz,g.x,yawOf(world,'px',g.x,g.v,g.steer)+(g.slip>0?Math.sin(t*12)*.3:0),g.bump);
   const fl=world.me.userData.flame;fl.visible=g.turboT>0;if(fl.visible)fl.scale.set(1,.8+Math.random()*.7,1);
   g.cars.forEach((c,i)=>{const m=world.riv[i],d=((c.z-pz)%trackLen+trackLen)%trackLen;m.visible=d<SEG*200||d>trackLen-SEG*40;
-    if(m.visible)placeCar(m,c.z,c.x,(c.tx-c.x)*.25+(c.slip>0?Math.sin(t*12+i)*.35:0),0);const f=m.userData.flame;f.visible=c.turboT>0||c.boostT>0;if(f.visible)f.scale.set(1,.8+Math.random()*.7,1);});
+    if(m.visible)placeCar(m,c.z,c.x,yawOf(world,'r'+i,c.x,c.v,0)+(c.slip>0?Math.sin(t*12+i)*.3:0),0);const f=m.userData.flame;f.visible=c.turboT>0||c.boostT>0;if(f.visible)f.scale.set(1,.8+Math.random()*.7,1);});
   for(const it of world.items){const d=((it.i*SEG-pz)%trackLen+trackLen)%trackLen,vis=g.got[it.i]!==g.lap&&d<trackLen-SEG*2;it.s.visible=it.gl.visible=vis;it.s.position.y=it.y+Math.sin(t*3+it.i)*.25;it.gl.position.y=it.s.position.y;}
   for(const a of world.anim){if(a.t==='boat'){a.m.position.y=a.y+Math.sin(t*1.5+a.ph)*.3;a.m.rotation.z=Math.sin(t+a.ph)*.08;}
     else if(a.t==='ufo'){const p=at(pz+SEG*55,Math.sin(t*.5)*2.5,tmp2);a.m.position.set(p.x,p.y+15+Math.sin(t*2)*1.2,p.z);a.m.rotation.y=t*1.5;}}
@@ -571,7 +578,7 @@ function render3d(){
   renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.clear();renderer.render(scene,camera);
   // rear-view mirror (a second camera that looks back)
   mirrorRect=null;
-  if(g.phase==='race'&&!g.finished){const mw=Math.round(Math.min(W*.36,250)),mh=Math.round(mw*.3),mx=Math.round((W-mw)/2);mirrorRect={x:mx,y:8,w:mw,h:mh};
+  if(g.phase==='race'&&!g.finished){const lft=8+SPDW+8,rgt=W-Math.round(Math.max(84,Math.min(W,H)*.24))-16,mw=Math.round(Math.min(250,rgt-lft,Math.max(W*.36,rgt-lft-40))),mh=Math.round(mw*.3),mx=Math.round(lft+(rgt-lft-mw)/2);mirrorRect={x:mx,y:8,w:mw,h:mh};
     {const mp=at(pz+SEG*.4,g.x,tmp),mb=at(pz-SEG*16,g.x*.5,tmp2);mirrorCam.position.set(mp.x,mp.y+2.4,mp.z);mirrorCam.lookAt(mb.x,mb.y+1.6,mb.z);mirrorCam.aspect=mw/mh;mirrorCam.updateProjectionMatrix();
       world.me.visible=false;renderer.setScissorTest(true);renderer.setScissor(mx,H-8-mh,mw,mh);renderer.setViewport(mx,H-8-mh,mw,mh);renderer.clearDepth();renderer.render(scene,mirrorCam);renderer.setScissorTest(false);world.me.visible=true;}}
 }
@@ -603,9 +610,11 @@ function tower(ctx,g,y){
 function drawHud(){
   const g=S.game;if(!g)return;const ctx=hud.getContext('2d'),T=TRACKS[g.track];ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
   if(!renderer){ctx.fillStyle='#333';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font=`800 16px ${FONT}`;ctx.fillText('This device cannot show 3D graphics.',W/2,H/2);return;}
-  const kmh=Math.round(g.v/MAXV*240);ctx.fillStyle='rgba(0,0,0,.5)';rr(ctx,8,8,112,34,10);ctx.fill();
-  ctx.fillStyle=g.turboT>0?'#ffb74d':'#fff';ctx.font=`900 18px ${FONT}`;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(kmh+' km/h',17,25);
-  if(g.phase==='race')tower(ctx,g,48);
+  const kmh=Math.round(g.v/MAXV*240);ctx.fillStyle='rgba(0,0,0,.5)';rr(ctx,8,8,SPDW,34,10);ctx.fill();
+  ctx.fillStyle=g.turboT>0?'#ffb74d':'#fff';ctx.font=`900 ${W<440?15:18}px ${FONT}`;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(kmh+' km/h',16,25);
+  ctx.fillStyle='rgba(0,0,0,.5)';rr(ctx,8,46,70,30,10);ctx.fill();ctx.fillStyle=g.turbos?'#ffd54f':'rgba(255,255,255,.45)';ctx.font=`900 16px ${FONT}`;ctx.fillText('🔥×'+g.turbos,16,61);
+  if(S.gas==='hold'&&g.count<=0&&g.time<6000&&g.v<MAXV*.3&&!g.finished&&g.phase==='race'){ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.55)';rr(ctx,W/2-110,H*.38,220,36,12);ctx.fill();ctx.fillStyle='#fff';ctx.font=`900 16px ${FONT}`;ctx.fillText('Hold A to go!',W/2,H*.38+18);ctx.textAlign='left';}
+  if(g.phase==='race')tower(ctx,g,82);
   minimap(ctx,g);
   if(mirrorRect){const m=mirrorRect;ctx.strokeStyle='#22252e';ctx.lineWidth=5;rr(ctx,m.x-2,m.y-2,m.w+4,m.h+4,9);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1.5;rr(ctx,m.x+1,m.y+1,m.w-2,m.h-2,7);ctx.stroke();}
   if((g.count>0||g.time<700)&&!app.paused&&!g.over&&g.phase==='race'){const n=g.count>0?Math.ceil(g.count/1000):0;ctx.textAlign='center';
@@ -617,10 +626,10 @@ function drawHud(){
   app.drawPaused(ctx,W,H,Math.min(W,H)/12);
   $('sPos').textContent=ord(g.pos);$('sLap').textContent=`${Math.min(g.laps,g.lap+1)}/${g.laps}`;
   if(g.mode==='cup'){$('sTime').textContent=`${g.race+1}/10`;$('sTimeL').textContent='Race';}else{$('sTime').textContent=fmtT(g.time);$('sTimeL').textContent='Time';}
-  pad.setSub('a',g.phase==='race'?'Turbo ×'+g.turbos:'Next');
+  const hold=S.gas==='hold';pad.setSub('a',g.phase!=='race'?'Next':hold?'Gas':'Turbo ×'+g.turbos);
 }
 function layout(){
-  const st=$('stage');st.style.height='';const sw=st.clientWidth,sh=st.clientHeight;H=Math.max(200,Math.floor(sh));W=Math.max(200,Math.floor(Math.min(sw,H*1.7)));
+  const st=$('stage');st.style.height='';const sw=st.clientWidth,sh=st.clientHeight;H=Math.max(200,Math.floor(sh));W=Math.max(200,Math.floor(Math.min(sw,H*1.7)));SPDW=W<440?94:112;
   dpr=Math.min(2,window.devicePixelRatio||1);
   if(renderer){renderer.setPixelRatio(Math.min(dpr,pr));renderer.setSize(W,H,false);}
   cv.style.width=W+'px';cv.style.height=H+'px';hud.width=Math.round(W*dpr);hud.height=Math.round(H*dpr);hud.style.width=W+'px';hud.style.height=H+'px';
@@ -640,17 +649,17 @@ function frame(t){
 }
 
 /* ---------- input: hold to steer ---------- */
-let padL=false,padR=false,padB=false;
+let padL=false,padR=false,padB=false,padG=false,keyG=false;
 const touches=new Map();
 function wake(){if(app.paused&&S.game&&!S.game.over&&!FG.overlayOpen())app.resume();}
-const pad=FG.gamepad($('bottomCard'),{a:{label:'A',sub:'Turbo ×3'},b:{label:'B',sub:'Brake'},
-  down:k=>{wake();if(k==='a')turbo();sync();},up:()=>sync()});
-function sync(){const h=pad.held,t=[...touches.values()];padL=h.has('left')||t.includes('left');padR=h.has('right')||t.includes('right');padB=h.has('b')||h.has('down');}
+const pad=FG.gamepad($('bottomCard'),{a:{label:'A',sub:'Gas'},b:{label:'B',sub:'Brake'},
+  down:k=>{wake();const g=S.game;if(k==='a'&&(S.gas!=='hold'||!g||g.phase!=='race'))turbo();if(k==='up')turbo();sync();},up:()=>sync()});
+function sync(){const h=pad.held,t=[...touches.values()];padL=h.has('left')||t.includes('left');padR=h.has('right')||t.includes('right');padB=h.has('b')||h.has('down');padG=h.has('a');}
 hud.addEventListener('pointerdown',e=>{wake();const r=hud.getBoundingClientRect();touches.set(e.pointerId,e.clientX-r.left<r.width/2?'left':'right');sync();try{hud.setPointerCapture(e.pointerId);}catch(x){}});
 ['pointerup','pointercancel'].forEach(t=>hud.addEventListener(t,e=>{touches.delete(e.pointerId);sync();}));
-addEventListener('keydown',e=>{if(FG.overlayOpen())return;if(e.key==='ArrowLeft'||e.key==='a'){keyL=true;e.preventDefault();wake();}if(e.key==='ArrowRight'||e.key==='d'){keyR=true;e.preventDefault();wake();}if(e.key===' '||e.key==='ArrowUp'||e.key==='Enter'){e.preventDefault();turbo();}if(e.key==='ArrowDown'||e.key==='s'){keyB=true;e.preventDefault();}});
-addEventListener('keyup',e=>{if(e.key==='ArrowDown'||e.key==='s')keyB=false;if(e.key==='ArrowLeft'||e.key==='a')keyL=false;if(e.key==='ArrowRight'||e.key==='d')keyR=false;});
-addEventListener('blur',()=>{keyL=keyR=keyB=false;touches.clear();pad.releaseAll();sync();});
+addEventListener('keydown',e=>{if(FG.overlayOpen())return;if(e.key==='ArrowLeft'||e.key==='a'){keyL=true;e.preventDefault();wake();}if(e.key==='ArrowRight'||e.key==='d'){keyR=true;e.preventDefault();wake();}if(e.key===' '||e.key==='Enter'||((e.key==='ArrowUp'||e.key==='w')&&S.gas!=='hold')){e.preventDefault();turbo();}if((e.key==='ArrowUp'||e.key==='w')&&S.gas==='hold'){keyG=true;e.preventDefault();wake();if(S.game&&S.game.phase!=='race')turbo();}if(e.key==='ArrowDown'||e.key==='s'){keyB=true;e.preventDefault();}});
+addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='w')keyG=false;if(e.key==='ArrowDown'||e.key==='s')keyB=false;if(e.key==='ArrowLeft'||e.key==='a')keyL=false;if(e.key==='ArrowRight'||e.key==='d')keyR=false;});
+addEventListener('blur',()=>{keyL=keyR=keyB=keyG=false;touches.clear();pad.releaseAll();sync();});
 
 /* ---------- boot ---------- */
 if(!S.game||!S.game.v3||!S.game.cars||!S.game.phase||!TRACKS[S.game.track])S.game=newGame(S);else buildTrack(S.game.track);
@@ -659,6 +668,6 @@ if(S.game&&!S.game.over&&S.game.phase==='race'&&S.game.count<=0&&S.game.time>0)S
 let seen=null;setInterval(()=>{if(S.game!==seen){seen=S.game;cupUI();camY=null;camA=null;}},150);
 layout();cupUI();requestAnimationFrame(frame);
 app.openHome();
-window.__racer={get S(){return S;},TRACKS,CUP,endCupRace,nextRace,get mini(){return mini;},get path(){return path;},get renderer(){return renderer;},get quality(){return quality;},set quality(v){quality=v;},at,MAXV,SEG,HZ,update}; // used by the automatic tests
+window.__racer={get S(){return S;},TRACKS,CUP,endCupRace,nextRace,get mini(){return mini;},get path(){return path;},get renderer(){return renderer;},get quality(){return quality;},set quality(v){quality=v;},get world(){return world;},THREE,at,MAXV,SEG,HZ,update}; // used by the automatic tests
 })();
 </script>

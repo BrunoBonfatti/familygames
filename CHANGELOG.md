@@ -1,5 +1,10 @@
 # Changelog
 
+## 2 Dec 2026 (Turbo GP 3.1)
+- **Gas pedal**: new setting, on by default: hold A to accelerate, let go to slow down, ▲ for turbo, B or ▼ to brake (keyboard: ▲/W gas, Space turbo). "Automatic" keeps the old behaviour (A = turbo).
+- **Steering fixed**: the car used to rotate the wrong way (nose left when steering right), which made the back seem to turn first. Cars now pivot on the rear axle and point where they are going, rivals too.
+- Turbo count shown on screen; the mirror fits between the speed and the minimap on phones.
+
 ## 2 Dec 2026 (Turbo GP 3.0)
 - **Turbo GP 3.0** in real 3D (three.js, same cartoon look as Captain Boots): road with hills and banked curves, toon-shaded race cars with outlines, tail lights, turbo flames and shadows, chase camera.
 - Every track is its own 3D place: pyramids, cacti and camels; palms, umbrellas, a lighthouse and floating boats; zoo fences, acacias and animals; pines and giant mushrooms in fog with fireflies; giant toys (blocks, pencils, apple, teddy, duck); cube trees and cube hills; skyscrapers, street lamps, neon arches and headlights; snowy pines, snowmen and snowfall; glowing crystals, a UFO and a ringed planet; a smoking volcano with lava pools, dinosaurs and embers.
