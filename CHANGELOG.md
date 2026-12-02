@@ -1,5 +1,12 @@
 # Changelog
 
+## 2 Dec 2026 (Captain Boots 3.0, backups)
+- **Captain Boots 3.0**: cartoon look (toon shading, black outlines, real shadows), new cat model (big eyes that blink, squash and stretch, flowing cape, long rapier), layered scenery with grass, flowers, bushes, trees, far hills and front rocks.
+- New moves: wall slide and wall jump, ground pound (▼ in the air). Tighter Mario-style jump curve (hold for higher, apex hang, heavy fall), fewer hat flaps.
+- New dangers: crumbling blocks, cannons with cannonballs, spinning fire bars, springs. All 8 levels redesigned and checked for reachability.
+- Three difficulties: Easy (5 lives, no clock), Normal (3 lives, 300 s per level), Hard (240 s, faster enemies and bosses, no hat flaps). Quality drops automatically on slower tablets.
+- **Hub**: "Move to a new tablet or phone" saves every player, ranking, record and game progress into one backup file and loads it on another device.
+
 ## 2 Dec 2026 (Turbo GP Grand Prix)
 - **Turbo GP 2.0**: Grand Prix mode with 10 races (2 laps each), F1-style points (25-18-15-12-10-8), standings after every race with a 10-stop progress trail, and a podium after race 10. Single race mode kept (3 laps).
 - Ten themed tracks: Desert Dunes, Sea Coast, Safari Zoo (mud), Enchanted Forest (fog, fireflies, puddles), Tiny Town (giant toys, orange toy road), Block World (cube scenery), Night City (neon, street lamps, headlights, oil), Frozen Peaks (snow, slippery road, ice), Alien Planet (moons, huge hills, goo) and Volcano Rush (lava, embers, dinosaurs).

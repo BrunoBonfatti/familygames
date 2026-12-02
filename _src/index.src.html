@@ -40,6 +40,7 @@ body{overflow:auto}
 .mini th:first-child,.mini td:first-child{text-align:left}
 .mini th{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
 /* the game frame stays inside the safe area (a page inside a frame cannot see the iPhone notch or home bar) */
+.moverow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.moverow .btn{cursor:pointer}
 .gameframe{position:fixed;z-index:100;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px);
   width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;background:var(--bg)}
 body.ingame{background:var(--bg)}
@@ -90,6 +91,13 @@ body.ingame{overflow:hidden}
       <li>After the first visit, the games work without internet.</li>
     </ul>
     <label class="toggle" id="autoFullRow"><input type="checkbox" id="autoFullInput"> Full screen on first tap</label>
+  </details>
+  <details class="hcard" id="moveBox" data-nofs>
+    <summary class="htitle">Move to a new tablet or phone</summary>
+    <p class="hint">Players, rankings, records and game progress are kept on each device. To take them to a new one, save a backup file here, send it to the new device (AirDrop, WhatsApp, e-mail or Google Drive), open this page there and load it. On iPhone and iPad, load it inside the Family Games app on the home screen: Safari and the app keep separate data.</p>
+    <div class="moverow"><button class="btn primary" id="bkSave" data-nofs>💾 Save backup file</button><label class="btn" id="bkLoadLbl" data-nofs>📂 Load backup file<input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden data-nofs></label></div>
+    <p class="hint" id="bkInfo"></p>
+    <div class="moverow" id="bkConfirmRow" hidden><button class="btn primary" id="bkApply" data-nofs>Replace everything on this device</button><button class="btn" id="bkCancel" data-nofs>Cancel</button></div>
   </details>
 </main>
 
@@ -223,6 +231,31 @@ const start=location.hash.slice(1);if(start&&GAMES.some(g=>g.id===start)){histor
 if(FG.canFS&&!FG.appMode)$('fsBtn').hidden=false;else $('autoFullRow').hidden=true;
 $('fsBtn').onclick=()=>{FG.isFS()?FG.exitFS():FG.enterFS();};
 const syncFs=()=>{$('fsBtn').textContent=FG.isFS()?'⤢ Exit full screen':'⛶ Full screen';};
+/* ----- backup: move everything to a new device ----- */
+const PREFIX='family-';
+function backup(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(PREFIX))data[k]=localStorage.getItem(k);}
+  return{app:'family-games',v:1,at:new Date().toISOString(),data};}
+document.getElementById('bkSave').onclick=async()=>{
+  let b;try{b=backup();}catch(e){FG.toast('Could not read the saved games');return;}
+  const d=new Date(),name=`family-games-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  const blob=new Blob([JSON.stringify(b)],{type:'application/json'});
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Family Games backup'});FG.toast('✅ Backup ready to send');return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
+  FG.toast('✅ Backup saved: '+name,2500);};
+let pending=null;
+document.getElementById('bkFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const b=JSON.parse(rd.result);if(!b||b.app!=='family-games'||!b.data)throw 0;
+      const keys=Object.keys(b.data).filter(k=>k.startsWith(PREFIX));let players=0;try{players=(JSON.parse(b.data['family-players-v1']||'{}').players||[]).length;}catch(x){}
+      pending=keys.reduce((o,k)=>(o[k]=b.data[k],o),{});
+      document.getElementById('bkInfo').textContent=`Backup from ${new Date(b.at).toLocaleString()}: ${players} players, ${keys.filter(k=>k!=='family-players-v1'&&k!=='family-hub-v1').length} games with saved results. Loading it replaces what is on this device.`;
+      document.getElementById('bkConfirmRow').hidden=false;}
+    catch(x){document.getElementById('bkInfo').textContent='This file is not a Family Games backup.';}};
+  rd.readAsText(f);};
+document.getElementById('bkCancel').onclick=()=>{pending=null;document.getElementById('bkConfirmRow').hidden=true;document.getElementById('bkInfo').textContent='';};
+document.getElementById('bkApply').onclick=()=>{if(!pending)return;try{
+    const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(PREFIX)&&k!=='family-hub-v1')old.push(k);}
+    old.forEach(k=>localStorage.removeItem(k));Object.entries(pending).forEach(([k,v])=>localStorage.setItem(k,v));
+    FG.toast('✅ Everything loaded!',1500);setTimeout(()=>location.reload(),900);}catch(e){FG.toast('Could not save on this device');}};
 document.addEventListener('fullscreenchange',syncFs);document.addEventListener('webkitfullscreenchange',syncFs);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-nofs],#autoFullRow'))return;fsOn();},true);
 /* Exit: leave full screen, try to close, and say goodbye so it is clear the app can be closed */
