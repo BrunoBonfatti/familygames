@@ -570,7 +570,7 @@ function updateMap(dt){const s=dt/1000;
     if(d<=sp){map.x=t[0];map.z=t[1];w.k++;}else{map.x+=dx/d*sp;map.z+=dz/d*sp;map.face=Math.atan2(dx,dz);}}}
 
 /* ======================= render ======================= */
-let camX=0,camY=6,camSnap=true,clock=0;
+let camX=0,camY=6,camSnap=true,clock=0,zoomW=9.2;
 function render(dt){
   if(!renderer)return;clock+=dt/1000;const g=S.game;const k=camSnap?1:Math.min(1,dt/1000*4);camSnap=false;
   const aspect=cv.clientWidth/Math.max(1,cv.clientHeight),tan=Math.tan(camera.fov*Math.PI/360);camera.aspect=aspect;
@@ -583,8 +583,9 @@ function render(dt){
     renderer.render(scene,camera);return;}
   if(!world||!P)return;
   // camera: shows at least 8 tiles up and 10.5 across (wider in boss rooms)
-  const minW=world.D.boss?12.5:9.2,dist=Math.max(7.4/(2*tan),minW/(2*tan*aspect)),vh=2*dist*tan,vw=vh*aspect;
-  let tx=P.x+P.dir*1.4+P.vx*.15;if(world.boss&&world.boss.alive)tx=(P.x*.6+world.boss.x*.4);tx=Math.max(vw/2-.6,Math.min(world.L.w-vw/2+.6,tx));if(world.L.w<vw)tx=world.L.w/2;
+  const bo=world.boss&&world.boss.alive?world.boss:null,wantW=bo?Math.max(12,Math.min(22,Math.abs(P.x-bo.x)+6)):9.2;zoomW+=(wantW-zoomW)*(camSnap?1:Math.min(1,dt/1000*2));
+  const minW=zoomW,dist=Math.max(7.4/(2*tan),minW/(2*tan*aspect)),vh=2*dist*tan,vw=vh*aspect;
+  let tx=P.x+P.dir*1.4+P.vx*.15;if(bo)tx=(P.x+bo.x)/2;tx=Math.max(vw/2-.6,Math.min(world.L.w-vw/2+.6,tx));if(world.L.w<vw)tx=world.L.w/2;
   const ty=Math.max(vh/2-1.2,P.y+1.4);camX+=(tx-camX)*k;camY+=(ty-camY)*Math.min(1,dt/1000*3);
   const sx=shake>0?(Math.random()-.5)*shake*.6:0;
   camera.position.set(camX+sx,camY+1.2,dist);camera.lookAt(camX+sx,camY,0);camera.updateProjectionMatrix();
