@@ -1,5 +1,12 @@
 # Changelog
 
+## 2 Dec 2026 (Turbo GP 3.0)
+- **Turbo GP 3.0** in real 3D (three.js, same cartoon look as Captain Boots): road with hills and banked curves, toon-shaded race cars with outlines, tail lights, turbo flames and shadows, chase camera.
+- Every track is its own 3D place: pyramids, cacti and camels; palms, umbrellas, a lighthouse and floating boats; zoo fences, acacias and animals; pines and giant mushrooms in fog with fireflies; giant toys (blocks, pencils, apple, teddy, duck); cube trees and cube hills; skyscrapers, street lamps, neon arches and headlights; snowy pines, snowmen and snowfall; glowing crystals, a UFO and a ringed planet; a smoking volcano with lava pools, dinosaurs and embers.
+- Rear-view mirror and a live race order on screen.
+- Fair rivals: mud, puddles, lava and goo slow them down and ice and oil make them slide, just like the player. Difficulty now changes how often rivals see trouble coming (Easy 25%, Normal 55%, Hard 80%), their speed, and how many turbos they use; they also take boost strips, lift for sharp curves and avoid running through each other.
+- Quality drops automatically on slower tablets (outlines first, then resolution).
+
 ## 2 Dec 2026 (Captain Boots 3.0, backups)
 - **Captain Boots 3.0**: cartoon look (toon shading, black outlines, real shadows), new cat model (big eyes that blink, squash and stretch, flowing cape, long rapier), layered scenery with grass, flowers, bushes, trees, far hills and front rocks.
 - New moves: wall slide and wall jump, ground pound (▼ in the air). Tighter Mario-style jump curve (hold for higher, apex hang, heavy fall), fewer hat flaps.
