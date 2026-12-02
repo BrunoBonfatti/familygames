@@ -1,5 +1,10 @@
 # Changelog
 
+## 2 Dec 2026 (Turbo GP Grand Prix)
+- **Turbo GP 2.0**: Grand Prix mode with 10 races (2 laps each), F1-style points (25-18-15-12-10-8), standings after every race with a 10-stop progress trail, and a podium after race 10. Single race mode kept (3 laps).
+- Ten themed tracks: Desert Dunes, Sea Coast, Safari Zoo (mud), Enchanted Forest (fog, fireflies, puddles), Tiny Town (giant toys, orange toy road), Block World (cube scenery), Night City (neon, street lamps, headlights, oil), Frozen Peaks (snow, slippery road, ice), Alien Planet (moons, huge hills, goo) and Volcano Rush (lava, embers, dinosaurs).
+- Minimap of the whole track with every car; three difficulty levels (Easy, Normal, Hard).
+
 ## 2 Dec 2026 (map, bosses, pictures)
 - **Captain Boots 2.0**: 3D world map with 8 levels in two kingdoms; win a level to open the next; bosses Brutus the Bulldog (1-4) and Baron Crow (2-4); 3 golden paws per level; slimmer cat with a long sword and a swing arc; new jump and run physics, moving clouds, frogs; far fewer draw calls so it runs smoothly on tablets.
 - **Brick Blaster 2.1**: walls are taller than the screen; every lost ball moves the wall down and shows more bricks.
