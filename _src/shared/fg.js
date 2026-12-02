@@ -30,9 +30,27 @@ const FG=(function(){
     return{games:g,w,l,d,pts:w+d/2,pct:g?Math.round(w/g*100):0};
   }
 
-  /* sound */
+  /* sound. iPhones only start sound from a tap, and mute web sound with the silent switch,
+     so the first taps unlock it: resume the context, play a silent blip, and ask for "playback" audio. */
   let actx=null,soundOn=()=>true;
-  function ac(){if(!soundOn())return null;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}catch(e){return null;}}
+  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function mkCtx(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){actx=null;}}return actx;}
+  function ac(){if(!soundOn())return null;const a=mkCtx();if(!a)return null;if(a.state!=='running'){try{a.resume();}catch(e){}}return a;}
+  let tag=null;
+  function silentWav(){const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));}
+  function unlock(){
+    if(!soundOn())return;
+    try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';}catch(e){}
+    const a=mkCtx();if(!a)return;
+    if(a.state!=='running'){try{a.resume();const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0);}catch(e){}}
+    if(iOS&&!navigator.audioSession){ // older iPhones: a looping silent <audio> switches sound to "playback", so the silent switch does not mute the games
+      try{if(!tag){tag=document.createElement('audio');tag.setAttribute('playsinline','');tag.setAttribute('x-webkit-airplay','deny');tag.loop=true;tag.preload='auto';tag.src=silentWav();}
+        if(tag.paused){const p=tag.play();if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+  }
+  ['touchend','pointerup','click','keydown'].forEach(t=>document.addEventListener(t,unlock,true));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(tag)tag.pause();if(actx&&actx.state==='running')try{actx.suspend();}catch(e){}}});
   function tone(f,d,type,vol,delay){const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();
     o.type=type||'triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol||.1,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02);}
   function noise(delay,dur,vol,freq){const a=ac();if(!a)return;const t=a.currentTime+(delay||0),len=Math.floor(a.sampleRate*(dur||.3)),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
@@ -117,7 +135,7 @@ const FG=(function(){
     const arrow=d=>`<svg viewBox="0 0 24 24"><path d="${{u:'M5 15l7-7 7 7',d:'M5 9l7 7 7-7',l:'M15 5l-7 7 7 7',r:'M9 5l7 7-7 7'}[d]}"/></svg>`;
     const btn=(k,b)=>b?`<button class="gb ${k}" data-k="${k}" aria-label="${esc(b.sub||b.label||k)}"><span>${esc(b.label||k.toUpperCase())}</span>${b.sub?`<small>${esc(b.sub)}</small>`:''}</button>`:'';
     const nb=(o.a?1:0)+(o.b?1:0);
-    el.classList.add('gpad');
+    el.classList.add('gpad');const ap=el.closest('.app');if(ap)ap.classList.add('gp');
     el.innerHTML=(o.dpad===false?'':`<div class="dpad${nb?'':' only'}" aria-label="Direction pad"><i class="u">${arrow('u')}</i><i class="l">${arrow('l')}</i><i class="c"></i><i class="r">${arrow('r')}</i><i class="d">${arrow('d')}</i></div>`)+
       (nb?`<div class="abtns${nb===1?' one':''}">${btn('b',o.b)}${btn('a',o.a)}</div>`:'');
     const held=new Set(),reps={},cls={up:'u',down:'d',left:'l',right:'r'};
@@ -141,6 +159,12 @@ const FG=(function(){
     el.addEventListener('contextmenu',e=>e.preventDefault());
     return{held,setSub(k,t){const s=el.querySelector('.gb.'+k+' small');if(s)s.textContent=t;},setDisabled(k,v){const b=el.querySelector('.gb.'+k);if(b)b.disabled=!!v;},releaseAll(){[...held].forEach(release);dpDir=null;}};
   }
+  /* "Clear all results" lives at the bottom of each game's Home, not next to the scores,
+     and needs two taps. onClear() wipes the results and redraws. */
+  function clearButton(btn,onClear){const label=btn.textContent;let armed=0;
+    btn.onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();btn.textContent='Tap again to clear every result';btn.classList.add('armed');
+        setTimeout(()=>{if(armed&&Date.now()-armed>=3900){armed=0;btn.textContent=label;btn.classList.remove('armed');}},4000);return;}
+      armed=0;btn.textContent=label;btn.classList.remove('armed');onClear();toast('All results cleared',1500);};}
   /* version history markup */
   function newsHTML(log){return log.map(c=>`<li><span class="vh">Version ${c.v} <small>${c.date}</small></span><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></li>`).join('');}
 
@@ -157,6 +181,6 @@ const FG=(function(){
     };
   }
 
-  return{gamepad,goodbye,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
+  return{gamepad,goodbye,clearButton,unlockSound:unlock,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
     sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,engine,appMode};
 })();

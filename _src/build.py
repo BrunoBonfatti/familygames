@@ -51,7 +51,7 @@ self.addEventListener('fetch',e=>{{
 }});
 """
 
-def app(folder, title, short, color, src_html, icons, apple, scope='./', only_own=False):
+def app(folder, title, short, color, src_html, icons, apple, scope='./', only_own=False, extra=()):
     out = os.path.join(DIST, folder)
     os.makedirs(out, exist_ok=True)
     html = head(short, color, apple) + src_html + TAIL
@@ -60,8 +60,14 @@ def app(folder, title, short, color, src_html, icons, apple, scope='./', only_ow
     srcdir = os.path.join(ROOT, folder) if folder else ROOT
     for f in icons + [apple]:
         shutil.copy(os.path.join(srcdir, f), os.path.join(out, f))
-    ver = hashlib.md5(html.encode()).hexdigest()[:8]
-    files = ['./', 'index.html', 'manifest.webmanifest'] + icons + [apple]
+    h = hashlib.md5(html.encode())
+    for f in extra:
+        h.update(open(os.path.join(srcdir, f), 'rb').read())
+    ver = h.hexdigest()[:8]
+    for f in extra:
+        os.makedirs(os.path.dirname(os.path.join(out, f)), exist_ok=True)
+        shutil.copy(os.path.join(srcdir, f), os.path.join(out, f))
+    files = ['./', 'index.html', 'manifest.webmanifest'] + icons + [apple] + list(extra)
     open(os.path.join(out, 'sw.js'), 'w').write(sw(folder or 'hub', files, ver, only_own))
     return ver
 
@@ -72,7 +78,8 @@ if __name__ == '__main__':
     std = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png']
     vers = {}
     # hub
-    vers['hub'] = app('', 'Family Games', 'Games', '#1d2950', include(open(os.path.join(ROOT, 'index.src.html')).read(), ROOT), std, 'icon-apple.png', './', True)
+    vers['hub'] = app('', 'Family Games', 'Games', '#1d2950', include(open(os.path.join(ROOT, 'index.src.html')).read(), ROOT), std, 'icon-apple.png', './', True,
+                      sorted('shots/' + f for f in os.listdir(os.path.join(ROOT, 'shots'))))
     # games built from _src/<folder>/index.src.html
     for folder, title, color in [('checkers', 'Checkers', '#4a1f14'), ('treasure', 'Treasure Trail', '#06425f'), ('four', 'Four in a Row', '#3d2352'), ('mines', 'Minesweeper', '#1f4d2b'), ('blocks', 'Block Drop', '#1a1446'), ('chase', 'Cheese Chase', '#26331d'), ('snake', 'Snake', '#2d5a27'), ('racer', 'Turbo GP', '#1b1446'), ('sudoku', 'Sudoku', '#1d2950'), ('g2048', '2048', '#6b3a5c'), ('bricks', 'Brick Blaster', '#0f1226'), ('cat', 'Captain Boots', '#4a2c6b')]:
         d = os.path.join(ROOT, folder)

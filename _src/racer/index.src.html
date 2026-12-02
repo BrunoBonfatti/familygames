@@ -44,8 +44,9 @@ const DIFFS=[{name:'Easy',small:'Slower rivals, 4 turbos',cpu:[.66,.84],turbos:4
 const PTS=[1000,800,650,500,350,200];
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||'th');
 const app=FG.solo({
-  key:'family-racer-v2',version:'1.1',name:'Turbo GP',
-  changelog:[{v:'1.1',date:'1 Dec 2026',items:['🎮 New game controller: arrow pad on the left, A = Turbo, B = Brake.','Yellow boost strips on the road and floating ⚡ that give an extra turbo.']},{v:'1.0',date:'1 Dec 2026',items:['New racing game, replacing Turbo Lanes: a 3D road with curves and hills, five rivals and three laps.','🔥 Turbo boosts, three tracks, five car colours, Easy or Normal rivals.','Points for your finishing place plus a time bonus. High scores for every player.']}],
+  key:'family-racer-v2',version:'1.2',name:'Turbo GP',
+  changelog:[{v:'1.2',date:'2 Dec 2026',items:['🎮 With the screen sideways, the arrow pad sits on the left and the buttons on the right.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
+    {v:'1.1',date:'1 Dec 2026',items:['🎮 New game controller: arrow pad on the left, A = Turbo, B = Brake.','Yellow boost strips on the road and floating ⚡ that give an extra turbo.']},{v:'1.0',date:'1 Dec 2026',items:['New racing game, replacing Turbo Lanes: a 3D road with curves and hills, five rivals and three laps.','🔥 Turbo boosts, three tracks, five car colours, Easy or Normal rivals.','Points for your finishing place plus a time bonus. High scores for every player.']}],
   heroBg:'linear-gradient(135deg,#1b1446 0%,#d6423a 55%,#ff9f1c 100%)',heroArt:['🏎️','🔥','🏁','🏆','💨'],
   blurb:'Start last, race three laps and finish first! Steer through the curves, overtake the other cars and use your turbo at the right moment.',
   themes:{std:{label:'Standard',sw:['#55585f','#e53935','#ffffff','🏎️','🏁','#f0b429']}},

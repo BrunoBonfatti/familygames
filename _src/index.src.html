@@ -12,6 +12,11 @@ body{overflow:auto}
   background:var(--g);box-shadow:0 10px 24px rgba(0,0,0,.18);transition:transform .15s}
 .game:active{transform:scale(.98)}
 .game::after{content:"";position:absolute;right:-30px;bottom:-30px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}
+/* a picture of the game itself, see-through, behind the name */
+.game .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;pointer-events:none;
+  -webkit-mask-image:linear-gradient(160deg,rgba(0,0,0,.35) 0%,#000 55%);mask-image:linear-gradient(160deg,rgba(0,0,0,.35) 0%,#000 55%)}
+.game>:not(.shot){position:relative;z-index:1}
+.game h2,.game p{text-shadow:0 2px 6px rgba(0,0,0,.45)}
 .game .gi{display:flex;gap:4px;font-family:var(--f-emoji);font-size:34px;line-height:1}
 .game h2{margin:0;font:900 clamp(1.15rem,2.2vw,1.5rem)/1.05 var(--f-head)}
 .game p{margin:4px 0 0;font-size:.82rem;opacity:.88;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -104,7 +109,7 @@ const GAMES=[
   {id:'treasure',name:'Treasure Trail',path:'treasure/',icons:['🎲','💰'],blurb:'Roll the dice and race to the treasure. Dolphins help, sharks don\'t!',
    bg:'linear-gradient(135deg,#06425f,#1aa3a3)',key:'family-treasure-v1',
    wins:(s,id)=>(s.results||[]).filter(r=>r.win===id).length,games:(s,id)=>(s.results||[]).filter(r=>r.ps.includes(id)).length},
-  {id:'cat',name:'Captain Boots',path:'cat/',icons:['🐱','⚔️'],blurb:'A 3D adventure: run, jump, float with the magic hat and swing the sword across four worlds.',
+  {id:'cat',name:'Captain Boots',path:'cat/',icons:['🐱','⚔️'],blurb:'A 3D adventure on a world map: 8 levels, golden paws, and two bosses to beat with your sword.',
    bg:'linear-gradient(135deg,#4a2c6b,#c2410c 60%,#f6c453)',key:'family-cat-v1',solo:true,score:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
   {id:'racer',name:'Turbo GP',path:'racer/',icons:['🏎️','🔥'],blurb:'A 3D race with curves, hills and five rivals. Start last, use your turbo and finish first!',
@@ -116,7 +121,7 @@ const GAMES=[
   {id:'blocks',name:'Block Drop',path:'blocks/',icons:['💎','✨'],blurb:'Turn and slide the falling gem blocks. Fill a row to make it sparkle away.',
    bg:'linear-gradient(135deg,#1a1446,#ff5d8f)',key:'family-blocks-v1',solo:true,score:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
-  {id:'bricks',name:'Brick Blaster',path:'bricks/',icons:['⚪','🧱'],blurb:'Aim, shoot a stream of balls and break the numbered bricks. Grab ⊕ for more balls!',
+  {id:'bricks',name:'Brick Blaster',path:'bricks/',icons:['⚪','🧱'],blurb:'Aim, launch and keep the ball bouncing with your paddle. Lose a ball and the wall comes down!',
    bg:'linear-gradient(135deg,#0f1226,#7c3aed 55%,#22d3ee)',key:'family-bricks-v2',solo:true,score:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
   {id:'snake',name:'Snake',path:'snake/',icons:['🐍','🍎'],blurb:'Eat the apples, grow longer and don\'t bite your own tail.',
@@ -138,7 +143,7 @@ function renderGames(){
   document.querySelectorAll('#hubTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   $('lbBox').hidden=tab!=='vs';
   $('games').innerHTML=GAMES.filter(g=>tab==='solo'?g.solo:!g.solo).map(g=>{const s=FG.load(g.key,null),n=s&&s.results?s.results.length:0;
-    return`<a class="game" href="${g.path}" style="--g:${g.bg}"><div class="gi">${g.icons.map(i=>`<span>${i}</span>`).join('')}</div>
+    return`<a class="game" href="${g.path}" style="--g:${g.bg}"><img class="shot" src="shots/${g.id}.jpg" alt="" loading="lazy" decoding="async"><div class="gi">${g.icons.map(i=>`<span>${i}</span>`).join('')}</div>
       <div><h2>${esc(g.name)}</h2><p>${esc(g.blurb)}</p></div>
       <div class="gf"><span class="meta">${n?n+' played':'New'}</span><span class="play">Play ▸</span></div></a>`;}).join('');
 }

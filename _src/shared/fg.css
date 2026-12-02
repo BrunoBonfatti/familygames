@@ -196,7 +196,17 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .gpad .abtns.one .gb.a{top:0;right:auto;left:0}
 .gpad .gb.on{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .gpad .gb:disabled{filter:grayscale(.8);opacity:.55}
-@media (orientation:landscape) and (min-width:600px){.gpad{--dp:clamp(120px,13vw,160px);--gb:clamp(54px,6vw,70px)}}
+@media (orientation:landscape) and (min-width:600px){.gpad{--dp:clamp(124px,15vw,168px);--gb:clamp(56px,7vw,74px)}
+  /* lying down: arrows on the left edge, A and B on the right, the game in the middle */
+  .app.gp{grid-template-columns:auto minmax(0,1fr) clamp(210px,25vw,320px);grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr) auto;
+    grid-template-areas:"dpad stage top" "dpad stage ." "dpad stage bottom" "dpad stage ." "dpad stage controls";column-gap:14px}
+  .app.gp .gpad{display:contents}
+  .app.gp .gpad .dpad{grid-area:dpad;align-self:center}
+  .app.gp .gpad .abtns{grid-area:bottom;justify-self:center}
+  .app.gp .gpad .dpad.only{margin:0}
+}
+.clearrow{display:flex;justify-content:center;padding:2px 0 8px}
+.clearrow .linkbtn.armed{color:#e5484d;font-weight:900}
 /* goodbye screen shown by Exit */
 .bye{position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;color:#fff;background:linear-gradient(135deg,#1d2950,#3b5296);
   padding:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}

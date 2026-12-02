@@ -1,5 +1,14 @@
 # Changelog
 
+## 2 Dec 2026 (map, bosses, pictures)
+- **Captain Boots 2.0**: 3D world map with 8 levels in two kingdoms; win a level to open the next; bosses Brutus the Bulldog (1-4) and Baron Crow (2-4); 3 golden paws per level; slimmer cat with a long sword and a swing arc; new jump and run physics, moving clouds, frogs; far fewer draw calls so it runs smoothly on tablets.
+- **Brick Blaster 2.1**: walls are taller than the screen; every lost ball moves the wall down and shows more bricks.
+- **Game controller**: with the screen sideways, the arrow pad is on the left edge and A/B on the right.
+- **Hub**: every tile shows a see-through picture of the game.
+- **Clear all results** moved from the Records window to the bottom of each game's Home (under Version history), in every game.
+- **Sound on iPhone**: audio unlocks on the first tap and plays as media, so the silent switch no longer mutes the games.
+- Versions: Chess 1.5, Checkers 1.3, Four in a Row 1.2, Treasure Trail 1.1, Minesweeper 1.2, Block Drop 1.2, Cheese Chase 1.2, Snake 1.2, Turbo GP 1.2, 2048 1.2, Sudoku 1.1.
+
 ## 1 Dec 2026 (controller and Captain Boots)
 - **New: Captain Boots 1.0**, a 3D platform adventure: a cat in boots and a feathered hat runs, jumps, stomps, swings a sword and floats with a spinning hat across four worlds.
 - **Game controller** (arrow pad left, A/B right) in Block Drop 1.1 (A turn, B drop), Snake 1.1, 2048 1.1, Cheese Chase 1.1 (A sprint, B squeak), Turbo GP 1.1 (A turbo, B brake, boost strips and ⚡ pickups) and Brick Blaster.

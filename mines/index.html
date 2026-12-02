@@ -202,7 +202,17 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .gpad .abtns.one .gb.a{top:0;right:auto;left:0}
 .gpad .gb.on{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .gpad .gb:disabled{filter:grayscale(.8);opacity:.55}
-@media (orientation:landscape) and (min-width:600px){.gpad{--dp:clamp(120px,13vw,160px);--gb:clamp(54px,6vw,70px)}}
+@media (orientation:landscape) and (min-width:600px){.gpad{--dp:clamp(124px,15vw,168px);--gb:clamp(56px,7vw,74px)}
+  /* lying down: arrows on the left edge, A and B on the right, the game in the middle */
+  .app.gp{grid-template-columns:auto minmax(0,1fr) clamp(210px,25vw,320px);grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr) auto;
+    grid-template-areas:"dpad stage top" "dpad stage ." "dpad stage bottom" "dpad stage ." "dpad stage controls";column-gap:14px}
+  .app.gp .gpad{display:contents}
+  .app.gp .gpad .dpad{grid-area:dpad;align-self:center}
+  .app.gp .gpad .abtns{grid-area:bottom;justify-self:center}
+  .app.gp .gpad .dpad.only{margin:0}
+}
+.clearrow{display:flex;justify-content:center;padding:2px 0 8px}
+.clearrow .linkbtn.armed{color:#e5484d;font-weight:900}
 /* goodbye screen shown by Exit */
 .bye{position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;color:#fff;background:linear-gradient(135deg,#1d2950,#3b5296);
   padding:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
@@ -320,6 +330,7 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
       <summary class="htitle">Version history <span class="count" id="newsTag"></span></summary>
       <ol class="news" id="newsList"></ol>
     </details>
+    <div class="clearrow"><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
   </div>
 </div>
 
@@ -329,7 +340,7 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
     <div class="tabs" id="rankTabs"><button data-tab="best" class="on">Best times</button><button data-tab="stats">Stats</button><button data-tab="games">Games</button></div>
     <div id="rankBody"></div>
     <div class="actions"><button class="btn primary" id="rankClose">Close</button></div>
-    <div class="scoreline"><span id="rankFoot"></span><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
+    <div class="scoreline"><span id="rankFoot"></span></div>
   </div>
 </div>
 
@@ -388,9 +399,27 @@ const FG=(function(){
     return{games:g,w,l,d,pts:w+d/2,pct:g?Math.round(w/g*100):0};
   }
 
-  /* sound */
+  /* sound. iPhones only start sound from a tap, and mute web sound with the silent switch,
+     so the first taps unlock it: resume the context, play a silent blip, and ask for "playback" audio. */
   let actx=null,soundOn=()=>true;
-  function ac(){if(!soundOn())return null;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}catch(e){return null;}}
+  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function mkCtx(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){actx=null;}}return actx;}
+  function ac(){if(!soundOn())return null;const a=mkCtx();if(!a)return null;if(a.state!=='running'){try{a.resume();}catch(e){}}return a;}
+  let tag=null;
+  function silentWav(){const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));}
+  function unlock(){
+    if(!soundOn())return;
+    try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';}catch(e){}
+    const a=mkCtx();if(!a)return;
+    if(a.state!=='running'){try{a.resume();const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0);}catch(e){}}
+    if(iOS&&!navigator.audioSession){ // older iPhones: a looping silent <audio> switches sound to "playback", so the silent switch does not mute the games
+      try{if(!tag){tag=document.createElement('audio');tag.setAttribute('playsinline','');tag.setAttribute('x-webkit-airplay','deny');tag.loop=true;tag.preload='auto';tag.src=silentWav();}
+        if(tag.paused){const p=tag.play();if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+  }
+  ['touchend','pointerup','click','keydown'].forEach(t=>document.addEventListener(t,unlock,true));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(tag)tag.pause();if(actx&&actx.state==='running')try{actx.suspend();}catch(e){}}});
   function tone(f,d,type,vol,delay){const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();
     o.type=type||'triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol||.1,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02);}
   function noise(delay,dur,vol,freq){const a=ac();if(!a)return;const t=a.currentTime+(delay||0),len=Math.floor(a.sampleRate*(dur||.3)),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
@@ -475,7 +504,7 @@ const FG=(function(){
     const arrow=d=>`<svg viewBox="0 0 24 24"><path d="${{u:'M5 15l7-7 7 7',d:'M5 9l7 7 7-7',l:'M15 5l-7 7 7 7',r:'M9 5l7 7-7 7'}[d]}"/></svg>`;
     const btn=(k,b)=>b?`<button class="gb ${k}" data-k="${k}" aria-label="${esc(b.sub||b.label||k)}"><span>${esc(b.label||k.toUpperCase())}</span>${b.sub?`<small>${esc(b.sub)}</small>`:''}</button>`:'';
     const nb=(o.a?1:0)+(o.b?1:0);
-    el.classList.add('gpad');
+    el.classList.add('gpad');const ap=el.closest('.app');if(ap)ap.classList.add('gp');
     el.innerHTML=(o.dpad===false?'':`<div class="dpad${nb?'':' only'}" aria-label="Direction pad"><i class="u">${arrow('u')}</i><i class="l">${arrow('l')}</i><i class="c"></i><i class="r">${arrow('r')}</i><i class="d">${arrow('d')}</i></div>`)+
       (nb?`<div class="abtns${nb===1?' one':''}">${btn('b',o.b)}${btn('a',o.a)}</div>`:'');
     const held=new Set(),reps={},cls={up:'u',down:'d',left:'l',right:'r'};
@@ -499,6 +528,12 @@ const FG=(function(){
     el.addEventListener('contextmenu',e=>e.preventDefault());
     return{held,setSub(k,t){const s=el.querySelector('.gb.'+k+' small');if(s)s.textContent=t;},setDisabled(k,v){const b=el.querySelector('.gb.'+k);if(b)b.disabled=!!v;},releaseAll(){[...held].forEach(release);dpDir=null;}};
   }
+  /* "Clear all results" lives at the bottom of each game's Home, not next to the scores,
+     and needs two taps. onClear() wipes the results and redraws. */
+  function clearButton(btn,onClear){const label=btn.textContent;let armed=0;
+    btn.onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();btn.textContent='Tap again to clear every result';btn.classList.add('armed');
+        setTimeout(()=>{if(armed&&Date.now()-armed>=3900){armed=0;btn.textContent=label;btn.classList.remove('armed');}},4000);return;}
+      armed=0;btn.textContent=label;btn.classList.remove('armed');onClear();toast('All results cleared',1500);};}
   /* version history markup */
   function newsHTML(log){return log.map(c=>`<li><span class="vh">Version ${c.v} <small>${c.date}</small></span><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></li>`).join('');}
 
@@ -515,7 +550,7 @@ const FG=(function(){
     };
   }
 
-  return{gamepad,goodbye,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
+  return{gamepad,goodbye,clearButton,unlockSound:unlock,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
     sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,engine,appMode};
 })();
 
@@ -523,8 +558,8 @@ const FG=(function(){
 <script>
 (function(){
 const {$,esc,fmtT}=FG;
-const APP_VERSION='1.1';
-const CHANGELOG=[{v:'1.1',date:'1 Dec 2026',items:['↩️ Undo after a mine is limited to 5 per game.']},{v:'1.0',date:'1 Dec 2026',items:['First version: Easy, Medium and Hard fields. The first dig is always safe.','Dig or Flag mode, press and hold to flag, tap a number to clear around it.','Best times for every player, stats, and one Undo when a mine goes off.']}];
+const APP_VERSION='1.2';
+const CHANGELOG=[{v:'1.2',date:'2 Dec 2026',items:['🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},{v:'1.1',date:'1 Dec 2026',items:['↩️ Undo after a mine is limited to 5 per game.']},{v:'1.0',date:'1 Dec 2026',items:['First version: Easy, Medium and Hard fields. The first dig is always safe.','Dig or Flag mode, press and hold to flag, tap a number to clear around it.','Best times for every player, stats, and one Undo when a mine goes off.']}];
 const KEY='family-mines-v1';
 const DIFFS={easy:{name:'Easy',c:9,r:9,m:10},medium:{name:'Medium',c:10,r:14,m:24},hard:{name:'Hard',c:12,r:18,m:42}};
 const ORDER=['easy','medium','hard'];
@@ -771,13 +806,13 @@ function renderRank(){
     const when=d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
     return`<li><span class="gt">${esc(pname(r.p))} · ${DIFFS[r.diff].name}</span><span class="gm">${r.won?'Cleared 🏆':'Boom 💥 '+r.cleared+'%'} · ${fmtT(r.time)}${r.helped?' · with Undo':''} · ${when}</span></li>`;}).join('')+'</ul>';
   $('rankBody').innerHTML=h;$('rankFoot').textContent=`${S.results.length} ${S.results.length===1?'game':'games'} saved on this device`;
-  clearArmed=false;$('clearHistBtn').textContent='Clear all results';
+
 }
 function openRank(){rankTab='best';renderRank();FG.show('rankOv');}
 $('rankBtn').onclick=openRank;
 $('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rankTab=b.dataset.tab;renderRank();});
 $('rankClose').onclick=()=>{FG.hide('rankOv');render();};
-$('clearHistBtn').onclick=()=>{if(!clearArmed){clearArmed=true;$('clearHistBtn').textContent='Tap again to clear everything';return;}S.results=[];if(S.game)S.game.recId=null;save();renderRank();render();};
+FG.clearButton($('clearHistBtn'),()=>{S.results=[];if(S.game)S.game.recId=null;save();renderHome();render();});
 
 /* ---------- clock ---------- */
 FG.clock(()=>S.game.state==='play',d=>{if(d){S.game.time+=d;$('mTime').textContent=fmtT(S.game.time);}});

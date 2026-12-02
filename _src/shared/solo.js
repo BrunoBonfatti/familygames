@@ -56,6 +56,7 @@ FG.solo=function(C){
     </details>
     <details class="hcard"><summary class="htitle">How to play</summary><ul class="howto">${C.howto.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
     <details class="hcard" id="newsBox"><summary class="htitle">Version history <span class="count" id="newsTag"></span></summary><ol class="news" id="newsList"></ol></details>
+    <div class="clearrow"><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
   </div>
 </div>
 <div class="overlay" id="rankOv" hidden>
@@ -64,7 +65,7 @@ FG.solo=function(C){
     <div class="tabs" id="rankTabs"><button data-tab="best" class="on">${TIME?'Best times':'High scores'}</button><button data-tab="stats">Stats</button><button data-tab="games">Games</button></div>
     <div id="rankBody"></div>
     <div class="actions"><button class="btn primary" id="rankClose">Close</button></div>
-    <div class="scoreline"><span id="rankFoot"></span><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
+    <div class="scoreline"><span id="rankFoot"></span></div>
   </div>
 </div>
 <div class="overlay" id="overOv" hidden>
@@ -164,7 +165,7 @@ FG.solo=function(C){
     return`<div class="tscroll"><table class="mini"><thead><tr><th>Player</th><th>High score</th><th>Games</th></tr></thead><tbody>${
       rows.map((x,i)=>`<tr><td><b>${['🥇 ','🥈 ','🥉 '][i]||''}${esc(x.p.name)}</b></td><td><b>${fmt(x.s.best)}</b></td><td>${x.s.games}</td></tr>`).join('')}</tbody></table></div>`;
   }
-  let rankTab='best',clearArmed=false;
+  let rankTab='best';
   function renderRank(){
     document.querySelectorAll('#rankTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===rankTab));
     let h;
@@ -179,14 +180,13 @@ FG.solo=function(C){
       if(TIME)return`<li><span class="gt">${esc(pname(r.p))} · ${esc(catName(r.cat))}</span><span class="gm">${r.won?'Solved ✅':'Not solved'} · ${fmtT(r.time)}${r.helped?' · with hints':''} · ${when}</span></li>`;
       return`<li><span class="gt">${esc(pname(r.p))} · ${fmt(r.score)} points</span><span class="gm">${esc(C.resultMeta(r))} · ${fmtT(r.time)} · ${when}</span></li>`;}).join('')+'</ul>';
     $('rankBody').innerHTML=h;$('rankFoot').textContent=`${S.results.length} ${S.results.length===1?'game':'games'} saved on this device`;
-    clearArmed=false;$('clearHistBtn').textContent='Clear all results';
   }
   function openRank(){app.pause();rankTab='best';renderRank();FG.show('rankOv');}
   app.openRank=openRank;
   $('rankBtn').onclick=openRank;
   $('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rankTab=b.dataset.tab;renderRank();});
   $('rankClose').onclick=()=>FG.hide('rankOv');
-  $('clearHistBtn').onclick=()=>{if(!clearArmed){clearArmed=true;$('clearHistBtn').textContent='Tap again to clear everything';return;}S.results=[];save();renderRank();};
+  FG.clearButton($('clearHistBtn'),()=>{S.results=[];save();renderHome();});
 
   /* ---------- home ---------- */
   let delArmed=null;

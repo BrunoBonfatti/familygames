@@ -94,6 +94,7 @@
       <summary class="htitle">Version history <span class="count" id="newsTag"></span></summary>
       <ol class="news" id="newsList"></ol>
     </details>
+    <div class="clearrow"><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
   </div>
 </div>
 
@@ -103,7 +104,7 @@
     <div class="tabs" id="rankTabs"><button data-tab="rank" class="on">Ranking</button><button data-tab="stats">Stats</button><button data-tab="games">Games</button></div>
     <div id="rankBody"></div>
     <div class="actions"><button class="btn primary" id="rankClose">Close</button></div>
-    <div class="scoreline"><span id="rankFoot"></span><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
+    <div class="scoreline"><span id="rankFoot"></span></div>
   </div>
 </div>
 
@@ -152,8 +153,8 @@
 (function(){
 const {$,esc,fmtT}=FG;
 const E=new Function($('engineSrc').textContent+';return{COLS,ROWS,emptyBoard,dropRow,play,oppOf,pieceOf};')();
-const APP_VERSION='1.1';const UNDO_MAX=5;
-const CHANGELOG=[{v:'1.1',date:'1 Dec 2026',items:['↩️ Undo is limited to 5 per player in each game.']},{v:'1.0',date:'1 Dec 2026',items:['First version: drop your discs and line up four.','Play together or against 🤖 CPU Easy, Medium or Hard, with hints and Undo.',"Who's winning bar, ranking, stats and game clock. Players are shared with the other Family Games."]}];
+const APP_VERSION='1.2';const UNDO_MAX=5;
+const CHANGELOG=[{v:'1.2',date:'2 Dec 2026',items:['🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},{v:'1.1',date:'1 Dec 2026',items:['↩️ Undo is limited to 5 per player in each game.']},{v:'1.0',date:'1 Dec 2026',items:['First version: drop your discs and line up four.','Play together or against 🤖 CPU Easy, Medium or Hard, with hints and Undo.',"Who's winning bar, ranking, stats and game clock. Players are shared with the other Family Games."]}];
 const KEY='family-four-v1';
 const CPUS=[{id:'cpu-e',name:'🤖 CPU Easy',lvl:'e'},{id:'cpu-m',name:'🤖 CPU Medium',lvl:'m'},{id:'cpu-h',name:'🤖 CPU Hard',lvl:'h'}];
 const THEMES={
@@ -443,13 +444,13 @@ function renderRank(){
     const when=d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
     return`<li><span class="gt">${esc(pname(g.w))} vs ${esc(pname(g.b))}</span><span class="gm">${g.win?esc(pname(g.win))+' won':'Draw'} · ${g.moves} discs · ${fmtT(g.time.w+g.time.b)} · ${when}</span></li>`;}).join('')+'</ul>';
   $('rankBody').innerHTML=h;$('rankFoot').textContent=`${S.results.length} ${S.results.length===1?'game':'games'} saved on this device`;
-  clearArmed=false;$('clearHistBtn').textContent='Clear all results';
+
 }
 function openRank(){rankTab='rank';renderRank();FG.show('rankOv');}
 $('rankBtn').onclick=openRank;
 $('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rankTab=b.dataset.tab;renderRank();});
 $('rankClose').onclick=()=>{FG.hide('rankOv');render();};
-$('clearHistBtn').onclick=()=>{if(!clearArmed){clearArmed=true;$('clearHistBtn').textContent='Tap again to clear everything';return;}S.results=[];if(S.game.result)S.game.recId=null;save();renderRank();render();};
+FG.clearButton($('clearHistBtn'),()=>{S.results=[];if(S.game.result)S.game.recId=null;save();renderHome();render();});
 
 /* ---------- clock ---------- */
 FG.clock(()=>S.clockOn&&!S.game.result,d=>{

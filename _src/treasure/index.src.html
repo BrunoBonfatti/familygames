@@ -116,6 +116,7 @@
       <summary class="htitle">Version history <span class="count" id="newsTag"></span></summary>
       <ol class="news" id="newsList"></ol>
     </details>
+    <div class="clearrow"><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
   </div>
 </div>
 
@@ -125,7 +126,7 @@
     <div class="tabs" id="rankTabs"><button data-tab="rank" class="on">Ranking</button><button data-tab="stats">Stats</button><button data-tab="games">Games</button></div>
     <div id="rankBody"></div>
     <div class="actions"><button class="btn primary" id="rankClose">Close</button></div>
-    <div class="scoreline"><span id="rankFoot"></span><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
+    <div class="scoreline"><span id="rankFoot"></span></div>
   </div>
 </div>
 
@@ -165,8 +166,8 @@
 <script>
 (function(){
 const {$,esc,fmtT}=FG;
-const APP_VERSION='1.0';
-const CHANGELOG=[{v:'1.0',date:'1 Dec 2026',items:['First version: race to the treasure with 2 to 4 players.','Roll two dice and choose one. Dolphins, sharks, octopuses and magic shells.','Play against 🤖 CPU Easy, Medium or Hard. Ranking and stats.']}];
+const APP_VERSION='1.1';
+const CHANGELOG=[{v:'1.1',date:'2 Dec 2026',items:['🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},{v:'1.0',date:'1 Dec 2026',items:['First version: race to the treasure with 2 to 4 players.','Roll two dice and choose one. Dolphins, sharks, octopuses and magic shells.','Play against 🤖 CPU Easy, Medium or Hard. Ranking and stats.']}];
 const KEY='family-treasure-v1',GOAL=60;
 const CPUS=[{id:'cpu-e',name:'🤖 CPU Easy',lvl:'e'},{id:'cpu-m',name:'🤖 CPU Medium',lvl:'m'},{id:'cpu-h',name:'🤖 CPU Hard',lvl:'h'}];
 const AV=[{e:'🦜',c:'#e5483f',n:'Parrot'},{e:'🐢',c:'#2fa84f',n:'Turtle'},{e:'🦀',c:'#f08a24',n:'Crab'},{e:'🐳',c:'#2f6fdb',n:'Whale'}];
@@ -401,13 +402,13 @@ function renderRank(){
     const when=d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
     return`<li><span class="gt">${g.ps.map(id=>esc(pname(id))).join(' · ')}</span><span class="gm">${esc(pname(g.win))} won · ${g.turns} turns · ${fmtT(g.time)} · ${when}</span></li>`;}).join('')+'</ul>';
   $('rankBody').innerHTML=h;$('rankFoot').textContent=`${S.results.length} ${S.results.length===1?'game':'games'} saved on this device`;
-  clearArmed=false;$('clearHistBtn').textContent='Clear all results';
+
 }
 function openRank(){rankTab='rank';renderRank();FG.show('rankOv');}
 $('rankBtn').onclick=openRank;
 $('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rankTab=b.dataset.tab;renderRank();});
 $('rankClose').onclick=()=>{FG.hide('rankOv');scheduleCPU();};
-$('clearHistBtn').onclick=()=>{if(!clearArmed){clearArmed=true;$('clearHistBtn').textContent='Tap again to clear everything';return;}S.results=[];save();renderRank();};
+FG.clearButton($('clearHistBtn'),()=>{S.results=[];save();renderHome();});
 FG.clock(()=>!!S.game.startedAt&&S.game.winner==null,d=>{if(!d&&S.game.startedAt&&S.game.winner==null)S.game.paused=(S.game.paused||0)+500;});
 
 /* ---------- boot ---------- */

@@ -350,6 +350,7 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
       <summary class="htitle">Version history <span class="count" id="newsTag"></span></summary>
       <ol class="news" id="newsList"></ol>
     </details>
+    <div style="display:flex;justify-content:center;padding:2px 0 8px"><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
   </div>
 </div>
 
@@ -359,7 +360,7 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
     <div class="tabs" id="rankTabs"><button data-tab="rank" class="on">Ranking</button><button data-tab="stats">Stats</button><button data-tab="games">Games</button></div>
     <div id="rankBody"></div>
     <div class="actions"><button class="btn primary" id="rankClose">Close</button></div>
-    <div class="scoreline"><span id="rankFoot"></span><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
+    <div class="scoreline"><span id="rankFoot"></span></div>
   </div>
 </div>
 
@@ -624,8 +625,9 @@ function finalize(st){
 }
 
 /* ---------- version history ---------- */
-const APP_VERSION='1.4';const UNDO_MAX=5;
+const APP_VERSION='1.5';const UNDO_MAX=5;
 const CHANGELOG=[
+  {v:'1.5',date:'2 Dec 2026',items:['🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
   {v:'1.4',date:'1 Dec 2026',items:['↩️ Undo is limited to 5 per player in each game. Learning from mistakes is part of the game!']},
   {v:'1.3',date:'1 Dec 2026',items:["📊 Who's winning bar under the board, updated after every move. Turn it off on the Home screen.",'Games open on the Home screen; full screen stays on inside Family Games.']},
   {v:'1.2',date:'1 Dec 2026',items:['🤖 CPU Beginner is a bit easier: now halfway between Starter and the 1.1 Beginner.',
@@ -704,6 +706,17 @@ const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- sound ---------- */
 let actx=null;
 function ac(){if(!S.sound)return null;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}catch(e){return null;}}
+/* iPhone: sound starts only from a tap and the silent switch mutes it; unlock on taps and ask for "playback" audio */
+const iOSdev=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let silentTag=null;
+function unlockSound(){if(!S.sound)return;
+  try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';}catch(e){}
+  try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running'){actx.resume();const s=actx.createBufferSource();s.buffer=actx.createBuffer(1,1,22050);s.connect(actx.destination);s.start(0);}}catch(e){}
+  if(iOSdev&&!navigator.audioSession){try{if(!silentTag){const n=4410,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+      w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+      silentTag=document.createElement('audio');silentTag.setAttribute('playsinline','');silentTag.loop=true;silentTag.src=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));}
+    if(silentTag.paused){const p=silentTag.play();if(p&&p.catch)p.catch(()=>{});}}catch(e){}}}
+['touchend','pointerup','click','keydown'].forEach(t=>document.addEventListener(t,unlockSound,true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(silentTag)silentTag.pause();if(actx&&actx.state==='running')try{actx.suspend();}catch(e){}}});
 function tone(f,d,type,vol,delay){const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02);}
 function boom(delay){const a=ac();if(!a)return;const t=a.currentTime+(delay||0),len=Math.floor(a.sampleRate*.35),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
@@ -1455,14 +1468,14 @@ function renderRank(){
   }
   $('rankBody').innerHTML=h;
   $('rankFoot').textContent=`${S.results.length} ${S.results.length===1?'game':'games'} saved on this device`;
-  clearHistArmed=false;$('clearHistBtn').textContent='Clear all results';
+
 }
 $('rankBtn').onclick=()=>{rankTab='rank';renderRank();show('rankOv');};
 $('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rankTab=b.dataset.tab;renderRank();});
 $('rankClose').onclick=()=>{hide('rankOv');render();};
-$('clearHistBtn').onclick=()=>{
-  if(!clearHistArmed){clearHistArmed=true;$('clearHistBtn').textContent='Tap again to clear everything';return;}
-  S.results=[];S.players.forEach(p=>delete p.base);if(S.game.result)S.game.scored=false;save();renderRank();render();};
+(function(){const btn=$('clearHistBtn');let armed=0;btn.onclick=()=>{
+  if(Date.now()-armed>4000){armed=Date.now();btn.textContent='Tap again to clear every result';setTimeout(()=>{if(armed&&Date.now()-armed>=3900){armed=0;btn.textContent='Clear all results';}},4000);return;}
+  armed=0;btn.textContent='Clear all results';S.results=[];S.players.forEach(p=>delete p.base);if(S.game.result)S.game.scored=false;save();renderSetup();render();};})();
 
 /* game clock: runs while someone is playing; pauses when hidden, a menu is open, or after 5 idle minutes */
 let lastTick=Date.now(),lastTouch=Date.now(),saveCount=0;
