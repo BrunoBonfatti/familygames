@@ -134,10 +134,10 @@ const FG=(function(){
   function gamepad(el,o){
     const arrow=d=>`<svg viewBox="0 0 24 24"><path d="${{u:'M5 15l7-7 7 7',d:'M5 9l7 7 7-7',l:'M15 5l-7 7 7 7',r:'M9 5l7 7-7 7'}[d]}"/></svg>`;
     const btn=(k,b)=>b?`<button class="gb ${k}" data-k="${k}" aria-label="${esc(b.sub||b.label||k)}"><span>${esc(b.label||k.toUpperCase())}</span>${b.sub?`<small>${esc(b.sub)}</small>`:''}</button>`:'';
-    const nb=(o.a?1:0)+(o.b?1:0);
+    const nb=(o.a?1:0)+(o.b?1:0)+(o.c?1:0);
     el.classList.add('gpad');const ap=el.closest('.app');if(ap)ap.classList.add('gp');
     el.innerHTML=(o.dpad===false?'':`<div class="dpad${nb?'':' only'}" aria-label="Direction pad"><i class="u">${arrow('u')}</i><i class="l">${arrow('l')}</i><i class="c"></i><i class="r">${arrow('r')}</i><i class="d">${arrow('d')}</i></div>`)+
-      (nb?`<div class="abtns${nb===1?' one':''}">${btn('b',o.b)}${btn('a',o.a)}</div>`:'');
+      (nb?`<div class="abtns${nb===1?' one':nb===3?' three':''}">${btn('b',o.b)}${btn('c',o.c)}${btn('a',o.a)}</div>`:'');
     const held=new Set(),reps={},cls={up:'u',down:'d',left:'l',right:'r'};
     function press(k){if(held.has(k))return;held.add(k);mark(k,true);if(o.down)o.down(k);
       const r=o.repeat&&o.repeat[k];if(r)reps[k]={t:setTimeout(()=>{reps[k].i=setInterval(()=>{if(o.down)o.down(k,true);},r[1]);},r[0])};}

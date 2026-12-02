@@ -1,5 +1,8 @@
 # Changelog
 
+## 2 Dec 2026 (Turbo GP 3.2)
+- **Three buttons** in Turbo GP: A = gas (hold), B = brake, new orange 🔥 = turbo, arranged in a triangle on the right (▲ is also gas, ▼ also brake). The shared controller now supports a third button (`c`).
+
 ## 2 Dec 2026 (Turbo GP 3.1)
 - **Gas pedal**: new setting, on by default: hold A to accelerate, let go to slow down, ▲ for turbo, B or ▼ to brake (keyboard: ▲/W gas, Space turbo). "Automatic" keeps the old behaviour (A = turbo).
 - **Steering fixed**: the car used to rotate the wrong way (nose left when steering right), which made the back seem to turn first. Cars now pivot on the rear axle and point where they are going, rivals too.

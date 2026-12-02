@@ -194,6 +194,10 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .gpad .gb.a{right:0;top:0;background:radial-gradient(circle at 35% 30%,#ff6b6b,#d62828)}
 .gpad .gb.b{left:0;bottom:0;background:radial-gradient(circle at 35% 30%,#5aa9ff,#1e5fd6)}
 .gpad .abtns.one .gb.a{top:0;right:auto;left:0}
+/* three buttons (Turbo GP): B bottom-left, C on top in the middle, A bottom-right */
+.gpad .abtns.three{width:calc(var(--gb)*2.75);height:calc(var(--gb)*2.15)}
+.gpad .abtns.three .gb.a{top:auto;bottom:calc(var(--gb)*.35)}
+.gpad .gb.c{left:calc(var(--gb)*.87);top:0;background:radial-gradient(circle at 35% 30%,#ffc65c,#f07b00)}
 .gpad .gb.on{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .gpad .gb:disabled{filter:grayscale(.8);opacity:.55}
 /* joystick games. Standing up: game buttons on top, stats, the game, and the controller at the bottom.

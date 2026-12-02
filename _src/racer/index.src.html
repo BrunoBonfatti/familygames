@@ -105,8 +105,9 @@ const MODES=[{v:'cup',name:'Grand Prix',small:'10 races, points and a podium'},{
 const PTS=[25,18,15,12,10,8],SCORE1=[1000,800,650,500,350,200];
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||'th');
 const app=FG.solo({
-  key:'family-racer-v2',version:'3.1',name:'Turbo GP',
-  changelog:[{v:'3.1',date:'2 Dec 2026',items:['🦶 New gas pedal: hold A to go, let go to slow down, ▲ for turbo. "Automatic" is still in the settings.','🏎️ Cars now turn like real cars: the nose points where you steer and the back follows.']},
+  key:'family-racer-v2',version:'3.2',name:'Turbo GP',
+  changelog:[{v:'3.2',date:'2 Dec 2026',items:['🎮 Three buttons: A = gas, B = brake and a new orange 🔥 button for the turbo.']},
+    {v:'3.1',date:'2 Dec 2026',items:['🦶 New gas pedal: hold A to go, let go to slow down. "Automatic" is still in the settings.','🏎️ Cars now turn like real cars: the nose points where you steer and the back follows.']},
     {v:'3.0',date:'2 Dec 2026',items:['🏎️ Real 3D: a new road with hills and banked curves, cartoon race cars with outlines and a chase camera.',
       '🌍 Every track is its own place: pyramids and cacti, a lighthouse and boats by the sea, fences full of animals, giant mushrooms in the fog, giant toys, a world of cubes, skyscrapers under neon arches, snowmen in falling snow, glowing alien crystals with a UFO, and a smoking volcano with lava.',
       '🪞 Rear-view mirror at the top, and a live list of who is in front of you.',
@@ -122,12 +123,13 @@ const app=FG.solo({
   settings:[{id:'mode',label:'Game',def:'cup',choices:MODES},
     {id:'diff',label:'Rivals',def:0,choices:DIFFS.map((d,i)=>({v:i,name:d.name,small:d.small}))},
     {id:'track',label:'Track (single race)',def:'desert',choices:CUP.map(k=>({v:k,name:TRACKS[k].ic+' '+TRACKS[k].name,small:TRACKS[k].small}))},
-    {id:'gas',label:'Gas pedal',def:'hold',choices:[{v:'hold',name:'Hold A to go',small:'A = gas, ▲ = turbo, B = brake'},{v:'auto',name:'Automatic',small:'The car speeds up by itself, A = turbo'}]},
+    {id:'gas',label:'Gas pedal',def:'hold',choices:[{v:'hold',name:'Hold A to go',small:'A = gas, B = brake, 🔥 = turbo'},{v:'auto',name:'Automatic',small:'The car speeds up by itself, A and 🔥 = turbo'}]},
     {id:'car',label:'Your car',def:'red',choices:CARS.map(c=>({v:c.v,name:c.name}))}],
   toggles:[],
   howto:['Grand Prix: race all 10 tracks, 2 laps each. After every race you get points: 1st 25, 2nd 18, 3rd 15, 4th 12, 5th 10, 6th 8. The most points after race 10 wins the cup!',
-    'Gas pedal "Hold A to go": hold A to speed up and let go to slow down; tap ▲ for a 🔥 turbo. Gas pedal "Automatic": the car speeds up by itself and A is the turbo.',
-    'Steer with ◀ ▶ on the arrow pad (or touch the left or right side of the screen). Button B (or ▼) is the brake: use it before a sharp curve. Keyboard: arrows, ▲ or W = gas, Space = turbo.',
+    'Three buttons: A (red) = gas, hold it to go and let go to slow down. B (blue) = brake, use it before a sharp curve. 🔥 (orange) = turbo.',
+    'Steer with ◀ ▶ on the arrow pad (or touch the left or right side of the screen). ▲ is gas too and ▼ is brake. Keyboard: arrows, ▲ or W = gas, ▼ = brake, Space = turbo.',
+    'Gas pedal "Automatic" in the settings: the car speeds up by itself and A is a turbo too.',
     'Drive over the yellow boost strips for a free burst of speed, and grab the floating ⚡ to win an extra turbo.',
     'Mud, puddles, lava and goo slow every car down, and ice and oil make every car slide, the rivals too. On Frozen Peaks the whole road is slippery.',
     'The mirror at the top shows who is behind you. The list on the left shows the order of the race, and the minimap shows the whole track.','Stay on the road: the grass and sand slow you down a lot. In curves the car drifts outwards, so steer into the curve early!'],
@@ -614,7 +616,7 @@ function drawHud(){
   ctx.fillStyle=g.turboT>0?'#ffb74d':'#fff';ctx.font=`900 ${W<440?15:18}px ${FONT}`;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(kmh+' km/h',16,25);
   ctx.fillStyle='rgba(0,0,0,.5)';rr(ctx,8,46,70,30,10);ctx.fill();ctx.fillStyle=g.turbos?'#ffd54f':'rgba(255,255,255,.45)';ctx.font=`900 16px ${FONT}`;ctx.fillText('🔥×'+g.turbos,16,61);
   if(S.gas==='hold'&&g.count<=0&&g.time<6000&&g.v<MAXV*.3&&!g.finished&&g.phase==='race'){ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.55)';rr(ctx,W/2-110,H*.38,220,36,12);ctx.fill();ctx.fillStyle='#fff';ctx.font=`900 16px ${FONT}`;ctx.fillText('Hold A to go!',W/2,H*.38+18);ctx.textAlign='left';}
-  if(g.phase==='race')tower(ctx,g,82);
+  if(g.phase==='race'&&g.count<=0)tower(ctx,g,82);
   minimap(ctx,g);
   if(mirrorRect){const m=mirrorRect;ctx.strokeStyle='#22252e';ctx.lineWidth=5;rr(ctx,m.x-2,m.y-2,m.w+4,m.h+4,9);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1.5;rr(ctx,m.x+1,m.y+1,m.w-2,m.h-2,7);ctx.stroke();}
   if((g.count>0||g.time<700)&&!app.paused&&!g.over&&g.phase==='race'){const n=g.count>0?Math.ceil(g.count/1000):0;ctx.textAlign='center';
@@ -626,7 +628,7 @@ function drawHud(){
   app.drawPaused(ctx,W,H,Math.min(W,H)/12);
   $('sPos').textContent=ord(g.pos);$('sLap').textContent=`${Math.min(g.laps,g.lap+1)}/${g.laps}`;
   if(g.mode==='cup'){$('sTime').textContent=`${g.race+1}/10`;$('sTimeL').textContent='Race';}else{$('sTime').textContent=fmtT(g.time);$('sTimeL').textContent='Time';}
-  const hold=S.gas==='hold';pad.setSub('a',g.phase!=='race'?'Next':hold?'Gas':'Turbo ×'+g.turbos);
+  const hold=S.gas==='hold';pad.setSub('a',g.phase!=='race'?'Next':hold?'Gas':'Turbo');pad.setSub('c','Turbo ×'+g.turbos);
 }
 function layout(){
   const st=$('stage');st.style.height='';const sw=st.clientWidth,sh=st.clientHeight;H=Math.max(200,Math.floor(sh));W=Math.max(200,Math.floor(Math.min(sw,H*1.7)));SPDW=W<440?94:112;
@@ -652,9 +654,9 @@ function frame(t){
 let padL=false,padR=false,padB=false,padG=false,keyG=false;
 const touches=new Map();
 function wake(){if(app.paused&&S.game&&!S.game.over&&!FG.overlayOpen())app.resume();}
-const pad=FG.gamepad($('bottomCard'),{a:{label:'A',sub:'Gas'},b:{label:'B',sub:'Brake'},
-  down:k=>{wake();const g=S.game;if(k==='a'&&(S.gas!=='hold'||!g||g.phase!=='race'))turbo();if(k==='up')turbo();sync();},up:()=>sync()});
-function sync(){const h=pad.held,t=[...touches.values()];padL=h.has('left')||t.includes('left');padR=h.has('right')||t.includes('right');padB=h.has('b')||h.has('down');padG=h.has('a');}
+const pad=FG.gamepad($('bottomCard'),{a:{label:'A',sub:'Gas'},b:{label:'B',sub:'Brake'},c:{label:'🔥',sub:'Turbo ×3'},
+  down:k=>{wake();const g=S.game;if(k==='c'||(k==='a'&&(S.gas!=='hold'||!g||g.phase!=='race')))turbo();sync();},up:()=>sync()});
+function sync(){const h=pad.held,t=[...touches.values()];padL=h.has('left')||t.includes('left');padR=h.has('right')||t.includes('right');padB=h.has('b')||h.has('down');padG=h.has('a')||h.has('up');}
 hud.addEventListener('pointerdown',e=>{wake();const r=hud.getBoundingClientRect();touches.set(e.pointerId,e.clientX-r.left<r.width/2?'left':'right');sync();try{hud.setPointerCapture(e.pointerId);}catch(x){}});
 ['pointerup','pointercancel'].forEach(t=>hud.addEventListener(t,e=>{touches.delete(e.pointerId);sync();}));
 addEventListener('keydown',e=>{if(FG.overlayOpen())return;if(e.key==='ArrowLeft'||e.key==='a'){keyL=true;e.preventDefault();wake();}if(e.key==='ArrowRight'||e.key==='d'){keyR=true;e.preventDefault();wake();}if(e.key===' '||e.key==='Enter'||((e.key==='ArrowUp'||e.key==='w')&&S.gas!=='hold')){e.preventDefault();turbo();}if((e.key==='ArrowUp'||e.key==='w')&&S.gas==='hold'){keyG=true;e.preventDefault();wake();if(S.game&&S.game.phase!=='race')turbo();}if(e.key==='ArrowDown'||e.key==='s'){keyB=true;e.preventDefault();}});
