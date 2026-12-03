@@ -1,6 +1,6 @@
 # Family Games
 
-Thirteen games for the family: Chess, Checkers, Four in a Row, Treasure Trail, Sudoku, Minesweeper, 2048, Block Drop, Brick Blaster, Cheese Chase, Snake, Turbo GP and Captain Boots. Works offline once opened, and each game installs as an app.
+Sixteen games for the family: Chess, Checkers, Four in a Row, Treasure Trail, Sudoku, Minesweeper, 2048, Block Drop, Brick Blaster, Cheese Chase, Snake, Turbo GP, Captain Boots, Rocket Run, Gem Quest and Marble Rush. Works offline once opened, and each game installs as an app.
 
 Play at **https://brunobonfatti.github.io/familygames/**
 
@@ -20,6 +20,9 @@ Play at **https://brunobonfatti.github.io/familygames/**
 | `/familygames/g2048/` | 2048 |
 | `/familygames/bricks/` | Brick Blaster |
 | `/familygames/cat/` | Captain Boots 3D platformer |
+| `/familygames/runner/` | Rocket Run 3D endless runner |
+| `/familygames/gems/` | Gem Quest match-3 (24 levels) |
+| `/familygames/marbles/` | Marble Rush marble shooter (15 levels) |
 
 ## Editing
 

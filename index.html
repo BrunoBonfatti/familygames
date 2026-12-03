@@ -276,6 +276,7 @@ body{overflow:auto}
 .game .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;pointer-events:none;
   -webkit-mask-image:linear-gradient(160deg,rgba(0,0,0,.35) 0%,#000 55%);mask-image:linear-gradient(160deg,rgba(0,0,0,.35) 0%,#000 55%)}
 .game>:not(.shot){position:relative;z-index:1}
+.game>.newb{position:absolute;top:10px;right:10px;z-index:2;background:#ffd400;color:#3a2600;font:900 .7rem/1 var(--f-head);padding:5px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.3);letter-spacing:.04em}
 .game h2,.game p{text-shadow:0 2px 6px rgba(0,0,0,.45)}
 .game .gi{display:flex;gap:4px;font-family:var(--f-emoji);font-size:34px;line-height:1}
 .game h2{margin:0;font:900 clamp(1.15rem,2.2vw,1.5rem)/1.05 var(--f-head)}
@@ -573,6 +574,15 @@ const GAMES=[
   {id:'racer',name:'Turbo GP',path:'racer/',icons:['🏎️','🔥'],blurb:'A real 3D Grand Prix in ten wild places, with a mirror and five fair rivals. Use your turbo and finish on the podium!',
    bg:'linear-gradient(135deg,#1b1446,#d6423a 60%,#ff9f1c)',key:'family-racer-v2',solo:true,score:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
+  {id:'runner',name:'Rocket Run',path:'runner/',icons:['🏃','🚀'],blurb:'A 3D run from the city to the Moon: change lanes, jump, slide, climb the wagons and grab coins and power-ups.',
+   bg:'linear-gradient(135deg,#123a6b,#2f9e6b 60%,#ffc400)',key:'family-runner-v1',solo:true,score:true,new:true,
+   games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
+  {id:'gems',name:'Gem Quest',path:'gems/',icons:['💎','👑'],blurb:'Swap the gems to line up three of a kind. Special gems, ice, stones and crowns in 24 levels.',
+   bg:'linear-gradient(135deg,#160a35,#7b3fc4 55%,#ff7ab8)',key:'family-gems-v1',solo:true,score:true,new:true,
+   games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
+  {id:'marbles',name:'Marble Rush',path:'marbles/',icons:['🔴','🟡'],blurb:'Shoot marbles into the rolling chain before it reaches the hole. Make combos in 15 levels.',
+   bg:'linear-gradient(135deg,#0f3d2a,#a0301a 60%,#ffd21f)',key:'family-marbles-v1',solo:true,score:true,new:true,
+   games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
   {id:'chase',name:'Cheese Chase',path:'chase/',icons:['🐭','🧀'],blurb:'Eat every crumb in the maze and keep away from the cats. Big cheese makes them run!',
    bg:'linear-gradient(135deg,#26331d,#4e9a2f 60%,#d9a400)',key:'family-chase-v1',solo:true,score:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
@@ -601,7 +611,7 @@ function renderGames(){
   document.querySelectorAll('#hubTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   $('lbBox').hidden=tab!=='vs';
   $('games').innerHTML=GAMES.filter(g=>tab==='solo'?g.solo:!g.solo).map(g=>{const s=FG.load(g.key,null),n=s&&s.results?s.results.length:0;
-    return`<a class="game" href="${g.path}" style="--g:${g.bg}"><img class="shot" src="shots/${g.id}.jpg" alt="" loading="lazy" decoding="async"><div class="gi">${g.icons.map(i=>`<span>${i}</span>`).join('')}</div>
+    return`<a class="game" href="${g.path}" style="--g:${g.bg}"><img class="shot" src="shots/${g.id}.jpg" alt="" loading="lazy" decoding="async"><div class="gi">${g.icons.map(i=>`<span>${i}</span>`).join('')}</div>${g.new&&!n?'<span class="newb">NEW</span>':''}
       <div><h2>${esc(g.name)}</h2><p>${esc(g.blurb)}</p></div>
       <div class="gf"><span class="meta">${n?n+' played':'New'}</span><span class="play">Play ▸</span></div></a>`;}).join('');
 }

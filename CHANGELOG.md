@@ -1,5 +1,12 @@
 # Changelog
 
+## 3 Dec 2026 (three new games)
+- **Rocket Run 1.0** (new, 3D): endless runner in the cartoon three.js style. Three lanes, jump, slide, ramps onto wagons, coins, power-ups (magnet, shield, double coins, rocket, super jump), worlds that change every 700 m (Toy City, Jungle, Desert, Snowy Mountains, Moon Base), three runners (Max, Luna, Bolt), one second chance per run.
+- **Gem Quest 1.0** (new): match-3 with faceted gems, Line/Bomb/Rainbow specials and special+special combos, cascades, hints, shuffles, bonus moves turning into Line Gems. 24 levels in 3 worlds with ice, stones, chains and crowns, 3 stars per level, 3 lives per game, progress kept per player.
+- **Marble Rush 1.0** (new): marble chain shooter on 7 track shapes (rows, spiral, waves, horseshoe, square spiral, heart, zigzag, plus mirrored versions), gap pull-back combos, power-up marbles (bomb, slow, reverse, laser aim), 15 levels in 3 worlds, 3 stars per level.
+- Hub: the three new games on the Play solo tab with a NEW badge, screenshots and icons.
+- Turbo GP 3.3 / shared: settings rows with more than 5 choices wrap into a grid (the track list was cut off on iPad).
+
 ## 2 Dec 2026 (Turbo GP 3.2)
 - **Three buttons** in Turbo GP: A = gas (hold), B = brake, new orange 🔥 = turbo, arranged in a triangle on the right (▲ is also gas, ▼ also brake). The shared controller now supports a third button (`c`).
 

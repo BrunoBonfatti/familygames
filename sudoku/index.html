@@ -287,6 +287,7 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .mini th,.mini td{padding:8px;text-align:right;border-top:1px solid var(--line)}
 .mini th:first-child,.mini td:first-child{text-align:left}
 .mini th{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
+.seg.many{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
 .pseg{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
 .seg button small{display:block;font-weight:600;font-size:.72rem;color:var(--muted);margin-top:2px}
 .optlabel{display:block;margin:14px 0 8px;font:800 1rem var(--f-head)}
@@ -718,7 +719,7 @@ FG.solo=function(C){
   function renderHome(){
     const ps=FG.players();if(!ps.some(p=>p.id===S.player))S.player=ps[0].id;
     $('playerSeg').innerHTML=ps.map(p=>`<button data-p="${p.id}" class="${p.id===S.player?'on':''}">${esc(p.name)}</button>`).join('');
-    $('settingsBox').innerHTML=(C.settings||[]).map(s=>`<span class="optlabel">${esc(s.label)}</span><div class="seg" data-s="${s.id}">${
+    $('settingsBox').innerHTML=(C.settings||[]).map(s=>`<span class="optlabel">${esc(s.label)}</span><div class="seg${s.choices.length>5?' many':''}" data-s="${s.id}">${
       s.choices.map(c=>`<button data-v="${c.v}" class="${String(S[s.id])===String(c.v)?'on':''}">${esc(c.name)}${c.small?`<small>${esc(c.small)}</small>`:''}</button>`).join('')}</div>`).join('');
     $('homeRecords').innerHTML=bestTable();
     $('themeGrid').innerHTML=Object.entries(C.themes).map(([k,t])=>`<button class="tcard${k===S.theme?' on':''}" data-k="${k}"><span class="tn">${esc(t.label)}</span><span class="tstrip" style="background:${t.sw[0]}">${

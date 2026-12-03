@@ -1,0 +1,379 @@
+<title>Marble Rush</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*@include ../shared/fg.css*/
+/*@include ../shared/solo.css*/
+.well.mwell{padding:0;overflow:hidden;position:relative;background:#10241c}
+#cv{position:absolute;left:0;top:0;display:block;touch-action:none}
+.lvov{position:absolute;inset:0;z-index:3;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px;display:grid;align-content:start;justify-items:center;gap:12px}
+.lvov.dim{background:rgba(8,6,18,.6);align-content:center}
+.maphead{width:min(100%,620px);display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;font:900 1rem var(--f-head);flex-wrap:wrap}
+.maphead .hearts{font-family:var(--f-emoji);font-size:1.25rem;letter-spacing:2px}
+.maphead button{border:0;border-radius:12px;padding:9px 12px;font:800 .85rem var(--f-body);background:rgba(255,255,255,.16);color:#fff}
+.world{width:min(100%,620px);border-radius:20px;padding:12px 12px 14px;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.world h3{margin:0 0 10px;font:900 1.15rem var(--f-head);display:flex;align-items:center;gap:8px}
+.world h3 small{font:700 .78rem var(--f-body);opacity:.85;margin-left:auto}
+.lvgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.lvbtn{border:0;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;align-content:center;gap:1px;font:900 clamp(1.1rem,4.4vw,1.7rem)/1 var(--f-head);color:#3a2600;
+  background:radial-gradient(circle at 35% 28%,#fff6c8,#ffd54f 45%,#f0a500);box-shadow:0 4px 0 #a86f00,inset 0 2px 0 rgba(255,255,255,.6)}
+.lvbtn .st{font-family:var(--f-emoji);font-size:clamp(.55rem,2.2vw,.8rem);letter-spacing:0;line-height:1}
+.lvbtn.done{background:radial-gradient(circle at 35% 28%,#e9fff0,#7ee2a0 45%,#2bb673);color:#0b3d22;box-shadow:0 4px 0 #17774a,inset 0 2px 0 rgba(255,255,255,.6)}
+.lvbtn.lock{background:rgba(255,255,255,.14);color:rgba(255,255,255,.6);box-shadow:none;font-size:1.1rem}
+.lvbtn.next{animation:lvpulse 1.2s ease-in-out infinite}
+@keyframes lvpulse{50%{transform:scale(1.07);box-shadow:0 4px 0 #a86f00,0 0 0 6px rgba(255,213,79,.35)}}
+.lvcard{width:min(100%,420px);background:var(--surface);color:var(--ink);border-radius:22px;padding:18px 18px 16px;display:grid;gap:10px;text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.45)}
+.lvcard h3{margin:0;font:900 1.5rem/1.15 var(--f-head)}
+.lvcard .bigstars{font-family:var(--f-emoji);font-size:2.6rem;letter-spacing:6px;line-height:1.1}
+.lvcard .bigstars i{font-style:normal;opacity:.25;filter:grayscale(1)}.lvcard .bigstars i.on{opacity:1;filter:none}
+.lvcard p{margin:0;color:var(--muted);font-weight:700}
+.lvcard .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lvgo{border:0;border-radius:14px;padding:13px 14px;font:900 1.05rem var(--f-head);background:linear-gradient(135deg,#ff9f1c,#e0303d);color:#fff;box-shadow:0 3px 0 #8f1d26}
+.lvgo.alt{background:var(--surface2);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.lvtip{font:700 .9rem var(--f-body);color:var(--ink);background:#fff3c4;border-radius:12px;padding:8px 10px}
+.mini-path{width:100%;max-width:220px;aspect-ratio:1;justify-self:center;border-radius:16px}
+</style>
+
+<main class="app gp" id="app">
+  <div class="card bstat" id="topCard">
+    <div class="box"><b id="sLv">1</b><small>Level</small></div>
+    <div class="box"><b id="sScore">0</b><small>Score</small></div>
+    <div class="box"><b id="sLives" class="e">❤️❤️❤️</b><small>Lives</small></div>
+  </div>
+  <div class="stage" id="stage"><div class="well mwell" id="well"><canvas id="cv" aria-label="Marble track"></canvas><div class="lvov" id="ov" hidden></div></div></div>
+  <div id="bottomCard"></div>
+  <nav class="controls" id="controls"></nav>
+</main>
+
+<script>
+/*@include ../shared/fg.js*/
+</script>
+<script>
+/*@include ../shared/solo.js*/
+</script>
+<script>
+(function(){
+const {$}=FG;
+/* The play area is an 800×800 square. A chain of marbles rolls along a curved track towards the hole.
+   Shoot marbles into the chain: three or more of the same colour touching disappear. */
+const WS=800,BR=20,D=BR*2;
+const COLS=[{n:'red',c:'#ff3b4e',l:'#ffb0b8',d:'#8e0a1a'},{n:'yellow',c:'#ffd21f',l:'#fff6b0',d:'#9a7400'},{n:'blue',c:'#2f86ff',l:'#b6d6ff',d:'#0a3a8a'},
+  {n:'green',c:'#22c55e',l:'#b6f5cc',d:'#0b5e2a'},{n:'purple',c:'#a855f7',l:'#e4c6ff',d:'#4c1d95'},{n:'white',c:'#e8eef5',l:'#ffffff',d:'#7a8898'}];
+const POW={bomb:{e:'💣',name:'Bomb'},slow:{e:'🐢',name:'Slow down'},back:{e:'⏪',name:'Go back'},aim:{e:'🎯',name:'Laser aim'}};
+const WORLDS=[{name:'Jungle Temple',ic:'🌴',bg:['#0f3d2a','#1f6b3f','#3d8a3a'],track:['#6b5a3a','#a08a5c','#c9b384'],card:'linear-gradient(160deg,#0f3d2a,#3d8a3a)'},
+  {name:'Frozen Lake',ic:'❄️',bg:['#0e3a66','#3f86c4','#bfe3ff'],track:['#5b7a99','#a9c6e0','#e6f3ff'],card:'linear-gradient(160deg,#0e3a66,#3f86c4)'},
+  {name:'Lava Cave',ic:'🌋',bg:['#1a0606','#4a0e0a','#8a2a10'],track:['#3a2a28','#6b4a40','#a0705a'],card:'linear-gradient(160deg,#2a0808,#a0301a)'}];
+/* ---------- tracks: corners rounded, then cut into tiny equal steps ---------- */
+function roundPoly(P,rad){const out=[P[0]];for(let i=1;i<P.length-1;i++){const [ax,ay]=P[i-1],[bx,by]=P[i],[cx,cy]=P[i+1];
+    const l1=Math.hypot(bx-ax,by-ay),l2=Math.hypot(cx-bx,cy-by),r=Math.min(rad,l1/2,l2/2);const p0=[bx+(ax-bx)/l1*r,by+(ay-by)/l1*r],p2=[bx+(cx-bx)/l2*r,by+(cy-by)/l2*r];
+    for(let k=0;k<=12;k++){const t=k/12,u=1-t;out.push([u*u*p0[0]+2*u*t*bx+t*t*p2[0],u*u*p0[1]+2*u*t*by+t*t*p2[1]]);}}out.push(P[P.length-1]);return out;}
+function spiral(turns,r0,r1,cw){const P=[[400,-60],[400,400-r0]];const N=Math.round(turns*60);for(let i=0;i<=N;i++){const a=-Math.PI/2+(cw?1:-1)*i/N*turns*Math.PI*2,r=r0+(r1-r0)*i/N;P.push([400+Math.cos(a)*r,400+Math.sin(a)*r]);}return P;}
+function heart(){const P=[[400,-60],[400,150]];for(let i=0;i<=120;i++){const t=i/120*Math.PI*1.74;const x=16*Math.pow(Math.sin(t),3),y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);P.push([400+x*22,385-y*22]);}return P;}
+const mir=P=>P.map(([x,y])=>[800-x,y]);
+const PATHS={
+  rows:{pts:()=>roundPoly([[-60,80],[730,80],[730,200],[70,200],[70,320],[730,320],[730,440],[70,440],[70,540],[300,540]],58),sh:[470,680]},
+  spiral:{pts:()=>spiral(2.15,375,140,true),sh:[400,400]},
+  wave:{pts:()=>roundPoly([[80,-60],[80,720],[200,720],[200,80],[320,80],[320,720],[440,720],[440,80],[560,80],[560,360]],58),sh:[680,560]},
+  horse:{pts:()=>roundPoly([[-60,730],[80,730],[80,80],[720,80],[720,730],[600,730],[600,210],[200,210],[200,600],[340,600]],60),sh:[400,430]},
+  square:{pts:()=>roundPoly([[-60,70],[730,70],[730,730],[70,730],[70,180],[620,180],[620,620],[180,620],[180,300],[470,300]],55),sh:[400,470]},
+  heart:{pts:heart,sh:[400,410]},
+  zig:{pts:()=>roundPoly([[-60,90],[720,150],[90,270],[720,390],[90,510],[560,630]],85),sh:[650,720]}
+};
+const LEVELS=[
+  {p:'rows',k:4,n:40,v:30,tip:'Tap where you want to shoot. Make 3 or more of the same colour touch!'},
+  {p:'spiral',k:4,n:50,v:30,tip:'Tap the cannon to swap your marble with the next one.'},
+  {p:'wave',k:4,n:55,v:32},
+  {p:'horse',k:5,n:55,v:32,tip:'Marbles with a picture are power-ups: 💣 blows up, 🐢 slows down, ⏪ pushes back, 🎯 aims for you.'},
+  {p:'square',k:5,n:60,v:33},
+  {p:'rows',m:1,k:5,n:65,v:34},
+  {p:'heart',k:5,n:65,v:34},
+  {p:'zig',k:5,n:70,v:35},
+  {p:'spiral',m:1,k:5,n:75,v:36},
+  {p:'wave',m:1,k:5,n:80,v:37},
+  {p:'square',m:1,k:6,n:80,v:38},
+  {p:'horse',m:1,k:6,n:85,v:39},
+  {p:'heart',k:6,n:90,v:40},
+  {p:'zig',m:1,k:6,n:95,v:41},
+  {p:'spiral',k:6,n:105,v:42,tip:'The last level of the Lava Cave. You can do it!'}
+];
+LEVELS.forEach((L,i)=>{L.w=Math.floor(i/5);});
+const LIVES=3;
+const app=FG.solo({
+  key:'family-marbles-v1',version:'1.0',name:'Marble Rush',
+  changelog:[{v:'1.0',date:'3 Dec 2026',items:['New game! A chain of marbles rolls along a track towards the hole. Shoot marbles into it: 3 or more of the same colour together disappear.',
+    '🔗 Combos: when a gap closes and the colours match, they pop again by themselves.','💣🐢⏪🎯 Power-up marbles.',
+    '🗺️ 15 levels in three worlds (Jungle Temple, Frozen Lake and Lava Cave) with rows, spirals, a horseshoe, a square spiral, waves, zigzags and a heart.']}],
+  heroBg:'linear-gradient(135deg,#0f3d2a 0%,#a0301a 55%,#ffd21f 100%)',heroArt:['🔴','🟡','🔵','🟢','🟣'],
+  blurb:'Stop the marbles before they reach the hole! Shoot to make three of the same colour touch, make combos and clear 15 levels.',
+  themes:{std:{label:'Standard',sw:['#1f6b3f','#ff3b4e','#ffd21f','#2f86ff','#22c55e','#a855f7']}},
+  settings:[],toggles:[{id:'guide',label:'Show the aiming line',def:true}],
+  howto:['A chain of marbles rolls along the track towards the hole. If one gets into the hole, you lose a life.',
+    'Tap (or press and slide your finger) where you want to shoot. The marble flies from the cannon and joins the chain where it hits.',
+    'When 3 or more marbles of the same colour touch, they disappear. If the two sides of the gap have the same colour, they pull together and pop again: that is a combo!',
+    'Tap the cannon to swap your marble with the next one. Keyboard: ◀ ▶ to aim, Space to shoot, ▼ to swap.',
+    'Power-up marbles: 💣 blows up the marbles around it, 🐢 slows the chain down, ⏪ pushes it back, 🎯 gives you a laser aim. Pop them to use them.',
+    'Clear every marble to finish the level. You have 3 lives in a game; your stars and open levels are kept for every player.'],
+  resultMeta:r=>`${r.levels} ${r.levels===1?'level':'levels'} cleared · ${r.stars} ⭐`,
+  againSub:()=>'Back to the map',next:null,newGame,overDelay:900,overIcon:'🔴',overTitle:'Game over'
+});
+const S=app.S;S.theme='std';S.prog=S.prog||{};
+const prog=()=>S.prog[S.player]||(S.prog[S.player]={stars:{}});
+const opened=i=>i===0||(prog().stars[i-1]||0)>0;
+function newGame(){return{mode:'map',score:0,lives:LIVES,time:0,started:false,won:[],lv:0};}
+
+/* ---------- the track for a level ---------- */
+let track=null;
+function buildTrack(L){const P0=PATHS[L.p].pts();const P=L.m?mir(P0):P0;const sh=L.m?[800-PATHS[L.p].sh[0],PATHS[L.p].sh[1]]:PATHS[L.p].sh;
+  const pts=[];let carry=0;pts.push(P[0]);
+  for(let i=1;i<P.length;i++){const [ax,ay]=P[i-1],[bx,by]=P[i],l=Math.hypot(bx-ax,by-ay);let d=2-carry;while(d<=l){pts.push([ax+(bx-ax)*d/l,ay+(by-ay)*d/l]);d+=2;}carry=l-(d-2);}
+  // where the track becomes visible
+  let s0=0;for(let i=0;i<pts.length;i++){const [x,y]=pts[i];if(x>-BR&&y>-BR&&x<WS+BR&&y<WS+BR){s0=i*2;break;}}
+  track={pts,L:(pts.length-1)*2,sh,s0,key:L.p+(L.m?'m':'')};bgCanvas=null;}
+function posAt(s){const p=track.pts;const f=Math.max(0,Math.min(p.length-1.001,s/2)),i=Math.floor(f),t=f-i;const a=p[i],b=p[i+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];}
+function tanAt(s){const a=posAt(s-3),b=posAt(s+3),l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l];}
+
+/* ---------- level start ---------- */
+let uid=1;
+function pickColor(g,prev){if(prev!=null&&Math.random()<.42)return prev;return Math.floor(Math.random()*g.k);}
+function startLevel(i){
+  const g=S.game,L=LEVELS[i];buildTrack(L);
+  Object.assign(g,{mode:'play',lv:i,k:L.k,left:L.n,total:L.n,v:L.v,balls:[],shots:[],ls:0,combo:0,streak:0,rush:true,slowT:0,backT:0,aimT:0,dying:false,ending:false,
+    cur:Math.floor(Math.random()*L.k),nxt:Math.floor(Math.random()*L.k),aim:-Math.PI/2,lastShot:0,lastCol:null,started:true,danger:0,tip:L.tip,tipT:L.tip?6000:0,popped:0});
+  fx.length=0;layout();ov(null);FG.sound.sfx.good();save();
+}
+function newBall(g){const c=pickColor(g,g.lastCol);g.lastCol=c;const b={id:uid++,c,s:0,ins:0};
+  if(g.total-g.left>8&&Math.random()<.045){b.pw=['bomb','slow','back','aim'][Math.floor(Math.random()*4)];}return b;}
+function colorsInPlay(g){const set=new Set(g.balls.map(b=>b.c));return set.size?[...set]:[...Array(g.k).keys()];}
+function refreshAmmo(g){const ok=colorsInPlay(g);if(!ok.includes(g.cur))g.cur=ok[Math.floor(Math.random()*ok.length)];if(!ok.includes(g.nxt))g.nxt=ok[Math.floor(Math.random()*ok.length)];}
+
+/* ---------- the chain ---------- */
+function segments(g){const B=g.balls,out=[];let st=0;for(let i=1;i<=B.length;i++){if(i===B.length||B[i].s-B[i-1].s>D+.6){out.push([st,i-1]);st=i;}}return out;}
+function step(g,dt){
+  const s=dt/1000,B=g.balls;
+  g.slowT=Math.max(0,g.slowT-dt);g.backT=Math.max(0,g.backT-dt);g.aimT=Math.max(0,g.aimT-dt);if(g.tipT>0)g.tipT-=dt;
+  const head=B.length?B[B.length-1].s:0,frac=head/track.L;
+  if(g.rush&&(head>track.s0+track.L*.2||g.left<=0))g.rush=false;
+  let v=g.rush?420:g.v*(1-.45*Math.max(0,Math.min(1,(frac-.7)/.3)));
+  if(g.slowT>0)v*=.35;if(g.backT>0&&!g.rush)v=-g.v*2.4;
+  if(g.dying)v=900;
+  // the back part of the chain is pushed; everything else only moves when pushed
+  const seg=segments(g);
+  if(B.length){const [a,b]=seg[0];if(v<0){const back=Math.max(v*s,-(B[a].s+D*2));for(let i=a;i<=b;i++)B[i].s+=back;}else if(g.dying){for(const x of B)x.s+=v*s;}else B[a].s+=v*s;}
+  // gaps with the same colour on both sides pull together
+  if(!g.dying)for(let k=1;k<seg.length;k++){const A=B[seg[k-1][1]],F=B[seg[k][0]];if(A.c===F.c&&!A.ins&&!F.ins){const sp=(F.pull=(F.pull||200)+1800*s);const d=Math.min(sp*s,F.s-A.s-D);for(let i=seg[k][0];i<=seg[k][1];i++)B[i].s-=d;
+      if(F.s-A.s<=D+.7){F.pull=0;g.combo++;FG.sound.tone(300,.08,'square',.06);checkMatch(g,F,true);break;}}else F.pull=0;}
+  for(let i=1;i<B.length;i++)if(B[i].s<B[i-1].s+D)B[i].s=B[i-1].s+D;
+  // new marbles come out at the start
+  while(g.left>0&&!g.dying&&(!B.length||B[0].s>=D)){const nb=newBall(g);nb.s=B.length?B[0].s-D:0;B.unshift(nb);g.left--;}
+  for(const b of B){if(b.ins>0){b.ins=Math.max(0,b.ins-dt/110);if(b.ins===0&&b.check){b.check=false;checkMatch(g,b,false);}}b.rot=(b.s/BR);}
+  // the hole
+  if(B.length&&B[B.length-1].s>=track.L){if(!g.dying){g.dying=true;FG.sound.sfx.bad();bigText('Oh no!');}
+    while(B.length&&B[B.length-1].s>=track.L)B.pop();}
+  if(g.dying&&!B.length&&!g.ending){g.ending=true;setTimeout(()=>loseLevel(g),500);}
+  g.danger=B.length?Math.max(0,(B[B.length-1].s/track.L-.8)/.2):0;
+  if(g.danger>0&&!g.dying){g.beat=(g.beat||0)-dt;if(g.beat<=0){g.beat=900-g.danger*500;FG.sound.tone(90,.12,'sine',.18);}}
+  // shots in flight
+  for(let i=g.shots.length-1;i>=0;i--){const sh=g.shots[i];let hit=false;
+    for(let sub=0;sub<3&&!hit;sub++){sh.x+=sh.vx*s/3;sh.y+=sh.vy*s/3;
+      for(let j=0;j<B.length;j++){const p=posAt(B[j].s);if((p[0]-sh.x)**2+(p[1]-sh.y)**2<(D*.92)**2){insert(g,j,sh);hit=true;break;}}}
+    if(hit||sh.x<-60||sh.y<-60||sh.x>WS+60||sh.y>WS+60){g.shots.splice(i,1);if(!hit){g.streak=0;}}}
+  if(!g.dying&&!g.ending&&g.left<=0&&!B.length&&!g.shots.length&&g.mode==='play')winLevel(g);
+}
+function insert(g,j,sh){const B=g.balls,b=B[j],p=posAt(b.s),t=tanAt(b.s);const ahead=(sh.x-p[0])*t[0]+(sh.y-p[1])*t[1]>0;
+  const nb={id:uid++,c:sh.c,s:ahead?b.s+D:b.s,ins:1,fx:sh.x,fy:sh.y,check:true};
+  if(ahead)B.splice(j+1,0,nb);else{B.splice(j,0,nb);}
+  for(let i=1;i<B.length;i++)if(B[i].s<B[i-1].s+D)B[i].s=B[i-1].s+D;
+  FG.sound.tone(420,.05,'triangle',.08);}
+function checkMatch(g,b,fromPull){const B=g.balls;let i=B.indexOf(b);if(i<0)return;
+  let a=i,e=i;while(a>0&&B[a-1].c===b.c&&b.s-B[a-1].s<(i-a+1)*D+1)a--;while(e<B.length-1&&B[e+1].c===b.c&&B[e+1].s-b.s<(e-i+1)*D+1)e++;
+  const n=e-a+1;
+  if(n<3){if(!fromPull){g.combo=0;g.streak=0;}else g.combo=0;return;}
+  if(!fromPull){g.combo=1;g.streak++;}
+  const gone=B.splice(a,n);const mult=Math.max(1,g.combo);let pts=n*10*mult+(n>3?(n-3)*20:0)+(g.streak>2&&!fromPull?g.streak*10:0);
+  const extra=[];
+  for(const x of gone){const p=posAt(x.s);burst(p[0],p[1],COLS[x.c].c,10);
+    if(x.pw){usePower(g,x,p,extra);}}
+  for(const x of extra){const k=B.indexOf(x);if(k>=0){B.splice(k,1);const p=posAt(x.s);burst(p[0],p[1],COLS[x.c].c,8);pts+=10;}}
+  g.ls+=pts;g.popped+=n+extra.length;const p=posAt(gone[Math.floor(n/2)].s);popText(p[0],p[1],'+'+pts);
+  playPop(mult);if(mult>=2)bigText(`Combo ×${mult}!`);else if(g.streak>=4&&!fromPull)bigText(`${g.streak} in a row!`);
+  refreshAmmo(g);
+}
+function usePower(g,x,p,extra){FG.sound.sfx.good();
+  if(x.pw==='bomb'){ringFx(p[0],p[1],110);FG.sound.noise(0,.5,.5,400);for(const y of g.balls){const q=posAt(y.s);if(Math.hypot(q[0]-p[0],q[1]-p[1])<110)extra.push(y);}}
+  else if(x.pw==='slow'){g.slowT=6000;bigText('🐢 Slow down!');}
+  else if(x.pw==='back'){g.backT=2600;bigText('⏪ Go back!');}
+  else if(x.pw==='aim'){g.aimT=12000;bigText('🎯 Laser aim!');}}
+function shoot(){const g=S.game;if(!g||g.mode!=='play'||g.dying||app.paused)return;const now=performance.now();if(now-g.lastShot<200||g.shots.length>=2)return;g.lastShot=now;
+  const [sx,sy]=track.sh,sp=g.aimT>0?1500:1050;g.shots.push({x:sx+Math.cos(g.aim)*46,y:sy+Math.sin(g.aim)*46,vx:Math.cos(g.aim)*sp,vy:Math.sin(g.aim)*sp,c:g.cur});
+  g.cur=g.nxt;const ok=colorsInPlay(g);g.nxt=ok[Math.floor(Math.random()*ok.length)];refreshAmmo(g);recoil=1;FG.sound.tone(240,.08,'square',.06);FG.sound.noise(0,.08,.15,2000);}
+function swapAmmo(){const g=S.game;if(!g||g.mode!=='play')return;const t=g.cur;g.cur=g.nxt;g.nxt=t;swapAnim=1;FG.sound.sfx.tap();}
+
+/* ---------- level end ---------- */
+function winLevel(g){g.mode='won';const L=LEVELS[g.lv];const bonus=Math.round(g.total*8*(1+(LEVELS.length-g.lv)*0));g.ls+=bonus;
+  const t=L.n*12,st=g.ls>=t*2.2?3:g.ls>=t*1.5?2:1,p=prog(),before=p.stars[g.lv]||0;p.stars[g.lv]=Math.max(before,st);if(!g.won.includes(g.lv))g.won.push(g.lv);
+  g.score+=g.ls;g.res={win:true,st,ls:g.ls,bonus};FG.sound.sfx.win();FG.confetti();bigText('Clear!');save();setTimeout(()=>{if(S.game===g){g.mode='result';showResult();}},1100);}
+function loseLevel(g){if(S.game!==g)return;g.lives--;g.mode='result';g.res={win:false,ls:g.ls};save();showResult();}
+
+/* ---------- map and panels ---------- */
+function ov(html,dim){const o=$('ov');if(html==null){o.hidden=true;o.innerHTML='';return;}o.hidden=false;o.className='lvov'+(dim?' dim':'');o.innerHTML=html;}
+function pathPreview(L){const P0=PATHS[L.p].pts(),P=L.m?mir(P0):P0,sh=L.m?[800-PATHS[L.p].sh[0],PATHS[L.p].sh[1]]:PATHS[L.p].sh,w=WORLDS[L.w];
+  return `<svg class="mini-path" viewBox="0 0 800 800" style="background:linear-gradient(160deg,${w.bg[0]},${w.bg[1]})"><polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${w.track[2]}" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+    <circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="34" fill="#111" stroke="#ffd54f" stroke-width="10"/><circle cx="${sh[0]}" cy="${sh[1]}" r="46" fill="#f0b43c" stroke="#7a4a10" stroke-width="8"/></svg>`;}
+function showMap(){
+  const g=S.game,p=prog();g.mode='map';let nextI=LEVELS.findIndex((L,i)=>opened(i)&&!(p.stars[i]>0));if(nextI<0)nextI=LEVELS.length-1;
+  const hearts='❤️'.repeat(Math.max(0,g.lives))+'🤍'.repeat(Math.max(0,LIVES-g.lives));
+  let h=`<div class="maphead"><span class="hearts">${hearts}</span><span>Score ${g.score.toLocaleString()}</span>${g.won.length?'<button id="endRun">Save score &amp; finish</button>':''}</div>`;
+  WORLDS.forEach((w,wi)=>{const lv=LEVELS.map((L,i)=>i).filter(i=>LEVELS[i].w===wi),stars=lv.reduce((a,i)=>a+(p.stars[i]||0),0);
+    h+=`<section class="world" style="background:${w.card}"><h3>${w.ic} ${w.name}<small>${stars} / ${lv.length*3} ⭐</small></h3><div class="lvgrid">${lv.map(i=>{const s=p.stars[i]||0,op=opened(i);
+      return `<button class="lvbtn ${!op?'lock':s?'done':''} ${i===nextI?'next':''}" data-lv="${i}" ${op?'':'disabled'}>${op?i+1:'🔒'}${op?`<span class="st">${'⭐'.repeat(s)||'·'}</span>`:''}</button>`;}).join('')}</div></section>`;});
+  ov(h);
+  $('ov').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{if(app.paused)app.resume();FG.sound.sfx.tap();showIntro(+b.dataset.lv);});
+  const e=$('endRun');if(e)e.onclick=()=>endRun();
+  const nb=$('ov').querySelector('.next');if(nb)setTimeout(()=>{try{nb.scrollIntoView({block:'center'});}catch(x){}},50);save();
+}
+function showIntro(i){const L=LEVELS[i],w=WORLDS[L.w];
+  ov(`<div class="lvcard"><h3>${w.ic} Level ${i+1}</h3><p>${w.name} · ${L.n} marbles · ${L.k} colours</p>${pathPreview(L)}
+    ${L.tip?`<div class="lvtip">💡 ${L.tip}</div>`:''}<div class="row"><button class="lvgo alt" id="bMap">Map</button><button class="lvgo" id="bPlay">Play ▶</button></div></div>`,true);
+  $('bMap').onclick=showMap;$('bPlay').onclick=()=>{if(app.paused)app.resume();startLevel(i);};}
+function showResult(){const g=S.game,r=g.res;
+  if(r.win){const last=g.lv>=LEVELS.length-1;
+    ov(`<div class="lvcard"><h3>Level ${g.lv+1} clear!</h3><div class="bigstars">${[1,2,3].map(k=>`<i class="${k<=r.st?'on':''}">⭐</i>`).join('')}</div><p>${r.ls.toLocaleString()} points (bonus ${r.bonus}) · total ${g.score.toLocaleString()}</p>
+      <div class="row"><button class="lvgo alt" id="bMap">Map</button><button class="lvgo" id="bNext">${last?'Finish 🏆':'Next level ▶'}</button></div></div>`,true);
+    $('bMap').onclick=showMap;$('bNext').onclick=()=>{if(last)endRun();else showIntro(g.lv+1);};}
+  else{const out=g.lives<=0;
+    ov(`<div class="lvcard"><h3>${out?'No lives left':'A marble got into the hole!'}</h3><div class="bigstars">💔</div><p>${out?'Your game is over.':`You have ${g.lives} ${g.lives===1?'life':'lives'} left.`}</p>
+      <div class="row">${out?`<button class="lvgo" id="bEnd" style="grid-column:span 2">See my score</button>`:`<button class="lvgo alt" id="bMap">Map</button><button class="lvgo" id="bAgain">Try again 🔁</button>`}</div></div>`,true);
+    if(out)$('bEnd').onclick=endRun;else{$('bMap').onclick=showMap;$('bAgain').onclick=()=>startLevel(g.lv);}}}
+function endRun(){const g=S.game;if(!g||g.over)return;ov(null);g.mode='over';app.finish({score:g.score,time:g.time,levels:g.won.length,stars:g.won.reduce((a,i)=>a+(prog().stars[i]||0),0)});}
+
+/* ======================= drawing ======================= */
+const cv=$('cv');const ctx=cv.getContext('2d');let W=360,H=520,dpr=1,sc=1,ox=0,oy=0,bgCanvas=null,recoil=0,swapAnim=0;
+const spr=new Map();
+function ballSprite(c,size){const k=c+'|'+size;if(spr.has(k))return spr.get(k);const cnv=document.createElement('canvas');cnv.width=cnv.height=size;const x=cnv.getContext('2d'),r=size/2,C=COLS[c];
+  const gr=x.createRadialGradient(r*.7,r*.6,r*.1,r,r,r);gr.addColorStop(0,C.l);gr.addColorStop(.45,C.c);gr.addColorStop(1,C.d);x.fillStyle=gr;x.beginPath();x.arc(r,r,r*.96,0,7);x.fill();
+  x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=Math.max(1,size*.03);x.stroke();spr.set(k,cnv);return cnv;}
+function drawBall(b,x,y,r,rot){const sz=Math.round(r*2*sc*dpr);ctx.drawImage(ballSprite(b.c,sz),x-r,y-r,r*2,r*2);
+  // a band that rolls with the marble
+  ctx.save();ctx.beginPath();ctx.arc(x,y,r*.9,0,7);ctx.clip();ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=r*.22;const o=Math.sin(rot||0)*r*.9;ctx.beginPath();ctx.ellipse(x+o*.2,y,r*.35+Math.abs(Math.cos(rot||0))*r*.4,r*1.2,0,0,7);ctx.stroke();ctx.restore();
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(x-r*.35,y-r*.42,r*.26,r*.15,-.6,0,7);ctx.fill();
+  if(b.pw){ctx.font=`${Math.round(r*1.15)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(POW[b.pw].e,x,y+r*.08);}}
+function buildBg(g){const L=LEVELS[g.lv],w=WORLDS[L.w],c=document.createElement('canvas');c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
+  const gr=x.createLinearGradient(0,0,W*.4,H);gr.addColorStop(0,w.bg[0]);gr.addColorStop(.55,w.bg[1]);gr.addColorStop(1,w.bg[2]);x.fillStyle=gr;x.fillRect(0,0,W,H);
+  x.translate(ox,oy);x.scale(sc,sc);const ex0=-ox/sc,ey0=-oy/sc,EW=W/sc,EH=H/sc;
+  // world details
+  for(let i=0;i<110;i++){const a=(Math.sin(i*12.9898)*43758.5453)%1,b=(Math.sin(i*78.233)*12345.678)%1,px=ex0+Math.abs(a)*EW,py=ey0+Math.abs(b)*EH;
+    if(L.w===0){x.fillStyle=`rgba(20,60,20,${.25+((i*7)%5)*.05})`;x.beginPath();x.ellipse(px,py,26+((i*3)%4)*10,12,i,0,7);x.fill();}
+    else if(L.w===1){x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.arc(px,py,2+((i*3)%4),0,7);x.fill();}
+    else{x.strokeStyle=`rgba(255,${120+((i*13)%80)},40,.35)`;x.lineWidth=3;x.beginPath();x.moveTo(px,py);x.lineTo(px+30*Math.cos(i),py+30*Math.sin(i));x.lineTo(px+50*Math.cos(i+1),py+40*Math.sin(i+1));x.stroke();}}
+  // the groove
+  const P=track.pts;const line=(w2,col)=>{x.strokeStyle=col;x.lineWidth=w2;x.lineCap='round';x.lineJoin='round';x.beginPath();for(let i=0;i<P.length;i+=2)i?x.lineTo(P[i][0],P[i][1]):x.moveTo(P[i][0],P[i][1]);x.stroke();};
+  x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=14;x.shadowOffsetY=6;line(D+18,w.track[0]);x.shadowColor='transparent';line(D+8,w.track[1]);line(D-6,w.track[0]);line(6,w.track[2]);
+  // the hole at the end
+  const e=P[P.length-1];x.fillStyle='#ffd54f';x.beginPath();x.arc(e[0],e[1],BR+12,0,7);x.fill();x.fillStyle='#7a4a10';x.beginPath();x.arc(e[0],e[1],BR+7,0,7);x.fill();
+  const hg=x.createRadialGradient(e[0],e[1],2,e[0],e[1],BR+6);hg.addColorStop(0,'#000');hg.addColorStop(1,'#2a1a08');x.fillStyle=hg;x.beginPath();x.arc(e[0],e[1],BR+5,0,7);x.fill();
+  x.fillStyle='#fff';for(let k=0;k<6;k++){const a=k/6*Math.PI*2;x.beginPath();x.moveTo(e[0]+Math.cos(a)*(BR+5),e[1]+Math.sin(a)*(BR+5));x.lineTo(e[0]+Math.cos(a+.25)*(BR-3),e[1]+Math.sin(a+.25)*(BR-3));x.lineTo(e[0]+Math.cos(a+.5)*(BR+5),e[1]+Math.sin(a+.5)*(BR+5));x.fill();}
+  bgCanvas=c;}
+function drawShooter(g,t){const [x,y]=track.sh,a=g.aim,rk=recoil*8;ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(4,10,58,52,0,0,7);ctx.fill();
+  const gr=ctx.createRadialGradient(-14,-18,6,0,0,58);gr.addColorStop(0,'#ffe9a8');gr.addColorStop(.6,'#f0b43c');gr.addColorStop(1,'#a8660f');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,52,0,7);ctx.fill();
+  ctx.strokeStyle='#6b3d08';ctx.lineWidth=5;ctx.stroke();
+  for(let k=0;k<8;k++){const b=k/8*Math.PI*2+t/3000;ctx.fillStyle='#c98a22';ctx.beginPath();ctx.arc(Math.cos(b)*42,Math.sin(b)*42,5,0,7);ctx.fill();}
+  ctx.rotate(a);ctx.translate(-rk,0);
+  ctx.fillStyle='#8a5a14';ctx.strokeStyle='#4a2c06';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(10,-24);ctx.lineTo(64,-20);ctx.lineTo(64,20);ctx.lineTo(10,24);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ffd54f';ctx.fillRect(56,-22,10,44);
+  drawBall({c:g.cur},46,0,BR,0);
+  ctx.restore();
+  // next marble
+  const nx=x-Math.cos(a)*30,ny=y-Math.sin(a)*30,ns=BR*.62*(1+.4*swapAnim);ctx.beginPath();ctx.arc(nx,ny,ns+4,0,7);ctx.fillStyle='rgba(60,30,0,.7)';ctx.fill();drawBall({c:g.nxt},nx,ny,ns,0);}
+function draw(t){
+  const g=S.game;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#0b1a12';ctx.fillRect(0,0,W,H);
+  if(!g||!g.mode||g.mode==='map'||!track){if(g&&g.mode==='map'){const w=WORLDS[0];const gr=ctx.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#0b1a12');gr.addColorStop(1,'#3a2410');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}app.drawPaused(ctx,W,H,Math.min(W,H)/12);return;}
+  if(!bgCanvas)buildBg(g);
+  // fill outside the square with the world colour
+  ctx.drawImage(bgCanvas,0,0,W,H);
+  ctx.save();ctx.translate(ox,oy);ctx.scale(sc,sc);
+  // danger glow at the hole
+  if(g.danger>0){const e=track.pts[track.pts.length-1];const a=g.danger*(.5+.5*Math.sin(t/120));const rg=ctx.createRadialGradient(e[0],e[1],10,e[0],e[1],120);rg.addColorStop(0,`rgba(255,40,40,${.7*a})`);rg.addColorStop(1,'rgba(255,0,0,0)');ctx.fillStyle=rg;ctx.fillRect(e[0]-130,e[1]-130,260,260);}
+  // aim line
+  if(g.mode==='play'&&!g.dying&&(S.guide||g.aimT>0)){const [sx,sy]=track.sh;let x=sx+Math.cos(g.aim)*60,y=sy+Math.sin(g.aim)*60,hitP=null;
+    for(let k=0;k<70&&!hitP;k++){x+=Math.cos(g.aim)*12;y+=Math.sin(g.aim)*12;if(x<0||y<0||x>WS||y>WS)break;for(const b of g.balls){const p=posAt(b.s);if((p[0]-x)**2+(p[1]-y)**2<(D*.9)**2){hitP=[x,y];break;}}}
+    ctx.strokeStyle=g.aimT>0?'rgba(255,60,60,.85)':'rgba(255,255,255,.45)';ctx.lineWidth=g.aimT>0?4:3;ctx.setLineDash(g.aimT>0?[]:[4,12]);ctx.beginPath();ctx.moveTo(sx+Math.cos(g.aim)*60,sy+Math.sin(g.aim)*60);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
+    if(hitP){ctx.strokeStyle=COLS[g.cur].c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(hitP[0],hitP[1],BR,0,7);ctx.stroke();}}
+  // marbles
+  for(const b of g.balls){if(b.s<track.s0-BR)continue;let [x,y]=posAt(b.s);if(b.ins>0){x=x+(b.fx-x)*b.ins;y=y+(b.fy-y)*b.ins;}
+    ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x+2,y+5,BR*.95,BR*.8,0,0,7);ctx.fill();drawBall(b,x,y,BR,b.rot);}
+  for(const sh of g.shots)drawBall({c:sh.c},sh.x,sh.y,BR,0);
+  drawShooter(g,t);
+  for(const f of fx)drawFx(f);
+  ctx.restore();
+  // top bar: progress of marbles still to come
+  const pw=Math.min(W-24,360),px=(W-pw)/2,py=10,done=(g.total-g.left)/g.total;ctx.fillStyle='rgba(0,0,0,.45)';rr(ctx,px,py,pw,16,8);ctx.fill();
+  const bg2=ctx.createLinearGradient(px,0,px+pw,0);bg2.addColorStop(0,'#ffd21f');bg2.addColorStop(1,'#ff3b4e');ctx.fillStyle=bg2;rr(ctx,px,py,Math.max(16,pw*done),16,8);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='800 11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(g.left>0?`${g.left} marbles to come`:'All marbles are out!',W/2,py+8);
+  const icons=[g.slowT>0?'🐢':'',g.backT>0?'⏪':'',g.aimT>0?'🎯':''].filter(Boolean).join(' ');if(icons){ctx.font='20px "Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.fillText(icons,W/2,py+34);}
+  ctx.font=`900 ${Math.round(Math.min(22,W*.05))}px ui-rounded,system-ui,sans-serif`;ctx.textAlign='left';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=4;ctx.strokeText(g.ls.toLocaleString(),12,py+40);ctx.fillText(g.ls.toLocaleString(),12,py+40);
+  if(bigMsg&&bigMsg.life>0){const a=Math.min(1,bigMsg.life/300),k=1+.3*Math.max(0,(bigMsg.life-1100)/300);ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,H*.4);ctx.scale(k,k);
+    ctx.font=`900 ${Math.round(Math.min(W*.09,50))}px ui-rounded,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=8;ctx.strokeStyle='#5a1a08';ctx.strokeText(bigMsg.text,0,0);
+    const gg=ctx.createLinearGradient(0,-30,0,30);gg.addColorStop(0,'#fff6a8');gg.addColorStop(1,'#ff9f1c');ctx.fillStyle=gg;ctx.fillText(bigMsg.text,0,0);ctx.restore();}
+  if(g.tipT>0&&g.mode==='play'){ctx.globalAlpha=Math.min(1,g.tipT/400);ctx.font=`800 ${Math.round(Math.max(13,Math.min(16,W*.035)))}px system-ui,sans-serif`;const mw=Math.min(W-40,440),lines=wrap(g.tip,mw),lh=20,hh=lines.length*lh+16,yy=H-hh-12;
+    ctx.fillStyle='rgba(255,243,196,.96)';rr(ctx,W/2-mw/2-10,yy,mw+20,hh,12);ctx.fill();ctx.fillStyle='#3a2600';ctx.textAlign='center';ctx.textBaseline='middle';lines.forEach((l,i)=>ctx.fillText(l,W/2,yy+8+lh/2+i*lh));ctx.globalAlpha=1;}
+  app.drawPaused(ctx,W,H,Math.min(W,H)/12);
+}
+function wrap(s,w){const out=[];let line='';for(const word of s.split(' ')){const t=line?line+' '+word:word;if(ctx.measureText(t).width>w&&line){out.push(line);line=word;}else line=t;}if(line)out.push(line);return out;}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+/* ---------- effects ---------- */
+const fx=[];let bigMsg=null;
+function burst(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=80+Math.random()*220;fx.push({k:'p',x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:450+Math.random()*300,max:750,col,s:3+Math.random()*4});}
+  fx.push({k:'ring',x,y,rad:BR*1.6,life:260,max:260,col:'#ffffff'});}
+function ringFx(x,y,rad){fx.push({k:'ring',x,y,rad,life:450,max:450,col:'#fff3c0'});}
+function popText(x,y,text){fx.push({k:'txt',x,y,text,life:800,max:800});}
+function bigText(text){bigMsg={text,life:1400};}
+function drawFx(f){const a=Math.max(0,f.life/f.max);
+  if(f.k==='p'){ctx.globalAlpha=a;ctx.fillStyle=f.col;ctx.beginPath();ctx.arc(f.x,f.y,f.s*a+1,0,7);ctx.fill();ctx.globalAlpha=1;}
+  else if(f.k==='ring'){ctx.globalAlpha=a;ctx.strokeStyle=f.col;ctx.lineWidth=6*a+1;ctx.beginPath();ctx.arc(f.x,f.y,f.rad*(1.1-a*.6),0,7);ctx.stroke();ctx.globalAlpha=1;}
+  else if(f.k==='txt'){ctx.globalAlpha=Math.min(1,a*1.5);ctx.font='900 26px ui-rounded,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5;ctx.strokeStyle='rgba(40,10,0,.8)';
+    const y=f.y-(1-a)*40;ctx.strokeText(f.text,f.x,y);ctx.fillStyle='#fff';ctx.fillText(f.text,f.x,y);ctx.globalAlpha=1;}}
+function stepFx(dt){const s=dt/1000;for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;if(f.life<=0){fx.splice(i,1);continue;}if(f.k==='p'){f.x+=f.vx*s;f.y+=f.vy*s;f.vx*=.96;f.vy*=.96;}}if(bigMsg)bigMsg.life-=dt;
+  recoil=Math.max(0,recoil-s*6);swapAnim=Math.max(0,swapAnim-s*5);}
+function playPop(m){const f=[392,523,659,784,988,1175][Math.min(5,m-1)];FG.sound.tone(f,.1,'triangle',.11);FG.sound.tone(f*1.25,.12,'triangle',.08,.06);FG.sound.tone(f*1.5,.14,'triangle',.06,.12);}
+
+/* ---------- loop and layout ---------- */
+let last=0,keyL=false,keyR=false;
+function frame(t){const dt=Math.min(40,t-(last||t));last=t;const g=S.game;
+  if(g&&!g.over&&!app.paused&&(g.mode==='play'||g.mode==='won')&&track){g.time+=dt;if(keyL)g.aim-=dt/1000*2.2;if(keyR)g.aim+=dt/1000*2.2;if(g.mode==='play')step(g,dt);stepFx(dt);}
+  draw(t);
+  if(g){$('sLv').textContent=g.mode==='map'?'Map':String(g.lv+1);$('sScore').textContent=((g.score||0)+(g.mode==='play'?g.ls||0:0)).toLocaleString();$('sLives').textContent='❤️'.repeat(Math.max(0,g.lives))+'🤍'.repeat(Math.max(0,LIVES-g.lives));}
+  requestAnimationFrame(frame);}
+function layout(){const st=$('stage');W=Math.max(240,Math.floor(st.clientWidth));H=Math.max(300,Math.floor(st.clientHeight));dpr=Math.min(3,window.devicePixelRatio||1);
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';$('well').style.width=W+'px';$('well').style.height=H+'px';
+  const top=Math.min(54,H*.08);sc=Math.min(W/WS,(H-top)/WS);ox=(W-WS*sc)/2;oy=top+(H-top-WS*sc)/2;bgCanvas=null;}
+if(window.ResizeObserver)new ResizeObserver(()=>layout()).observe($('stage'));addEventListener('resize',layout);
+
+/* ---------- input: point to aim, let go to shoot, tap the cannon to swap ---------- */
+let aiming=null;
+function toWorld(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left-ox)/sc,(e.clientY-r.top-oy)/sc];}
+function aimAt(g,p){const [sx,sy]=track.sh;g.aim=Math.atan2(p[1]-sy,p[0]-sx);}
+cv.addEventListener('pointerdown',e=>{const g=S.game;if(!g||g.over)return;if(app.paused){if(!FG.overlayOpen())app.resume();return;}if(g.mode!=='play'||!track)return;
+  if(g.tipT>0)g.tipT=Math.min(g.tipT,300);
+  const p=toWorld(e),[sx,sy]=track.sh;if(Math.hypot(p[0]-sx,p[1]-sy)<60){swapAmmo();return;}
+  aiming=e.pointerId;aimAt(g,p);try{cv.setPointerCapture(e.pointerId);}catch(x){}});
+cv.addEventListener('pointermove',e=>{const g=S.game;if(aiming!==e.pointerId||!g||g.mode!=='play')return;aimAt(g,toWorld(e));});
+cv.addEventListener('pointerup',e=>{if(aiming!==e.pointerId)return;aiming=null;const g=S.game;if(g&&g.mode==='play'){aimAt(g,toWorld(e));shoot();}});
+cv.addEventListener('pointercancel',()=>{aiming=null;});
+addEventListener('keydown',e=>{if(FG.overlayOpen())return;const g=S.game;if(!g||g.mode!=='play')return;
+  if(e.key==='ArrowLeft'){keyL=true;e.preventDefault();}if(e.key==='ArrowRight'){keyR=true;e.preventDefault();}
+  if(e.key===' '||e.key==='ArrowUp'||e.key==='Enter'){e.preventDefault();if(app.paused)app.resume();else shoot();}if(e.key==='ArrowDown'||e.key==='s'){e.preventDefault();swapAmmo();}});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keyL=false;if(e.key==='ArrowRight')keyR=false;});
+addEventListener('blur',()=>{keyL=keyR=false;aiming=null;});
+
+/* ---------- boot ---------- */
+function save(){app.save();}
+if(!S.game||S.game.over)S.game=newGame();
+if(S.game.mode==='play'||S.game.mode==='won'||S.game.mode==='result'){if(S.game.lv!=null)buildTrack(LEVELS[S.game.lv]);if(S.game.mode==='won')S.game.mode='result';}
+layout();
+let seen=null;setInterval(()=>{const g=S.game;if(g!==seen){seen=g;fx.length=0;
+  if(g&&!g.over){if(g.mode==='map'||!g.mode)showMap();else if(g.mode==='result'&&g.res)showResult();else if(g.mode==='play'){buildTrack(LEVELS[g.lv]);layout();ov(null);}}}},120);
+requestAnimationFrame(frame);
+app.openHome();
+window.__marbles={get S(){return S;},LEVELS,PATHS,startLevel,shoot,swapAmmo,get track(){return track;},showMap,posAt}; // used by the automatic tests
+})();
+</script>

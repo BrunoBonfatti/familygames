@@ -23,6 +23,7 @@
 .mini th,.mini td{padding:8px;text-align:right;border-top:1px solid var(--line)}
 .mini th:first-child,.mini td:first-child{text-align:left}
 .mini th{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
+.seg.many{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
 .pseg{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
 .seg button small{display:block;font-weight:600;font-size:.72rem;color:var(--muted);margin-top:2px}
 .optlabel{display:block;margin:14px 0 8px;font:800 1rem var(--f-head)}

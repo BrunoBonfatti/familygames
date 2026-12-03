@@ -1,5 +1,5 @@
-const PREFIX='fg-hub-',CACHE=PREFIX+'e01cff57';
-const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-apple.png", "shots/blocks.jpg", "shots/bricks.jpg", "shots/cat.jpg", "shots/chase.jpg", "shots/checkers.jpg", "shots/chess.jpg", "shots/four.jpg", "shots/g2048.jpg", "shots/mines.jpg", "shots/racer.jpg", "shots/snake.jpg", "shots/sudoku.jpg", "shots/treasure.jpg"];
+const PREFIX='fg-hub-',CACHE=PREFIX+'4b732cf4';
+const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-apple.png", "shots/blocks.jpg", "shots/bricks.jpg", "shots/cat.jpg", "shots/chase.jpg", "shots/checkers.jpg", "shots/chess.jpg", "shots/four.jpg", "shots/g2048.jpg", "shots/gems.jpg", "shots/marbles.jpg", "shots/mines.jpg", "shots/racer.jpg", "shots/runner.jpg", "shots/snake.jpg", "shots/sudoku.jpg", "shots/treasure.jpg"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&(k.startsWith(PREFIX)||(PREFIX==='fg-chess-'&&k.startsWith('family-chess-')))).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{

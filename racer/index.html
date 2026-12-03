@@ -287,6 +287,7 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .mini th,.mini td{padding:8px;text-align:right;border-top:1px solid var(--line)}
 .mini th:first-child,.mini td:first-child{text-align:left}
 .mini th{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
+.seg.many{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
 .pseg{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
 .seg button small{display:block;font-weight:600;font-size:.72rem;color:var(--muted);margin-top:2px}
 .optlabel{display:block;margin:14px 0 8px;font:800 1rem var(--f-head)}
@@ -732,7 +733,7 @@ FG.solo=function(C){
   function renderHome(){
     const ps=FG.players();if(!ps.some(p=>p.id===S.player))S.player=ps[0].id;
     $('playerSeg').innerHTML=ps.map(p=>`<button data-p="${p.id}" class="${p.id===S.player?'on':''}">${esc(p.name)}</button>`).join('');
-    $('settingsBox').innerHTML=(C.settings||[]).map(s=>`<span class="optlabel">${esc(s.label)}</span><div class="seg" data-s="${s.id}">${
+    $('settingsBox').innerHTML=(C.settings||[]).map(s=>`<span class="optlabel">${esc(s.label)}</span><div class="seg${s.choices.length>5?' many':''}" data-s="${s.id}">${
       s.choices.map(c=>`<button data-v="${c.v}" class="${String(S[s.id])===String(c.v)?'on':''}">${esc(c.name)}${c.small?`<small>${esc(c.small)}</small>`:''}</button>`).join('')}</div>`).join('');
     $('homeRecords').innerHTML=bestTable();
     $('themeGrid').innerHTML=Object.entries(C.themes).map(([k,t])=>`<button class="tcard${k===S.theme?' on':''}" data-k="${k}"><span class="tn">${esc(t.label)}</span><span class="tstrip" style="background:${t.sw[0]}">${
@@ -818,8 +819,9 @@ const MODES=[{v:'cup',name:'Grand Prix',small:'10 races, points and a podium'},{
 const PTS=[25,18,15,12,10,8],SCORE1=[1000,800,650,500,350,200];
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||'th');
 const app=FG.solo({
-  key:'family-racer-v2',version:'3.2',name:'Turbo GP',
-  changelog:[{v:'3.2',date:'2 Dec 2026',items:['🎮 Three buttons: A = gas, B = brake and a new orange 🔥 button for the turbo.']},
+  key:'family-racer-v2',version:'3.3',name:'Turbo GP',
+  changelog:[{v:'3.3',date:'3 Dec 2026',items:['The list of tracks on Home now fits on iPad and phones (it wraps into two rows instead of being cut off).']},
+    {v:'3.2',date:'2 Dec 2026',items:['🎮 Three buttons: A = gas, B = brake and a new orange 🔥 button for the turbo.']},
     {v:'3.1',date:'2 Dec 2026',items:['🦶 New gas pedal: hold A to go, let go to slow down. "Automatic" is still in the settings.','🏎️ Cars now turn like real cars: the nose points where you steer and the back follows.']},
     {v:'3.0',date:'2 Dec 2026',items:['🏎️ Real 3D: a new road with hills and banked curves, cartoon race cars with outlines and a chase camera.',
       '🌍 Every track is its own place: pyramids and cacti, a lighthouse and boats by the sea, fences full of animals, giant mushrooms in the fog, giant toys, a world of cubes, skyscrapers under neon arches, snowmen in falling snow, glowing alien crystals with a UFO, and a smoking volcano with lava.',
