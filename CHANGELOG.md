@@ -1,5 +1,11 @@
 # Changelog
 
+## 3 Dec 2026 (Marble Rush 1.2)
+- Three looks, each with its own marbles, floor, track trim, cannon, hole, decorations and sounds: Pharaoh's Temple (wooden marbles with grain, sandstone, hieroglyphs, pyramids, obelisks, palms, pharaoh-striped cannon; woody knocks), Space Station (glowing marbles, neon panels, UFO cannon, black-hole portal, flying ships; blips), Metal Factory (steel marbles, diamond plate, gears, barrels, grinder; metallic clanks). Setting "Look and sounds": follow the world or fix one look.
+- Slingshot aiming: touching within the cannon area and dragging aims the cannon away from the finger; release shoots, a quick tap swaps. Tapping elsewhere still aims at the point.
+- Current marble shown big on top of the cannon with a ring and glow of its colour, plus big in the top-right corner with the next one; aiming dots in the marble's colour.
+- Gaps always close (the front part always rolls back); matching colours at the junction still make combos.
+
 ## 3 Dec 2026 (fixes after the first plays)
 - **Turbo GP 3.4**: the slopes beside raised roads now stop before they reach another part of the track (they covered the road on Block World and Frozen Peaks; checked by raycasting every track). Block World has a new layout that no longer crosses itself; the Tiny Town pencils lie along the road.
 - **Rocket Run 1.1**: left and right were swapped (the camera looks along +z, so +x is screen-left); fixed. New runner: the animated RobotExpressive model (Tomás Laulhé / Quaternius, CC0, from the three.js examples), toon-shaded in four colours, with run, jump, slide, fall and idle animations and a rocket backpack that follows the torso. Clouds in the sky. Adds the r128 GLTFLoader and the model (base64) under `_src/vendor/`.
