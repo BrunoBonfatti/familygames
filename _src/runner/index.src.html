@@ -22,6 +22,12 @@
 /*@include ../vendor/three-r128.min.js*/
 </script>
 <script>
+/*@include ../vendor/GLTFLoader-r128.js*/
+</script>
+<script>
+/*@include ../vendor/robot-glb.js*/
+</script>
+<script>
 /*@include ../shared/fg.js*/
 </script>
 <script>
@@ -39,16 +45,17 @@ const THEMES=[
   {id:'desert',name:'Desert',sky:['#3d9cf0','#ffe9c4'],fog:'#f6e2bd',ground:'#e2c487',road:'#c9a46a',line:'#fff3d6',side:'#d6b47a'},
   {id:'snow',name:'Snowy Mountains',sky:['#7fb2ea','#f0f6ff'],fog:'#eaf2fb',ground:'#f4f8ff',road:'#a8c4dc',line:'#ffffff',side:'#dbe8f5'},
   {id:'space',name:'Moon Base',sky:['#05031a','#3a1f7a'],fog:'#2a1858',ground:'#7a7290',road:'#3c3a52',line:'#3ddc97',side:'#5e5878',night:true}];
-const HEROES=[{v:'max',name:'Max',small:'Red cap'},{v:'luna',name:'Luna',small:'Purple and pink'},{v:'bolt',name:'Bolt',small:'A little robot'}];
+const HEROES=[{v:'sunny',name:'Sunny',small:'Yellow robot',c:'#ffb300'},{v:'blaze',name:'Blaze',small:'Red robot',c:'#e53935'},{v:'aqua',name:'Aqua',small:'Blue robot',c:'#1e88e5'},{v:'mint',name:'Mint',small:'Green robot',c:'#2bb673',g:'#546e7a'}];
 const POWERS={magnet:{e:'🧲',name:'Magnet',t:10000},shield:{e:'🛡️',name:'Shield',t:0},double:{e:'✖️2',name:'Double coins',t:12000},rocket:{e:'🚀',name:'Rocket',t:7000},boots:{e:'👟',name:'Super jump',t:12000}};
 const app=FG.solo({
-  key:'family-runner-v1',version:'1.0',name:'Rocket Run',
-  changelog:[{v:'1.0',date:'3 Dec 2026',items:['New 3D game! Run as far as you can: change lanes, jump, slide, climb onto the wagons and grab the coins.',
-    '🧲 Magnet, 🛡️ shield, ✖️2 double coins, 🚀 rocket and 👟 super-jump power-ups.','🌍 The world changes as you run: Toy City, Jungle, Desert, Snowy Mountains and the Moon Base.','Three runners to pick: Max, Luna and the robot Bolt.']}],
+  key:'family-runner-v1',version:'1.1',name:'Rocket Run',
+  changelog:[{v:'1.1',date:'3 Dec 2026',items:['🤖 New runners: a cartoon robot that really runs, jumps, slides and falls (four colours to pick). Robot model by Tomás Laulhé (Quaternius), CC0.','⬅️➡️ Left and right fixed: swiping left now moves you to the left.','☁️ Clouds in the sky.']},
+    {v:'1.0',date:'3 Dec 2026',items:['New 3D game! Run as far as you can: change lanes, jump, slide, climb onto the wagons and grab the coins.',
+    '🧲 Magnet, 🛡️ shield, ✖️2 double coins, 🚀 rocket and 👟 super-jump power-ups.','🌍 The world changes as you run: Toy City, Jungle, Desert, Snowy Mountains and the Moon Base.','Three runners to pick.']}],
   heroBg:'linear-gradient(135deg,#123a6b 0%,#2f9e6b 50%,#ffc400 100%)',heroArt:['🏃','🪙','🚀','🧲','🌙'],
   blurb:'Run, jump and slide through a city, a jungle, a desert, snowy mountains and all the way to the Moon. How far can you go?',
   themes:{std:{label:'Standard',sw:['#2f9e6b','#4aa8ff','#ffc400','#e53935','🏃','🪙']}},
-  settings:[{id:'hero',label:'Runner',def:'max',choices:HEROES}],toggles:[],
+  settings:[{id:'hero',label:'Runner',def:'sunny',choices:HEROES.map(h=>({v:h.v,name:h.name,small:h.small}))}],toggles:[],
   howto:['Swipe left or right to change lanes, swipe up to jump and swipe down to slide. Or use the arrow pad: ◀ ▶ lanes, A or ▲ jump, B or ▼ slide. Keyboard: arrow keys or W A S D.',
     'Jump over the low barriers, slide under the high bars and change lanes around the wagons. Run up a ramp to get on top of the wagons!',
     'Every coin is worth 10 points, and every metre is 1 point.','Power-ups: 🧲 pulls the coins to you, 🛡️ saves you from one crash, ✖️2 doubles your coins, 🚀 flies you over everything, 👟 makes you jump much higher.',
@@ -57,7 +64,7 @@ const app=FG.solo({
   againSub:S=>'Run with '+(HEROES.find(h=>h.v===S.hero)||HEROES[0]).name,next:null,
   newGame,onSettings:id=>{if(id==='hero'){heroKey=null;}},overDelay:1300,overIcon:'🏃',overTitle:'Crash!'
 });
-const S=app.S;S.theme='std';if(!HEROES.some(h=>h.v===S.hero))S.hero='max';
+const S=app.S;S.theme='std';if(!HEROES.some(h=>h.v===S.hero))S.hero='sunny';
 function newGame(){return{z:0,lane:0,x:0,y:0,vy:0,slide:0,speed:13,coins:0,dist:0,time:0,started:false,alive:true,lives:1,pw:{},shield:false,crashT:0,seed:Math.floor(Math.random()*1e6),bonus:0,stumble:0,v:1};}
 
 /* ======================= 3D setup (same cartoon look as Captain Boots and Turbo GP) ======================= */
@@ -93,31 +100,34 @@ const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(-30,60,-20);s
 scene.fog=new THREE.Fog(0xcfe6ff,30,150);
 
 /* ---------- the runner: a little cartoon kid (or robot) with a rocket backpack ---------- */
-let hero=null,heroKey=null;
-function part(parent,geo,mat,x,y,z,sx,sy,sz,ol){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy==null?sx:sy,sz==null?sx:sz);parent.add(m);if(ol!==0){const q=new THREE.Mesh(geo,outlineMat(ol||.04));m.add(q);}return m;}
+let hero=null,heroKey=null,robotBin=null;
+/* the runners are a cartoon robot (model by Tomás Laulhé / Quaternius, CC0) painted in the colour you pick, with a rocket backpack */
 function buildHero(){
-  if(hero){scene.remove(hero.root);}
-  const k=S.hero,robot=k==='bolt',root=new THREE.Group(),body=new THREE.Group();root.add(body);
-  const C=k==='luna'?{skin:'#f6c9a4',cap:'#8e44ad',shirt:'#ff5d8f',pants:'#3f51b5',shoe:'#ffffff',hair:'#6d3b1f'}:k==='bolt'?{skin:'#cfd8dc',cap:'#90a4ae',shirt:'#b0bec5',pants:'#78909c',shoe:'#455a64',hair:'#90a4ae'}:{skin:'#f2c29b',cap:'#e53935',shirt:'#1e88e5',pants:'#37474f',shoe:'#ffffff',hair:'#4e342e'};
-  const M=x=>toon(x);
-  const torso=part(body,GEO.rb,M(C.shirt),0,1.05,0,.72,.66,.46);
-  const head=new THREE.Group();head.position.set(0,1.72,0);body.add(head);
-  if(robot){part(head,GEO.rb,M(C.skin),0,0,0,.66,.56,.58);const vis=new THREE.Mesh(GEO.rb,new THREE.MeshBasicMaterial({color:0x18ffff}));vis.position.set(0,.04,.27);vis.scale.set(.5,.2,.08);head.add(vis);
-    part(head,GEO.cyl,M('#78909c'),0,.36,0,.03,.24,.03,0);part(head,GEO.sph,new THREE.MeshBasicMaterial({color:0xff5252}),0,.5,0,.07,null,null,0);}
-  else{part(head,GEO.sph,M(C.skin),0,0,0,.36,.36,.34);part(head,GEO.half,M(k==='luna'?C.hair:C.cap),0,.04,0,.38,.34,.37);
-    if(k==='luna'){part(head,GEO.sph,M(C.hair),0,.02,-.38,.14,.14,.2);part(head,GEO.sph,M(C.cap),0,.1,-.3,.08,null,null,0);}else part(head,GEO.box,M(C.cap),0,.06,.32,.36,.05,.3);
-    for(const s of [-1,1]){part(head,GEO.sph,new THREE.MeshBasicMaterial({color:0x222222}),s*.12,.02,.31,.05,.065,.03,0);}
-    part(head,GEO.sph,M('#e8a07a'),0,-.08,.34,.05,null,null,0);}
-  // rocket backpack
-  const pack=part(body,GEO.cyl,M('#eceff1'),0,1.12,-.36,.16,.5,.16);part(body,GEO.cone,M('#e53935'),0,1.45,-.36,.17,.18,.17);
-  const flame=new THREE.Mesh(new THREE.ConeGeometry(.14,.7,10),new THREE.MeshBasicMaterial({color:0xffa726,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));flame.rotation.x=Math.PI;flame.position.set(0,.6,-.36);flame.visible=false;body.add(flame);
-  const limb=(x,y,len,w,col,shoe)=>{const g=new THREE.Group();g.position.set(x,y,0);body.add(g);part(g,GEO.rb,M(col),0,-len/2,0,w,len,w);if(shoe)part(g,GEO.rb,M(shoe),0,-len-.04,.08,w*1.15,.16,w*1.9);else part(g,GEO.sph,M(robot?C.cap:C.skin),0,-len-.02,0,w*.6,null,null,0);return g;};
-  const armL=limb(-.46,1.32,.5,.18,C.shirt),armR=limb(.46,1.32,.5,.18,C.shirt),legL=limb(-.18,.74,.62,.22,C.pants,C.shoe),legR=limb(.18,.74,.62,.22,C.pants,C.shoe);
-  const shield=new THREE.Mesh(new THREE.SphereGeometry(1.2,20,14),new THREE.MeshBasicMaterial({color:0x7fd6ff,transparent:true,opacity:.22,depthWrite:false}));shield.position.y=1;shield.visible=false;root.add(shield);
-  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.55,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
-  if(hero&&hero.shadow)scene.remove(hero.shadow);
-  scene.add(root);hero={root,body,head,armL,armR,legL,legR,flame,shield,shadow};heroKey=k;
+  const key=S.hero,H=HEROES.find(h=>h.v===key)||HEROES[0];heroKey=key;
+  if(!THREE.GLTFLoader||!window.ROBOT_GLB)return;
+  if(!robotBin)robotBin=Uint8Array.from(atob(window.ROBOT_GLB),c=>c.charCodeAt(0)).buffer;
+  new THREE.GLTFLoader().parse(robotBin.slice(0),'',gl=>{
+    if(heroKey!==key)return;
+    if(hero){scene.remove(hero.root);scene.remove(hero.shadow);}
+    const root=new THREE.Group(),model=gl.scene;model.scale.setScalar(.42);root.add(model);
+    const meshes=[];model.traverse(o=>{if(o.isMesh)meshes.push(o);});meshes.forEach(o=>{const n=o.material.name,col=n==='Main'?H.c:n==='Black'?'#14161b':H.g||'#6b7280';
+      o.material=new THREE.MeshToonMaterial({color:col,gradientMap:GRAD,skinning:!!o.isSkinnedMesh,morphTargets:!!o.morphTargetInfluences,emissive:n==='Black'?0x000000:0x000000});o.frustumCulled=false;
+});
+    root.updateMatrixWorld(true);meshes.forEach(o=>{if(o.isSkinnedMesh||o.morphTargetInfluences)return;const ws=o.getWorldScale(TMPV).x||1;const q=new THREE.Mesh(o.geometry,outlineMat(+(0.028/ws).toFixed(4)));o.add(q);});
+    const mixer=new THREE.AnimationMixer(model),acts={};
+    for(const c of gl.animations){const a=mixer.clipAction(c);if(['Jump','Death','Sitting','WalkJump'].includes(c.name)){a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true;}acts[c.name]=a;}
+    let torso=null;model.traverse(o=>{if(o.isBone&&o.name==='Torso_1')torso=o;});
+    const pack=new THREE.Group();root.add(pack);const M=x=>toon(x);
+    const pk=(geo,mat,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);pack.add(m);const q=new THREE.Mesh(geo,outlineMat(.04));m.add(q);return m;};
+    for(const sx of [-1,1]){pk(GEO.cyl,M('#eceff1'),sx*.16,0,0,.13,.55,.13);pk(GEO.cone,M('#e53935'),sx*.16,.36,0,.14,.2,.14);}
+    const flame=new THREE.Mesh(new THREE.ConeGeometry(.12,.7,10),new THREE.MeshBasicMaterial({color:0xffa726,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));flame.rotation.x=Math.PI;flame.position.set(0,-.62,0);
+    const flame2=flame.clone();flame.position.x=-.16;flame2.position.x=.16;pack.add(flame);pack.add(flame2);flame.visible=flame2.visible=false;
+    const shield=new THREE.Mesh(new THREE.SphereGeometry(1.35,20,14),new THREE.MeshBasicMaterial({color:0x7fd6ff,transparent:true,opacity:.22,depthWrite:false}));shield.position.y=1.05;shield.visible=false;root.add(shield);
+    const shadow=new THREE.Mesh(new THREE.CircleGeometry(.6,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
+    scene.add(root);hero={root,model,mixer,acts,cur:null,torso,pack,flames:[flame,flame2],shield,shadow};setAnim('Idle');
+  },e=>{console.error(e);});
 }
+function setAnim(n,ts){if(!hero)return;const a=hero.acts[n];if(!a)return;if(ts)a.timeScale=ts;if(hero.cur===n)return;const b=hero.acts[hero.cur];a.reset();a.setEffectiveWeight(1);a.fadeIn(.12);a.play();if(b)b.fadeOut(.12);hero.cur=n;}
 
 /* ---------- the world: pieces of track made just ahead, thrown away behind ---------- */
 let chunks=[],obs=[],coins=[],items=[],genZ=0,rng=null,world=null;
@@ -143,7 +153,7 @@ function setupCoins(){const g=new THREE.CylinderGeometry(.42,.42,.12,20).rotateX
 
 function resetWorld(g){
   for(const c of chunks){scene.remove(c.root);c.dispose.forEach(d=>d.dispose());}for(const o of obs)scene.remove(o.mesh);for(const it of items){scene.remove(it.s);scene.remove(it.gl);}
-  chunks=[];obs=[];coins=[];items=[];genZ=Math.max(0,Math.floor(g.z/CL)*CL-CL);rng=mulberry(g.seed+Math.floor(g.z));nextSection=Math.max(40,g.z+30);applyTheme(themeAt(g.z),1);
+  chunks=[];obs=[];coins=[];items=[];genZ=Math.floor(g.z/CL)*CL-CL;rng=mulberry(g.seed+Math.floor(g.z));nextSection=Math.max(40,g.z+30);applyTheme(themeAt(g.z),1);
 }
 let nextSection=40,skyA=null,skyB=null,skyMix=1,curTheme=null;
 function skyTex(T){return canvasTex((x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,T.sky[0]);gr.addColorStop(.65,T.sky[1]);gr.addColorStop(1,T.fog);x.fillStyle=gr;x.fillRect(0,0,w,h);
@@ -160,10 +170,12 @@ function applyTheme(T,instant){if(curTheme===T)return;curTheme=T;const old=scene
     else if(T.id==='desert'){if(i%6===2)B.part(GEO.cone,'#e8c27a',x,h*.6,z,h*1.1,h*1.3,h*1.1,0,.785,0);else B.part(GEO.sphL,'#e9c98c',x,-8,z,40,h*.6,20);}
     else if(T.id==='snow'){B.part(GEO.cone,'#8fa6c4',x,h,z,30,h*2.2,30);B.part(GEO.cone,'#ffffff',x,h*1.75,z,13,h*.8,13);}
     else{B.part(GEO.sphL,'#4a3a6a',x,-10,z,35,h*.7,20);}}
-  B.mesh(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:GRAD,fog:false}),backdrop);
+  B.mesh(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:GRAD,fog:false}),backdrop);const B2=new Bake();
   if(T.id==='space'){const pl=new THREE.Mesh(new THREE.SphereGeometry(30,24,16),new THREE.MeshBasicMaterial({color:0x5aa0ff,fog:false}));pl.position.set(-90,90,240);backdrop.add(pl);
     const rg=new THREE.Mesh(new THREE.TorusGeometry(48,3,4,48),new THREE.MeshBasicMaterial({color:0xffd59a,fog:false}));rg.position.copy(pl.position);rg.rotation.set(1.2,.2,0);backdrop.add(rg);}
   else{const sunM=new THREE.Mesh(new THREE.CircleGeometry(12,24),new THREE.MeshBasicMaterial({color:0xfff6c8,fog:false}));sunM.position.set(80,95,250);backdrop.add(sunM);}
+  if(!T.night)for(let i=0;i<9;i++){const cx=(R()-.5)*260,cy=30+R()*22,cz=110+R()*90;for(let k=0;k<5;k++)B2.part(GEO.sph,'#ffffff',cx+(k-2)*5.5+R()*2,cy+(k%2?2.5:0)+R()*1.5,cz,4.5+R()*2.5,3.2+R()*1.5,3.5);}
+  if(B2.v)B2.mesh(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:GRAD,fog:false,emissive:0x555555}),backdrop);
   scene.add(backdrop);
   if(!instant)bannerText=`Welcome to ${T.name}!`,bannerT=2600;}
 
@@ -236,8 +248,8 @@ function groundAt(x,z,y){let h=0;for(const o of obs){if(Math.abs(o.x-x)>1.25||z<
   else if(o.kind==='ramp'){const t=Math.max(0,Math.min(1,(z-o.z0)/(o.z1-o.z0)));const hh=t*o.top;if(y>=hh-.7)h=Math.max(h,hh);}
   else if(o.kind==='crates'&&y>=o.top-.4)h=Math.max(h,o.top);}return h;}
 function act(a){const g=S.game;if(!g||g.over||!g.alive)return;if(app.paused){if(FG.overlayOpen())return;app.resume();return;}g.started=true;
-  if(a==='left'&&g.lane>-1){g.prevLane=g.lane;g.lane--;FG.sound.tone(520,.05,'triangle',.06);}
-  else if(a==='right'&&g.lane<1){g.prevLane=g.lane;g.lane++;FG.sound.tone(520,.05,'triangle',.06);}
+  if(a==='left'&&g.lane<1){g.prevLane=g.lane;g.lane++;FG.sound.tone(520,.05,'triangle',.06);}
+  else if(a==='right'&&g.lane>-1){g.prevLane=g.lane;g.lane--;FG.sound.tone(520,.05,'triangle',.06);}
   else if(a==='up'){if(g.onGround&&!g.pw.rocket){g.vy=JUMP*(g.pw.boots?1.45:1);g.onGround=false;g.slide=0;FG.sound.tone(660,.12,'triangle',.08);FG.sound.tone(880,.1,'triangle',.06,.06);}}
   else if(a==='down'){if(!g.onGround&&!g.pw.rocket)g.vy=-22;g.slide=650;FG.sound.noise(0,.15,.15,1500);}}
 function update(g,dt){const s=dt/1000;
@@ -321,20 +333,20 @@ function drawHud(g,t){const c=hud.getContext('2d');c.setTransform(dpr,0,0,dpr,0,
   app.drawPaused(c,W,H,Math.min(W,H)/12);}
 
 /* ---------- each frame ---------- */
-let camX=0,camY=3,frameT=0;const look=new THREE.Vector3();
+let camX=0,camY=3,frameT=0;const look=new THREE.Vector3(),TMPV=new THREE.Vector3();
 function render(g,t,dt){if(!renderer||!g)return;
-  if(heroKey!==S.hero||!hero)buildHero();
+  if(heroKey!==S.hero)buildHero();
   const s=dt/1000;
-  // the runner's pose
-  const run=g.alive&&g.started,ph=g.z*1.15,sl=g.slide>0&&g.onGround;
-  hero.root.position.set(g.x,g.y,g.z);hero.root.rotation.y=(g.lane*LANE-g.x)*.25;
-  hero.body.rotation.x=sl?.95:g.onGround?.12:-.25;hero.body.position.y=sl?-.55:run&&g.onGround?Math.abs(Math.sin(ph))*.12:0;hero.body.position.z=sl?.2:0;
-  const sw=run?(g.onGround&&!sl?Math.sin(ph)*.9:.6):0;
-  hero.legL.rotation.x=g.onGround?sw:-1.1;hero.legR.rotation.x=g.onGround?-sw:.2;hero.armL.rotation.x=-sw*.9;hero.armR.rotation.x=sw*.9;
-  if(!g.alive){hero.body.rotation.x=-1.5;hero.body.position.y=.2;}
-  hero.flame.visible=!!g.pw.rocket;if(hero.flame.visible)hero.flame.scale.set(1,1+Math.random()*.8,1);
-  hero.shield.visible=g.shield;if(g.shield)hero.shield.material.opacity=.18+.08*Math.sin(t/150);
-  hero.shadow.position.set(g.x,groundAt(g.x,g.z,g.y)+.03,g.z);hero.shadow.scale.setScalar(Math.max(.4,1-(g.y-groundAt(g.x,g.z,g.y))*.12));
+  // the runner's animation: idle, run, jump, slide, fly or fall
+  if(hero){const sl=g.slide>0&&g.onGround;
+    hero.root.position.set(g.x,g.y,g.z);hero.root.rotation.y=(g.lane*LANE-g.x)*.22;hero.root.rotation.x=g.pw.rocket?.35:0;
+    if(!g.alive)setAnim('Death',1.2);else if(!g.started)setAnim('Idle');else if(g.pw.rocket)setAnim('Idle',2);else if(sl)setAnim('Sitting',2.2);
+    else if(!g.onGround)setAnim('Jump',g.pw.boots?.75:1.05);else setAnim('Running',.95+(g.speed-13)/28);
+    hero.mixer.update(s);
+    if(hero.torso){hero.root.updateMatrixWorld(true);const v=hero.torso.getWorldPosition(TMPV);hero.pack.position.set(v.x-g.x,v.y-g.y-.12,v.z-g.z-.34);}
+    for(const f of hero.flames){f.visible=!!g.pw.rocket;if(f.visible)f.scale.set(1,1+Math.random()*.8,1);}
+    hero.shield.visible=g.shield;if(g.shield)hero.shield.material.opacity=.18+.08*Math.sin(t/150);
+    hero.shadow.position.set(g.x,groundAt(g.x,g.z,g.y)+.03,g.z);hero.shadow.scale.setScalar(Math.max(.4,1-(g.y-groundAt(g.x,g.z,g.y))*.12));}
   // coins (spinning) and power-ups (bobbing)
   let n=0;for(const c of coins){if(c.got)continue;if(c.z>g.z+90)break;if(c.z<g.z-3)continue;if(n>=COIN_MAX)break;PO.position.set(c.x,c.y,c.z);PO.rotation.set(0,t/250+c.z,0);PO.scale.set(1,1,1);PO.updateMatrix();coinMesh.setMatrixAt(n++,PO.matrix);}
   coinMesh.count=coinOl.count=n;coinMesh.instanceMatrix.needsUpdate=true;
@@ -343,9 +355,9 @@ function render(g,t,dt){if(!renderer||!g)return;
   const pa=new Float32Array(sparks.length*3);sparks.forEach((p,i)=>{pa[i*3]=p.x;pa[i*3+1]=p.y;pa[i*3+2]=p.z;});SPK.geometry.setAttribute('position',new THREE.BufferAttribute(pa,3));
   // camera behind and above
   const asp=W/Math.max(1,H);camera.fov=Math.min(84,(asp<1?62/Math.pow(asp,.45):62)+(g.pw.rocket?6:0));camera.aspect=asp;camera.updateProjectionMatrix();
-  camX+=(g.x*.7-camX)*Math.min(1,s*6);const wantY=Math.max(3.4,g.y*.75+3.4);camY+=(wantY-camY)*Math.min(1,s*4);
+  camX+=(g.x*.7-camX)*Math.min(1,s*6);const wantY=Math.max(3.15,g.y*.75+3.15);camY+=(wantY-camY)*Math.min(1,s*4);
   let shx=0,shy=0;if(shakeT>0){shakeT-=dt;shx=(Math.random()-.5)*.25;shy=(Math.random()-.5)*.25;}
-  camera.position.set(camX+shx,camY+shy,g.z-6.8);look.set(g.x*.8,camY-1.7+g.y*.2,g.z+7);camera.lookAt(look);
+  camera.position.set(camX+shx,camY+shy,g.z-6.0);look.set(g.x*.8,camY-1.55+g.y*.2,g.z+7);camera.lookAt(look);
   if(backdrop)backdrop.position.set(0,0,g.z);
   sun.position.set(g.x-30,60,g.z-20);sun.target.position.set(g.x,0,g.z);sun.target.updateMatrixWorld();
   renderer.render(scene,camera);}

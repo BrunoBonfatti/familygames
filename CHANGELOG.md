@@ -1,5 +1,10 @@
 # Changelog
 
+## 3 Dec 2026 (fixes after the first plays)
+- **Turbo GP 3.4**: the slopes beside raised roads now stop before they reach another part of the track (they covered the road on Block World and Frozen Peaks; checked by raycasting every track). Block World has a new layout that no longer crosses itself; the Tiny Town pencils lie along the road.
+- **Rocket Run 1.1**: left and right were swapped (the camera looks along +z, so +x is screen-left); fixed. New runner: the animated RobotExpressive model (Tomás Laulhé / Quaternius, CC0, from the three.js examples), toon-shaded in four colours, with run, jump, slide, fall and idle animations and a rocket backpack that follows the torso. Clouds in the sky. Adds the r128 GLTFLoader and the model (base64) under `_src/vendor/`.
+- **Marble Rush 1.1**: real 3D with three.js: glossy marbles that roll (environment reflections, shadows), a stone groove with rims swept along each track, a golden cannon creature, a hole with teeth that glows red near the end, 3D decorations per world. Heavier chain: the part that rolls back accelerates slowly and knocks the line behind it back a little when it hits, with deep knocking sounds for every hit.
+
 ## 3 Dec 2026 (three new games)
 - **Rocket Run 1.0** (new, 3D): endless runner in the cartoon three.js style. Three lanes, jump, slide, ramps onto wagons, coins, power-ups (magnet, shield, double coins, rocket, super jump), worlds that change every 700 m (Toy City, Jungle, Desert, Snowy Mountains, Moon Base), three runners (Max, Luna, Bolt), one second chance per run.
 - **Gem Quest 1.0** (new): match-3 with faceted gems, Line/Bomb/Rainbow specials and special+special combos, cascades, hints, shuffles, bonus moves turning into Line Gems. 24 levels in 3 worlds with ice, stones, chains and crowns, 3 stars per level, 3 lives per game, progress kept per player.
