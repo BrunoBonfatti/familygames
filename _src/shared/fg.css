@@ -186,6 +186,12 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .gpad .dpad .c::after{content:"";width:40%;height:40%;border-radius:50%;background:#20252f;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
 .gpad .dpad i.on{background:var(--accent);color:var(--accentInk);transform:translateY(2px);box-shadow:0 2px 0 #161a23}
 .gpad .dpad.only{margin:0 auto}
+/* a pad with only left and right: two big separate buttons */
+.gpad .dpad.h{height:calc(var(--dp)*.66);width:calc(var(--dp)*1.12);border-radius:22px;background:none}
+.gpad .dpad.h .u,.gpad .dpad.h .d,.gpad .dpad.h .c{display:none}
+.gpad .dpad.h .l,.gpad .dpad.h .r{top:0;width:46%;height:100%;border-radius:20px}
+.gpad .dpad.h .l{left:0}.gpad .dpad.h .r{right:0}
+.gpad .dpad.h i svg{width:34px;height:34px}
 .gpad .abtns{position:relative;flex:none;width:calc(var(--gb)*2.2);height:calc(var(--gb)*1.9)}
 .gpad .abtns.one{width:calc(var(--gb)*1.3);height:var(--gb)}
 .gpad .gb{position:absolute;width:var(--gb);height:var(--gb);border:0;border-radius:50%;display:grid;place-content:center;text-align:center;color:#fff;touch-action:none;-webkit-touch-callout:none;

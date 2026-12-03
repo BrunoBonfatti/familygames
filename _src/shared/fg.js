@@ -136,7 +136,7 @@ const FG=(function(){
     const btn=(k,b)=>b?`<button class="gb ${k}" data-k="${k}" aria-label="${esc(b.sub||b.label||k)}"><span>${esc(b.label||k.toUpperCase())}</span>${b.sub?`<small>${esc(b.sub)}</small>`:''}</button>`:'';
     const nb=(o.a?1:0)+(o.b?1:0)+(o.c?1:0);
     el.classList.add('gpad');const ap=el.closest('.app');if(ap)ap.classList.add('gp');
-    el.innerHTML=(o.dpad===false?'':`<div class="dpad${nb?'':' only'}" aria-label="Direction pad"><i class="u">${arrow('u')}</i><i class="l">${arrow('l')}</i><i class="c"></i><i class="r">${arrow('r')}</i><i class="d">${arrow('d')}</i></div>`)+
+    el.innerHTML=(o.dpad===false?'':`<div class="dpad${nb?'':' only'}${o.dpad==='h'?' h':''}" aria-label="Direction pad"><i class="u">${arrow('u')}</i><i class="l">${arrow('l')}</i><i class="c"></i><i class="r">${arrow('r')}</i><i class="d">${arrow('d')}</i></div>`)+
       (nb?`<div class="abtns${nb===1?' one':nb===3?' three':''}">${btn('b',o.b)}${btn('c',o.c)}${btn('a',o.a)}</div>`:'');
     const held=new Set(),reps={},cls={up:'u',down:'d',left:'l',right:'r'};
     function press(k){if(held.has(k))return;held.add(k);mark(k,true);if(o.down)o.down(k);
@@ -144,7 +144,9 @@ const FG=(function(){
     function release(k){if(!held.has(k))return;held.delete(k);mark(k,false);if(reps[k]){clearTimeout(reps[k].t);clearInterval(reps[k].i);delete reps[k];}if(o.up)o.up(k);}
     function mark(k,on){const e=cls[k]?el.querySelector('.dpad .'+cls[k]):el.querySelector('.gb.'+k);if(e)e.classList.toggle('on',on);}
     const dp=el.querySelector('.dpad');let dpId=null,dpDir=null;
-    function dirAt(e){const r=dp.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<r.width*.12)return null;
+    function dirAt(e){const r=dp.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+      if(o.dpad==='h')return Math.abs(x)<r.width*.04?dpDir:(x>0?'right':'left');   // left and right only, never up or down
+      if(Math.hypot(x,y)<r.width*.12)return null;
       return Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');}
     function setDir(d){if(d===dpDir)return;if(dpDir)release(dpDir);dpDir=d;if(d)press(d);}
     if(dp){

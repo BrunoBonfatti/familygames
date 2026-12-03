@@ -1,5 +1,8 @@
 # Changelog
 
+## 3 Dec 2026 (Rocket Run 1.2)
+- The arrow pad is now two big separate buttons, ◀ and ▶ (new shared option `FG.gamepad({dpad:'h'})`: left/right only, never up or down), so changing lanes can no longer trigger a jump or a slide. A = jump, B = slide.
+
 ## 3 Dec 2026 (Marble Rush 1.2)
 - Three looks, each with its own marbles, floor, track trim, cannon, hole, decorations and sounds: Pharaoh's Temple (wooden marbles with grain, sandstone, hieroglyphs, pyramids, obelisks, palms, pharaoh-striped cannon; woody knocks), Space Station (glowing marbles, neon panels, UFO cannon, black-hole portal, flying ships; blips), Metal Factory (steel marbles, diamond plate, gears, barrels, grinder; metallic clanks). Setting "Look and sounds": follow the world or fix one look.
 - Slingshot aiming: touching within the cannon area and dragging aims the cannon away from the finger; release shoots, a quick tap swaps. Tapping elsewhere still aims at the point.

@@ -192,6 +192,12 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .gpad .dpad .c::after{content:"";width:40%;height:40%;border-radius:50%;background:#20252f;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
 .gpad .dpad i.on{background:var(--accent);color:var(--accentInk);transform:translateY(2px);box-shadow:0 2px 0 #161a23}
 .gpad .dpad.only{margin:0 auto}
+/* a pad with only left and right: two big separate buttons */
+.gpad .dpad.h{height:calc(var(--dp)*.66);width:calc(var(--dp)*1.12);border-radius:22px;background:none}
+.gpad .dpad.h .u,.gpad .dpad.h .d,.gpad .dpad.h .c{display:none}
+.gpad .dpad.h .l,.gpad .dpad.h .r{top:0;width:46%;height:100%;border-radius:20px}
+.gpad .dpad.h .l{left:0}.gpad .dpad.h .r{right:0}
+.gpad .dpad.h i svg{width:34px;height:34px}
 .gpad .abtns{position:relative;flex:none;width:calc(var(--gb)*2.2);height:calc(var(--gb)*1.9)}
 .gpad .abtns.one{width:calc(var(--gb)*1.3);height:var(--gb)}
 .gpad .gb{position:absolute;width:var(--gb);height:var(--gb);border:0;border-radius:50%;display:grid;place-content:center;text-align:center;color:#fff;touch-action:none;-webkit-touch-callout:none;
@@ -4091,7 +4097,7 @@ const FG=(function(){
     const btn=(k,b)=>b?`<button class="gb ${k}" data-k="${k}" aria-label="${esc(b.sub||b.label||k)}"><span>${esc(b.label||k.toUpperCase())}</span>${b.sub?`<small>${esc(b.sub)}</small>`:''}</button>`:'';
     const nb=(o.a?1:0)+(o.b?1:0)+(o.c?1:0);
     el.classList.add('gpad');const ap=el.closest('.app');if(ap)ap.classList.add('gp');
-    el.innerHTML=(o.dpad===false?'':`<div class="dpad${nb?'':' only'}" aria-label="Direction pad"><i class="u">${arrow('u')}</i><i class="l">${arrow('l')}</i><i class="c"></i><i class="r">${arrow('r')}</i><i class="d">${arrow('d')}</i></div>`)+
+    el.innerHTML=(o.dpad===false?'':`<div class="dpad${nb?'':' only'}${o.dpad==='h'?' h':''}" aria-label="Direction pad"><i class="u">${arrow('u')}</i><i class="l">${arrow('l')}</i><i class="c"></i><i class="r">${arrow('r')}</i><i class="d">${arrow('d')}</i></div>`)+
       (nb?`<div class="abtns${nb===1?' one':nb===3?' three':''}">${btn('b',o.b)}${btn('c',o.c)}${btn('a',o.a)}</div>`:'');
     const held=new Set(),reps={},cls={up:'u',down:'d',left:'l',right:'r'};
     function press(k){if(held.has(k))return;held.add(k);mark(k,true);if(o.down)o.down(k);
@@ -4099,7 +4105,9 @@ const FG=(function(){
     function release(k){if(!held.has(k))return;held.delete(k);mark(k,false);if(reps[k]){clearTimeout(reps[k].t);clearInterval(reps[k].i);delete reps[k];}if(o.up)o.up(k);}
     function mark(k,on){const e=cls[k]?el.querySelector('.dpad .'+cls[k]):el.querySelector('.gb.'+k);if(e)e.classList.toggle('on',on);}
     const dp=el.querySelector('.dpad');let dpId=null,dpDir=null;
-    function dirAt(e){const r=dp.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<r.width*.12)return null;
+    function dirAt(e){const r=dp.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+      if(o.dpad==='h')return Math.abs(x)<r.width*.04?dpDir:(x>0?'right':'left');   // left and right only, never up or down
+      if(Math.hypot(x,y)<r.width*.12)return null;
       return Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');}
     function setDir(d){if(d===dpDir)return;if(dpDir)release(dpDir);dpDir=d;if(d)press(d);}
     if(dp){
@@ -4392,15 +4400,16 @@ const THEMES=[
 const HEROES=[{v:'sunny',name:'Sunny',small:'Yellow robot',c:'#ffb300'},{v:'blaze',name:'Blaze',small:'Red robot',c:'#e53935'},{v:'aqua',name:'Aqua',small:'Blue robot',c:'#1e88e5'},{v:'mint',name:'Mint',small:'Green robot',c:'#2bb673',g:'#546e7a'}];
 const POWERS={magnet:{e:'🧲',name:'Magnet',t:10000},shield:{e:'🛡️',name:'Shield',t:0},double:{e:'✖️2',name:'Double coins',t:12000},rocket:{e:'🚀',name:'Rocket',t:7000},boots:{e:'👟',name:'Super jump',t:12000}};
 const app=FG.solo({
-  key:'family-runner-v1',version:'1.1',name:'Rocket Run',
-  changelog:[{v:'1.1',date:'3 Dec 2026',items:['🤖 New runners: a cartoon robot that really runs, jumps, slides and falls (four colours to pick). Robot model by Tomás Laulhé (Quaternius), CC0.','⬅️➡️ Left and right fixed: swiping left now moves you to the left.','☁️ Clouds in the sky.']},
+  key:'family-runner-v1',version:'1.2',name:'Rocket Run',
+  changelog:[{v:'1.2',date:'3 Dec 2026',items:['🎮 The arrow pad is now just two big buttons, ◀ and ▶, so changing lanes never makes you jump or slide by mistake. A jumps and B slides.']},
+    {v:'1.1',date:'3 Dec 2026',items:['🤖 New runners: a cartoon robot that really runs, jumps, slides and falls (four colours to pick). Robot model by Tomás Laulhé (Quaternius), CC0.','⬅️➡️ Left and right fixed: swiping left now moves you to the left.','☁️ Clouds in the sky.']},
     {v:'1.0',date:'3 Dec 2026',items:['New 3D game! Run as far as you can: change lanes, jump, slide, climb onto the wagons and grab the coins.',
     '🧲 Magnet, 🛡️ shield, ✖️2 double coins, 🚀 rocket and 👟 super-jump power-ups.','🌍 The world changes as you run: Toy City, Jungle, Desert, Snowy Mountains and the Moon Base.','Three runners to pick.']}],
   heroBg:'linear-gradient(135deg,#123a6b 0%,#2f9e6b 50%,#ffc400 100%)',heroArt:['🏃','🪙','🚀','🧲','🌙'],
   blurb:'Run, jump and slide through a city, a jungle, a desert, snowy mountains and all the way to the Moon. How far can you go?',
   themes:{std:{label:'Standard',sw:['#2f9e6b','#4aa8ff','#ffc400','#e53935','🏃','🪙']}},
   settings:[{id:'hero',label:'Runner',def:'sunny',choices:HEROES.map(h=>({v:h.v,name:h.name,small:h.small}))}],toggles:[],
-  howto:['Swipe left or right to change lanes, swipe up to jump and swipe down to slide. Or use the arrow pad: ◀ ▶ lanes, A or ▲ jump, B or ▼ slide. Keyboard: arrow keys or W A S D.',
+  howto:['Swipe left or right to change lanes, swipe up to jump and swipe down to slide. Or use the buttons: ◀ ▶ change lanes, A jumps, B slides. Keyboard: arrow keys or W A S D.',
     'Jump over the low barriers, slide under the high bars and change lanes around the wagons. Run up a ramp to get on top of the wagons!',
     'Every coin is worth 10 points, and every metre is 1 point.','Power-ups: 🧲 pulls the coins to you, 🛡️ saves you from one crash, ✖️2 doubles your coins, 🚀 flies you over everything, 👟 makes you jump much higher.',
     'You get one second chance in every run. The longer you run, the faster it gets, and the world changes every 700 m.'],
@@ -4721,8 +4730,8 @@ function layout(){const st=$('stage');W=Math.max(200,Math.floor(st.clientWidth))
 if(window.ResizeObserver)new ResizeObserver(()=>layout()).observe($('stage'));addEventListener('resize',layout);
 
 /* ---------- input: swipes, the pad and the keyboard ---------- */
-const pad=FG.gamepad($('bottomCard'),{a:{label:'A',sub:'Jump'},b:{label:'B',sub:'Slide'},
-  down:k=>{if(revive){if(k==='a')doRevive();else if(k==='b'){const r=revive;revive=null;finish(r.g);}return;}act(k==='a'?'up':k==='b'?'down':k);}});
+const pad=FG.gamepad($('bottomCard'),{dpad:'h',a:{label:'A',sub:'Jump'},b:{label:'B',sub:'Slide'},
+  down:k=>{if(revive){if(k==='a')doRevive();else if(k==='b'){const r=revive;revive=null;finish(r.g);}return;}if(k==='left'||k==='right'||k==='a'||k==='b')act(k==='a'?'up':k==='b'?'down':k);}});
 let sw=null;
 hud.addEventListener('pointerdown',e=>{const g=S.game;if(!g)return;const r=hud.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(revive&&revive.b1){const inb=b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;if(inb(revive.b2))doRevive();else if(inb(revive.b1)){const rv=revive;revive=null;finish(rv.g);}return;}
