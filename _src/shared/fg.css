@@ -26,7 +26,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .app{height:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);
   grid-template-rows:minmax(0,1fr) auto auto auto auto auto minmax(0,1fr) auto;
   grid-template-areas:"." "top" "stage" "eval" "bottom" "banner" "." "controls";row-gap:10px;
-  padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  padding-block:8px;padding-left:max(16px,var(--sal));padding-right:max(16px,var(--sar))}
 #topCard{grid-area:top}#bottomCard{grid-area:bottom}.controls{grid-area:controls}.turnbar{grid-area:banner}
 .stage{grid-area:stage;min-width:0;min-height:0;display:grid;place-items:center;position:relative}
 @media (orientation:landscape) and (min-width:600px){
@@ -66,7 +66,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 
 /* overlays and panels */
 .overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(10,14,22,.55);
-  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));animation:fade .18s}
+  padding:max(16px,var(--sat)) max(16px,var(--sar)) max(16px,var(--sab)) max(16px,var(--sal));animation:fade .18s}
 @keyframes fade{from{opacity:0}}
 .panel{box-sizing:border-box;width:min(100%,480px);max-height:100%;overflow:auto;background:var(--surface);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
 .panel.wide{width:min(100%,700px)}
@@ -87,7 +87,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 /* home */
 .overlay.home{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);animation:none;padding:0}
 .homepanel{box-sizing:border-box;width:min(100%,760px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;
-  padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));-webkit-user-select:text;user-select:text}
+  padding:max(14px,var(--sat)) max(16px,var(--sar)) max(24px,var(--sab)) max(16px,var(--sal));-webkit-user-select:text;user-select:text}
 .hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 22px 20px;color:#fff;background:var(--heroBg,linear-gradient(135deg,#1d2950 0%,#2c3f7a 60%,#3b5296 100%))}
 .hero::before{content:"";position:absolute;inset:0;opacity:.12;pointer-events:none;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/48px 48px;
   -webkit-mask-image:linear-gradient(90deg,transparent 30%,#000);mask-image:linear-gradient(90deg,transparent 30%,#000)}
@@ -170,7 +170,7 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .obtn:active{transform:scale(.97)}
 .confetti{position:fixed;top:-40px;z-index:60;font-family:var(--f-emoji);font-size:26px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-.toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;max-width:min(92vw,520px);
+.toast{position:fixed;left:50%;top:max(16px,var(--sat));transform:translateX(-50%);z-index:70;max-width:min(92vw,520px);
   background:var(--ink);color:var(--bg);font-weight:800;padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);text-align:center;animation:toastIn .25s ease-out}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-10px)}}
 /* game controller: d-pad on the left, round A/B buttons on the right */
@@ -254,7 +254,7 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 @media (orientation:landscape) and (max-width:1100px){.player .pill,.card .pill{display:none}}
 /* goodbye screen shown by Exit */
 .bye{position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;color:#fff;background:linear-gradient(135deg,#1d2950,#3b5296);
-  padding:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
+  padding:max(24px,var(--sat)) max(24px,var(--sar)) max(24px,var(--sab)) max(24px,var(--sal))}
 .bye .wave{font-family:var(--f-emoji);font-size:5rem;line-height:1;animation:bob 1.6s ease-in-out infinite}
 .bye h2{margin:12px 0 6px;font:900 clamp(2rem,7vw,3rem)/1.05 var(--f-head)}
 .bye p{margin:0 auto;max-width:34ch;opacity:.9;line-height:1.45}

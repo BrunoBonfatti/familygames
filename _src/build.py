@@ -20,7 +20,10 @@ def head(title, color, apple, extra=''):
             '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
             f'<meta name="apple-mobile-web-app-title" content="{title}">'
             f'<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="{extra or "icon-192.png"}"><link rel="apple-touch-icon" href="{apple}">\n'
-            '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style></head><body>\n')
+            '<style>:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);padding-top:var(--sat);padding-bottom:var(--sab)}'
+            ':root.framed{--sat:0px;--sar:0px;--sab:0px;--sal:0px}body{margin:0}[hidden]{display:none!important}</style>'
+            # inside the hub's frame the hub already keeps clear of the notch and the home bar, so the game must not do it again
+            '<script>try{if(window.top!==window.self)document.documentElement.classList.add("framed")}catch(e){document.documentElement.classList.add("framed")}</script></head><body>\n')
 
 TAIL = "\n<script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}</script>\n</body></html>\n"
 

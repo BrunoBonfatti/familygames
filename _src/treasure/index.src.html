@@ -5,7 +5,7 @@
 /* treasure trail layout: player chips, board, dice bar, controls */
 .tapp{height:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;
   grid-template-areas:"chips" "stage" "dice" "controls";row-gap:10px;
-  padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  padding-block:8px;padding-left:max(16px,var(--sal));padding-right:max(16px,var(--sar))}
 .chips{grid-area:chips;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
 .dicebar{grid-area:dice}.tapp .controls{grid-area:controls}.tapp .stage{grid-area:stage}
 @media (orientation:landscape) and (min-width:600px){

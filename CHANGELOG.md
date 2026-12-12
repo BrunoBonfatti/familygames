@@ -1,5 +1,8 @@
 # Changelog
 
+## 12 Dec 2026 (bigger games on phones)
+- Fixed a double gap at the top and bottom of every game on iPhone: inside the hub's frame iOS still reports the notch and home-bar insets, so games added them a second time (about 60 px at the top and 34 px at the bottom were wasted). Games now detect that they run inside the hub (`html.framed`) and leave the insets to the hub; all safe-area values go through `--sat/--sar/--sab/--sal`. Opened on their own, games still keep clear of the notch.
+
 ## 3 Dec 2026 (Rocket Run 1.2)
 - The arrow pad is now two big separate buttons, ◀ and ▶ (new shared option `FG.gamepad({dpad:'h'})`: left/right only, never up or down), so changing lanes can no longer trigger a jump or a slide. A = jump, B = slide.
 
