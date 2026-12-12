@@ -192,6 +192,16 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .gpad .dpad .c::after{content:"";width:40%;height:40%;border-radius:50%;background:#20252f;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
 .gpad .dpad i.on{background:var(--accent);color:var(--accentInk);transform:translateY(2px);box-shadow:0 2px 0 #161a23}
 .gpad .dpad.only{margin:0 auto}
+/* games played by touch can hide the arrow pad (.nopad) or the whole controller (.nogpad) */
+.app.nopad .gpad .dpad{display:none!important}
+.app.nogpad #bottomCard{display:none!important}
+/* phones held upright: slimmer buttons and scores so the game itself gets the room */
+@media (orientation:portrait) and (max-width:500px){
+  .app.gp{row-gap:6px;padding-block:6px}
+  .app.gp .cbtn{min-height:38px;font-size:.66rem;gap:1px;padding:2px}.app.gp .cbtn svg{width:18px;height:18px}
+  .app.gp #topCard{padding:5px;gap:5px}.app.gp #topCard>*{padding:3px 4px;min-height:0}
+  .app.gp #topCard>* b{font-size:1.15rem;line-height:1.1}.app.gp #topCard>* small{font-size:.58rem}
+}
 /* a pad with only left and right: two big separate buttons */
 .gpad .dpad.h{height:calc(var(--dp)*.66);width:calc(var(--dp)*1.12);border-radius:22px;background:none}
 .gpad .dpad.h .u,.gpad .dpad.h .d,.gpad .dpad.h .c{display:none}
@@ -763,13 +773,14 @@ const PAL={
 const THEMES={};for(const [k,p] of Object.entries(PAL))THEMES[k]={label:p.label,sw:[p.frame,p.t[0],p.t[3],p.t[6],p.t[9],p.t[11]]};
 const SIZES=[{v:4,name:'Classic 4×4'},{v:5,name:'Big 5×5',small:'Easier'},{v:3,name:'Tiny 3×3',small:'Very hard'}];
 const app=FG.solo({
-  key:'family-2048-v1',version:'1.2',name:'2048',
-  changelog:[{v:'1.2',date:'2 Dec 2026',items:['🎮 Game buttons (Pause, New, Home…) moved to the top. With the screen sideways: score top-left with the arrow pad under it, game buttons top-right with A and B under them. Bigger controls on iPad and tablets.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
+  key:'family-2048-v1',version:'1.3',name:'2048',
+  changelog:[{v:'1.3',date:'12 Dec 2026',items:['📱 Bigger board: the arrow pad is hidden, swipe on the board. You can turn it back on in Home.']},
+    {v:'1.2',date:'2 Dec 2026',items:['🎮 Game buttons (Pause, New, Home…) moved to the top. With the screen sideways: score top-left with the arrow pad under it, game buttons top-right with A and B under them. Bigger controls on iPad and tablets.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
     {v:'1.1',date:'1 Dec 2026',items:['🎮 New game controller: slide your thumb on the arrow pad.']},{v:'1.0',date:'1 Dec 2026',items:['First version: slide and merge the tiles, reach 2048 and keep going.','Classic 4×4, Big 5×5 or Tiny 3×3, four colour styles.','Swipe, arrows or keyboard. High scores for every player.']}],
   heroBg:'linear-gradient(135deg,#6b3a5c 0%,#e0306b 55%,#ffa77a 100%)',heroArt:['2️⃣','4️⃣','8️⃣','🔢','🏆'],
   blurb:'Slide the tiles. When two equal numbers touch, they join into one: 2+2=4, 4+4=8... Can you reach 2048?',
   themes:THEMES,
-  settings:[{id:'size',label:'Board',def:4,choices:SIZES}],toggles:[],
+  settings:[{id:'size',label:'Board',def:4,choices:SIZES}],toggles:[{id:'pad',label:'Show the game controller (arrow pad)',def:false}],
   howto:['Swipe on the board (or use the arrows) to slide every tile that way.','Two tiles with the same number join into one with double the value. You score its new value.',
     'After every move a new 2 (sometimes a 4) appears.','Reach the 2048 tile to win, then keep going for a bigger score!','The game ends when the board is full and nothing can join.','Tip: keep your biggest tile in a corner.'],
   resultMeta:r=>`best tile ${r.top} · ${r.moves} moves · ${r.size}×${r.size}`,
@@ -850,6 +861,9 @@ if(window.ResizeObserver)new ResizeObserver(()=>{const w=$('stage').clientWidth+
 
 /* ---------- input ---------- */
 FG.gamepad($('bottomCard'),{down:k=>move(k)});
+/* played by touch: the controller is hidden unless the player turns it on in Home */
+function applyPad(){$('app').classList.toggle('nogpad',!S.pad);}applyPad();setInterval(applyPad,500);
+
 let sw=null;
 $('board').addEventListener('pointerdown',e=>{sw={x:e.clientX,y:e.clientY};try{$('board').setPointerCapture(e.pointerId);}catch(x){}});
 $('board').addEventListener('pointerup',e=>{const s=sw;sw=null;if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;

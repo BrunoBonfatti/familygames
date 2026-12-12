@@ -36,15 +36,16 @@ const THEMES={
   lava:{label:'Volcano',bg:'#1c0f0c',frame:'#0e0705',grid:'rgba(255,255,255,.04)',ball:'#fff3e0',pad:['#ff7043','#e64a19'],hues:[45,0],sw:['#1c0f0c','#fbbf24','#f97316','#ef4444','#fff3e0','#ff7043']}
 };
 const app=FG.solo({
-  key:'family-bricks-v2',version:'2.1',name:'Brick Blaster',
-  changelog:[{v:'2.1',date:'2 Dec 2026',items:['Each wall is taller than the screen. Every time you lose a ball the wall moves down and shows more bricks.','When the bottom bricks are all gone, the wall slides down by itself.','🎮 Game buttons (Pause, New, Home…) moved to the top. With the screen sideways: score top-left with the arrow pad under it, game buttons top-right with A and B under them. Bigger controls on iPad and tablets.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
+  key:'family-bricks-v2',version:'2.2',name:'Brick Blaster',
+  changelog:[{v:'2.2',date:'12 Dec 2026',items:['📱 Bigger screen: the game controller is hidden, play with your finger (touch to aim, let go to launch, drag to move the paddle). You can turn it back on in Home.']},
+    {v:'2.1',date:'2 Dec 2026',items:['Each wall is taller than the screen. Every time you lose a ball the wall moves down and shows more bricks.','When the bottom bricks are all gone, the wall slides down by itself.','🎮 Game buttons (Pause, New, Home…) moved to the top. With the screen sideways: score top-left with the arrow pad under it, game buttons top-right with A and B under them. Bigger controls on iPad and tablets.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
     {v:'2.0',date:'1 Dec 2026',items:['Rebuilt: choose your angle, launch, and keep the ball bouncing with your paddle.','Each brick shows how many hits it needs. Broken bricks drop bonuses: +2 balls, wide paddle, slow ball, fire ball, extra life.','🎮 Game controller: arrow pad moves and aims, A launches.']},
     {v:'1.0',date:'1 Dec 2026',items:['First version: shoot a stream of balls at numbered bricks.']}],
   heroBg:'linear-gradient(135deg,#0f1226 0%,#7c3aed 55%,#22d3ee 100%)',heroArt:['⚪','🧱','🎯','🔥','🏆'],
   blurb:'Choose your angle, launch the ball and keep it bouncing with your paddle. Every brick shows how many hits it needs. Catch the bonuses!',
   themes:THEMES,
-  settings:[{id:'diff',label:'Difficulty',def:0,choices:DIFFS.map((d,i)=>({v:i,name:d.name,small:d.small}))}],toggles:[],
-  howto:['Before each launch, aim with ▲ ▼ on the arrow pad (or touch where you want the ball to go), then press A (or let go) to launch.',
+  settings:[{id:'diff',label:'Difficulty',def:0,choices:DIFFS.map((d,i)=>({v:i,name:d.name,small:d.small}))}],toggles:[{id:'pad',label:'Show the game controller (arrows and A)',def:false}],
+  howto:['Before each launch, touch where you want the ball to go and let go to launch. Drag your finger along the bottom to move the paddle. (Turn on the game controller in Home if you prefer buttons.)',
     'Move your paddle with ◀ ▶ (or drag your finger on the screen). The ball bounces off it: hit it with the edge of the paddle to send the ball sideways.',
     'The number on a brick is how many hits it still needs.','Broken bricks sometimes drop a bonus. Catch it with the paddle: ⚪ +2 balls, ↔️ wide paddle, 🐢 slow ball, 🔥 fire ball (smashes through), ❤️ extra life.',
     'If every ball falls past your paddle, you lose a life and the wall moves down, showing more bricks from above. Clear all the bricks to go to the next level.','Keyboard: ← → move, ↑ ↓ aim, Space launches.'],
@@ -197,7 +198,7 @@ function draw(){
   let ty=H-6;ctx.font=`800 ${Math.round(u*.38)}px system-ui,sans-serif`;ctx.textAlign='left';ctx.textBaseline='bottom';
   for(const [k,v] of [['wide',g.wide],['slow',g.slow],['fire',g.fire]])if(v>0){ctx.fillStyle=ITEMS[k].c;ctx.fillText(`${ITEMS[k].e} ${Math.ceil(v/1000)}s`,6,ty);ty-=u*.5;}
   if(g.ready&&!g.over&&!app.paused){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,H*.62,W,u*1.3);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font=`800 ${Math.round(u*.45)}px ui-rounded,system-ui,sans-serif`;ctx.fillText('Aim with ▲ ▼ or touch · A to launch',W/2,H*.62+u*.65);}
+    ctx.font=`800 ${Math.round(u*.45)}px ui-rounded,system-ui,sans-serif`;ctx.fillText(S.pad?'Aim with ▲ ▼ or touch · A to launch':'Touch to aim · let go to launch',W/2,H*.62+u*.65);}
   app.drawPaused(ctx,W,H,u*1.1);
   $('sScore').textContent=app.fmt(g.score);$('sLevel').textContent=g.level;$('sLives').textContent=g.lives>5?'❤️×'+g.lives:'❤️'.repeat(Math.max(0,g.lives))||'–';
 }
@@ -231,6 +232,9 @@ const KM={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'l
 addEventListener('keydown',e=>{if(FG.overlayOpen())return;if(KM[e.key]){keys.add(KM[e.key]);e.preventDefault();}if(e.key===' '||e.key==='Enter'){e.preventDefault();launch();}});
 addEventListener('keyup',e=>{if(KM[e.key])keys.delete(KM[e.key]);});
 addEventListener('blur',()=>{keys.clear();pad.releaseAll();});
+/* played by touch: the controller is hidden unless the player turns it on in Home */
+function applyPad(){$('app').classList.toggle('nogpad',!S.pad);}applyPad();setInterval(applyPad,500);
+
 
 /* ---------- boot ---------- */
 if(!S.game||!S.game.bricks||S.game.items===undefined||S.game.hid===undefined)S.game=newGame(S);

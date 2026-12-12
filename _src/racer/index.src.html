@@ -105,8 +105,9 @@ const MODES=[{v:'cup',name:'Grand Prix',small:'10 races, points and a podium'},{
 const PTS=[25,18,15,12,10,8],SCORE1=[1000,800,650,500,350,200];
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||'th');
 const app=FG.solo({
-  key:'family-racer-v2',version:'3.4',name:'Turbo GP',
-  changelog:[{v:'3.4',date:'3 Dec 2026',items:['Fixed the hills that covered the road on Block World and Frozen Peaks. The slopes beside the road now stop before they reach another part of the track.','Block World has a new shape that no longer crosses over itself, and the giant pencils in Tiny Town lie beside the road instead of across it.']},
+  key:'family-racer-v2',version:'3.5',name:'Turbo GP',
+  changelog:[{v:'3.5',date:'12 Dec 2026',items:['🎮 The arrow pad is now just ◀ and ▶ (A gas, B brake, 🔥 turbo), so steering never brakes by mistake.']},
+    {v:'3.4',date:'3 Dec 2026',items:['Fixed the hills that covered the road on Block World and Frozen Peaks. The slopes beside the road now stop before they reach another part of the track.','Block World has a new shape that no longer crosses over itself, and the giant pencils in Tiny Town lie beside the road instead of across it.']},
     {v:'3.3',date:'3 Dec 2026',items:['The list of tracks on Home now fits on iPad and phones (it wraps into two rows instead of being cut off).']},
     {v:'3.2',date:'2 Dec 2026',items:['🎮 Three buttons: A = gas, B = brake and a new orange 🔥 button for the turbo.']},
     {v:'3.1',date:'2 Dec 2026',items:['🦶 New gas pedal: hold A to go, let go to slow down. "Automatic" is still in the settings.','🏎️ Cars now turn like real cars: the nose points where you steer and the back follows.']},
@@ -662,7 +663,7 @@ function frame(t){
 let padL=false,padR=false,padB=false,padG=false,keyG=false;
 const touches=new Map();
 function wake(){if(app.paused&&S.game&&!S.game.over&&!FG.overlayOpen())app.resume();}
-const pad=FG.gamepad($('bottomCard'),{a:{label:'A',sub:'Gas'},b:{label:'B',sub:'Brake'},c:{label:'🔥',sub:'Turbo ×3'},
+const pad=FG.gamepad($('bottomCard'),{dpad:'h',a:{label:'A',sub:'Gas'},b:{label:'B',sub:'Brake'},c:{label:'🔥',sub:'Turbo ×3'},
   down:k=>{wake();const g=S.game;if(k==='c'||(k==='a'&&(S.gas!=='hold'||!g||g.phase!=='race')))turbo();sync();},up:()=>sync()});
 function sync(){const h=pad.held,t=[...touches.values()];padL=h.has('left')||t.includes('left');padR=h.has('right')||t.includes('right');padB=h.has('b')||h.has('down');padG=h.has('a')||h.has('up');}
 hud.addEventListener('pointerdown',e=>{wake();const r=hud.getBoundingClientRect();touches.set(e.pointerId,e.clientX-r.left<r.width/2?'left':'right');sync();try{hud.setPointerCapture(e.pointerId);}catch(x){}});

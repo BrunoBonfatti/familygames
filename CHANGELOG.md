@@ -1,5 +1,10 @@
 # Changelog
 
+## 12 Dec 2026 (controllers only where they help)
+- Touch-first games hide the game controller by default, with a Home toggle "Show the game controller" (`.app.nogpad` hides the whole controller, `.app.nopad` only the arrow pad): Block Drop 1.3 (drag, tap, flick), Brick Blaster 2.2 (touch to aim, let go to launch, drag the paddle), Snake 1.3 and 2048 1.3 (swipe), Cheese Chase 1.3 (swipe; A sprint and B squeak stay). Start messages follow the setting.
+- Turbo GP 3.5 and Captain Boots 3.1 use the left/right-only pad; Captain Boots gets an orange ⬇ button for the ground pound.
+- Phones held upright: slimmer game buttons and score card, smaller gaps.
+
 ## 12 Dec 2026 (bigger games on phones)
 - Fixed a double gap at the top and bottom of every game on iPhone: inside the hub's frame iOS still reports the notch and home-bar insets, so games added them a second time (about 60 px at the top and 34 px at the bottom were wasted). Games now detect that they run inside the hub (`html.framed`) and leave the insets to the hub; all safe-area values go through `--sat/--sar/--sab/--sal`. Opened on their own, games still keep clear of the notch.
 

@@ -192,6 +192,16 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .gpad .dpad .c::after{content:"";width:40%;height:40%;border-radius:50%;background:#20252f;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
 .gpad .dpad i.on{background:var(--accent);color:var(--accentInk);transform:translateY(2px);box-shadow:0 2px 0 #161a23}
 .gpad .dpad.only{margin:0 auto}
+/* games played by touch can hide the arrow pad (.nopad) or the whole controller (.nogpad) */
+.app.nopad .gpad .dpad{display:none!important}
+.app.nogpad #bottomCard{display:none!important}
+/* phones held upright: slimmer buttons and scores so the game itself gets the room */
+@media (orientation:portrait) and (max-width:500px){
+  .app.gp{row-gap:6px;padding-block:6px}
+  .app.gp .cbtn{min-height:38px;font-size:.66rem;gap:1px;padding:2px}.app.gp .cbtn svg{width:18px;height:18px}
+  .app.gp #topCard{padding:5px;gap:5px}.app.gp #topCard>*{padding:3px 4px;min-height:0}
+  .app.gp #topCard>* b{font-size:1.15rem;line-height:1.1}.app.gp #topCard>* small{font-size:.58rem}
+}
 /* a pad with only left and right: two big separate buttons */
 .gpad .dpad.h{height:calc(var(--dp)*.66);width:calc(var(--dp)*1.12);border-radius:22px;background:none}
 .gpad .dpad.h .u,.gpad .dpad.h .d,.gpad .dpad.h .c{display:none}
@@ -853,8 +863,9 @@ const DIFFS=[
   {name:'Normal',small:'3 lives, 1 hat flap, 300 s clock',lives:3,glide:1.4,flaps:1,bossHp:6,spd:1,time:300},
   {name:'Hard',small:'3 lives, no flaps, faster enemies',lives:3,glide:.8,flaps:0,bossHp:8,spd:1.25,time:240}];
 const app=FG.solo({
-  key:'family-cat-v1',version:'3.0',name:'Captain Boots',
-  changelog:[{v:'3.0',date:'2 Dec 2026',items:['🎨 All-new look: cartoon shading with outlines, real shadows, a new Captain Boots who blinks, squashes and stretches, and richer worlds with grass, flowers, bushes and layers of scenery.',
+  key:'family-cat-v1',version:'3.1',name:'Captain Boots',
+  changelog:[{v:'3.1',date:'12 Dec 2026',items:['🎮 Simpler controller: the arrow pad is just ◀ and ▶, and the new orange ⬇ button does the ground pound. A jumps, B swings the sword.']},
+    {v:'3.0',date:'2 Dec 2026',items:['🎨 All-new look: cartoon shading with outlines, real shadows, a new Captain Boots who blinks, squashes and stretches, and richer worlds with grass, flowers, bushes and layers of scenery.',
       '🕹️ New moves: slide down walls and wall-jump (A while touching a wall), and ground pound (▼ in the air) to smash bricks and enemies below.',
       'Tighter jumping and running, like the classic platform games. Fewer hat flaps, so jumps matter.',
       '⚠️ New dangers: crumbling blocks, cannons, spinning fire bars and springs. All 8 levels redesigned to be harder.',
@@ -868,7 +879,7 @@ const app=FG.solo({
   howto:['On the map, ◀ ▶ picks a level and A (or Play) starts it. Win a level to open the next one.',
     'Arrow pad ◀ ▶ walks. Hold B to run. A jumps: hold it to jump higher, tap it for a small hop.',
     'Jump against a wall and hold toward it to slide down slowly. Press A to wall-jump to the other side!',
-    '▼ in the air does a ground pound: it smashes bricks and squashes enemies under you.',
+    '⬇ (or ▼ on the keyboard) in the air does a ground pound: it smashes bricks and squashes enemies under you.',
     'In the air, press A again to flap your hat (Easy 2 times, Normal once). Hold A while falling to float.',
     'Tap B to swing your sword ⚔️: it beats every enemy, even spiky hedgehogs and cannonballs, and smashes bricks.',
     'Watch out: brown cracked blocks fall soon after you stand on them, fire bars spin around their block, and cannons shoot. Red springs launch you high (hold A to go even higher).',
@@ -1517,7 +1528,7 @@ function press(k){const g=S.game;if(!g||g.over)return;
   if(app.paused){if(!FG.overlayOpen())app.resume();return;}
   if(g.mode==='map'){if(k==='left'||k==='up')walkMap(g.node-1);else if(k==='right'||k==='down')walkMap(g.node+1);else if(k==='a')playSelected();return;}
   if(k==='a')tap.a=1;if(k==='b')tap.b=1;if(k==='down')tap.down=1;}
-const pad=FG.gamepad($('bottomCard'),{a:{label:'A',sub:'Jump'},b:{label:'B',sub:'Sword'},down:k=>press(k)});
+const pad=FG.gamepad($('bottomCard'),{dpad:'h',a:{label:'A',sub:'Jump'},b:{label:'B',sub:'Sword'},c:{label:'⬇',sub:'Pound'},down:k=>press(k==='c'?'down':k)});
 const KM={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'a',a:'left',d:'right',s:'down',' ':'a',w:'a',z:'a',Z:'a',x:'b',X:'b',j:'b',Shift:'b',Enter:'a'};
 addEventListener('keydown',e=>{if(FG.overlayOpen())return;const k=KM[e.key];if(!k)return;e.preventDefault();if(!K.has(k)){K.add(k);press(k);}});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)K.delete(k);});

@@ -192,6 +192,16 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .gpad .dpad .c::after{content:"";width:40%;height:40%;border-radius:50%;background:#20252f;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
 .gpad .dpad i.on{background:var(--accent);color:var(--accentInk);transform:translateY(2px);box-shadow:0 2px 0 #161a23}
 .gpad .dpad.only{margin:0 auto}
+/* games played by touch can hide the arrow pad (.nopad) or the whole controller (.nogpad) */
+.app.nopad .gpad .dpad{display:none!important}
+.app.nogpad #bottomCard{display:none!important}
+/* phones held upright: slimmer buttons and scores so the game itself gets the room */
+@media (orientation:portrait) and (max-width:500px){
+  .app.gp{row-gap:6px;padding-block:6px}
+  .app.gp .cbtn{min-height:38px;font-size:.66rem;gap:1px;padding:2px}.app.gp .cbtn svg{width:18px;height:18px}
+  .app.gp #topCard{padding:5px;gap:5px}.app.gp #topCard>*{padding:3px 4px;min-height:0}
+  .app.gp #topCard>* b{font-size:1.15rem;line-height:1.1}.app.gp #topCard>* small{font-size:.58rem}
+}
 /* a pad with only left and right: two big separate buttons */
 .gpad .dpad.h{height:calc(var(--dp)*.66);width:calc(var(--dp)*1.12);border-radius:22px;background:none}
 .gpad .dpad.h .u,.gpad .dpad.h .d,.gpad .dpad.h .c{display:none}
@@ -778,15 +788,16 @@ const THEMES={
   candy:{label:'Candy',floor:'#fff2f8',wall:'#ff7aa8',wallHi:'#ffb3cf',crumb:'#c27c0e',door:'#8d5cf6',frame:'#b3477a',sw:['#fff2f8','#ff7aa8','#ffb3cf','🐭','🧀','🐱']}
 };
 const app=FG.solo({
-  key:'family-chase-v1',version:'1.2',name:'Cheese Chase',
-  changelog:[{v:'1.2',date:'2 Dec 2026',items:['🎮 Game buttons (Pause, New, Home…) moved to the top. With the screen sideways: score top-left with the arrow pad under it, game buttons top-right with A and B under them. Bigger controls on iPad and tablets.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
+  key:'family-chase-v1',version:'1.3',name:'Cheese Chase',
+  changelog:[{v:'1.3',date:'12 Dec 2026',items:['📱 Bigger maze: the arrow pad is hidden, swipe to steer. A (sprint) and B (squeak) stay. You can turn the arrow pad back on in Home.']},
+    {v:'1.2',date:'2 Dec 2026',items:['🎮 Game buttons (Pause, New, Home…) moved to the top. With the screen sideways: score top-left with the arrow pad under it, game buttons top-right with A and B under them. Bigger controls on iPad and tablets.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
     {v:'1.1',date:'1 Dec 2026',items:['🎮 New game controller: arrow pad on the left, A and B buttons on the right.','A: Sprint for a burst of speed. B: Squeak to make nearby cats dizzy.']},{v:'1.0',date:'1 Dec 2026',items:['First version: a mouse, four hungry cats and a maze full of cheese crumbs.','Big cheese turns the tables, bonus fruit, levels that get faster.','Easy or Normal, four maze styles, high scores for every player.']}],
   heroBg:'linear-gradient(135deg,#26331d 0%,#4e9a2f 55%,#ffc107 100%)',heroArt:['🐭','🧀','🐱','🐱','🍓'],
   blurb:'Help the little mouse eat every crumb in the maze, and keep away from the cats! Grab a big cheese and the cats run away scared.',
   themes:THEMES,
   settings:[{id:'diff',label:'Difficulty',def:0,choices:DIFFS.map((d,i)=>({v:i,name:d.name,small:d.small}))}],
-  toggles:[],
-  howto:['Steer the mouse with the arrows, by swiping on the maze, or with the keyboard.','Eat all the yellow crumbs to finish the level. Each level the cats get a bit faster.',
+  toggles:[{id:'pad',label:'Show the arrow pad',def:false}],
+  howto:['Steer the mouse by swiping on the maze (or with the keyboard, or turn on the arrow pad in Home).','Eat all the yellow crumbs to finish the level. Each level the cats get a bit faster.',
     'Eat a big 🧀 cheese and the cats get scared 🙀 for a few seconds: catch them for 200, 400, 800 and 1600 points!',
     'A fruit appears twice per level. Grab it for bonus points.','Button A: sprint, a short burst of speed (3 per level). Button B: squeak! Nearby cats get dizzy 💫 for a moment (2 per level).','Use the tunnel at the sides to escape to the other side.','If a cat catches you, you lose a life 🐭.'],
   resultMeta:r=>`level ${r.level} · ${DIFFS[r.diff]?DIFFS[r.diff].name:''}`,
@@ -961,7 +972,7 @@ function draw(){
     const y=(p.y+.5)*s-(1-p.t/1000)*s;ctx.strokeText(p.txt,(p.x+.5)*s,y);ctx.fillText(p.txt,(p.x+.5)*s,y);}ctx.globalAlpha=1;
   const banner=txt=>{ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,(OUT.y+.05)*s+s*4,W,s*1.4);ctx.fillStyle='#ffd54f';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`900 ${Math.round(s*.85)}px ui-rounded,system-ui,sans-serif`;ctx.fillText(txt,W/2,(OUT.y+.75)*s+s*4);};
   if(!app.paused&&!g.over){
-    if(!g.started)banner('Tap an arrow to start');
+    if(!g.started)banner(S.pad?'Tap an arrow to start':'Swipe to start');
     else if(g.flash>0)banner('Level clear! 🎉');
     else if(g.ready>0)banner('Ready!');
   }
@@ -994,6 +1005,9 @@ function squeak(){const g=S.game;if(!g||g.over||!g.started||app.paused||g.dying>
   for(const c of g.cats){if(c.st!=='out'||c.fr)continue;const p=pos(c);if((p.x-m.x)**2+(p.y-m.y)**2<25){c.stun=2600;n++;}}
   [1400,1800,1500].forEach((f,i)=>FG.sound.tone(f,.06,'sine',.08,i*.07));if(n)FG.toast(`💫 ${n} ${n===1?'cat':'cats'} dizzy!`,900);}
 const pad=FG.gamepad($('bottomCard'),{a:{label:'A',sub:'Sprint ×3'},b:{label:'B',sub:'Squeak ×2'},down:k=>{if(k==='a')sprint();else if(k==='b')squeak();else steer(k);}});
+/* played by touch: the controller is hidden unless the player turns it on in Home */
+function applyPad(){$('app').classList.toggle('nopad',!S.pad);}applyPad();setInterval(applyPad,500);
+
 let sw=null;
 $('cv').addEventListener('pointerdown',e=>{sw={x:e.clientX,y:e.clientY,used:false};try{$('cv').setPointerCapture(e.pointerId);}catch(x){}});
 $('cv').addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.max(Math.abs(dx),Math.abs(dy))<16)return;
