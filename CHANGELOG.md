@@ -1,5 +1,11 @@
 # Changelog
 
+## 13 Dec 2026 (Captain Boots 3.2.2, lighter)
+- Pixel ratio starts at 1.5 instead of 2 (about half the pixels on iPad), PCF shadows at 1024 (512 on the middle quality) instead of soft 2048, quality steps down sooner (average frame over 21 ms).
+- `warmUp()` compiles every material before the level starts (including the loose coin, brick shards, dust, sparkles and fire), so the first coin from a block or the first broken brick no longer pauses to compile shaders.
+- The score card and the level bar are only written when their text changes (they were rewritten every frame).
+- Less forward lean when running.
+
 ## 13 Dec 2026 (Rocket Run 1.3)
 - New runners: skater kids on skateboards instead of the robot (four colours, each with its own skin, hair and wheel colours). Proportional build (about six heads tall): pelvis, hips, knees, ankles, shoulders and elbows, hoodie, jeans, sneakers, glossy helmet, rocket backpack. The feet stay on the board through a two-bone solver; the kid stands across the board turned a little toward the camera. Procedural moves: riding crouch with balancing arms, a push with the back foot every few seconds, ollie (nose up), a kickflip on every third jump and with super-jump boots, deep crouch for slides, lean into lane changes, upright flight with the rocket, a tumble off the board on a crash. The GLTF robot and its loader are no longer included (the files stay in `_src/vendor/`).
 - Same modern look as Turbo GP and Captain Boots via `look3d.js`: sky dome with clouds and stars, image-based light, no outlines, metal coins with a rim, soft round sparkles; the camera is a little closer.
