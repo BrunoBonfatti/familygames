@@ -1,5 +1,8 @@
 # Changelog
 
+## 13 Dec 2026 (visit counter, ready but off)
+- New `_src/shared/stats.js`: a GoatCounter counter with no cookies and no personal data. It counts each opening of the hub or a game, plus one-off events per device: `new-device` and `installed-app`. It sends nothing from localhost or a private network address. The build adds it to every page only when `_src/stats-code.txt` holds the GoatCounter site code, so it is off until then. The offline cache ignores the counter's requests.
+
 ## 13 Dec 2026 (Captain Boots 3.2.2, lighter)
 - Pixel ratio starts at 1.5 instead of 2 (about half the pixels on iPad), PCF shadows at 1024 (512 on the middle quality) instead of soft 2048, quality steps down sooner (average frame over 21 ms).
 - `warmUp()` compiles every material before the level starts (including the loose coin, brick shards, dust, sparkles and fire), so the first coin from a block or the first broken brick no longer pauses to compile shaders.

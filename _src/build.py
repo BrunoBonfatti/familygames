@@ -25,7 +25,11 @@ def head(title, color, apple, extra=''):
             # inside the hub's frame the hub already keeps clear of the notch and the home bar, so the game must not do it again
             '<script>try{if(window.top!==window.self)document.documentElement.classList.add("framed")}catch(e){document.documentElement.classList.add("framed")}</script></head><body>\n')
 
-TAIL = "\n<script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}</script>\n</body></html>\n"
+# Visit counter: put the GoatCounter site code (the "xyz" of xyz.goatcounter.com) in _src/stats-code.txt to switch it on.
+_sc = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stats-code.txt')
+STATS_CODE = open(_sc).read().strip() if os.path.exists(_sc) else ''
+STATS = ('\n<script>window.FG_STATS_CODE=' + json.dumps(STATS_CODE) + ';\n' + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shared', 'stats.js')).read() + '</script>') if STATS_CODE else ''
+TAIL = STATS + "\n<script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}</script>\n</body></html>\n"
 
 def manifest(name, short, color, icons, scope='./'):
     return json.dumps({"name": name, "short_name": short, "start_url": "./", "scope": scope, "display": "fullscreen",
@@ -41,7 +45,7 @@ const FILES={json.dumps(files)};
 self.addEventListener('install',e=>{{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));}});
 self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&(k.startsWith(PREFIX)||(PREFIX==='fg-chess-'&&k.startsWith('family-chess-')))).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));}});
 self.addEventListener('fetch',e=>{{
-  if(e.request.method!=='GET')return;
+  if(e.request.method!=='GET'||e.request.url.includes('.goatcounter.com/'))return;
 {guard}  if(e.request.mode==='navigate'){{
     e.respondWith(fetch(e.request).then(r=>{{const cp=r.clone();caches.open(CACHE).then(c=>c.put('index.html',cp));return r;}})
       .catch(()=>caches.match('index.html').then(h=>h||caches.match('./'))));
