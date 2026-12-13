@@ -1,5 +1,8 @@
 # Changelog
 
+## 13 Dec 2026 (Captain Boots 3.2.1)
+- Fixed a freeze when collecting a coin: `hideCoin` still updated the removed coin outline mesh (`world.coinOut`), which threw and stopped the game loop. Checked with a bot that collects every coin and visits every block, paw and item in all 8 levels: no errors.
+
 ## 13 Dec 2026 (modern graphics for Turbo GP and Captain Boots)
 - New shared `_src/shared/look3d.js` (included after three.js): colour management like newer three.js (hex and CSS colours are sRGB, converted to linear; sRGB output with ACES filmic tone mapping), cartoon `MeshToonMaterial` becomes `MeshStandardMaterial`, canvas textures are sRGB, a sky dome shader (gradient, sun glow, drifting fbm clouds, twinkling stars) that also lights the scene through a PMREM environment map, and a soft dot sprite for particles. Black outlines are gone.
 - **Captain Boots 3.2**: soft sun with 2048 shadows, sky with clouds, three layered ridges fading into the haze, a land slope behind the path so trees stand on ground, grass blades hanging over tile edges, tinted soil getting darker with depth, faceted rocks, round flowers, thin grass blades, glossy amber "?" blocks, rounded bricks, metal coins with a rim, drifting pollen / snow / fireflies / crystal dust. New jointed cat (thighs, knees and boots with cuffs, elbows, purple tunic, plume feather, halo-free hat), procedural animation where every joint eases to a target pose: stride follows the distance run (no sliding feet), lean, bob and hip twist, tucked legs and balancing arms in the air, glide and wall poses, springy six-link tail, rippling cloth cape, bouncing feather, ear flicks, look-around when idle. The camera comes closer on phones held upright.

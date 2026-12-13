@@ -926,8 +926,9 @@ const DIFFS=[
   {name:'Normal',small:'3 lives, 1 hat flap, 300 s clock',lives:3,glide:1.4,flaps:1,bossHp:6,spd:1,time:300},
   {name:'Hard',small:'3 lives, no flaps, faster enemies',lives:3,glide:.8,flaps:0,bossHp:8,spd:1.25,time:240}];
 const app=FG.solo({
-  key:'family-cat-v1',version:'3.2',name:'Captain Boots',
-  changelog:[{v:'3.2',date:'13 Dec 2026',items:['✨ New modern look: soft real light with shadows, a real sky with drifting clouds, layered hills in the haze, land behind the path, grass hanging over the edges, shiny coins and glossy blocks.','🐱 A new Captain Boots: knees and elbows, a run that follows his speed, springy tail, a cape that ripples, a bouncing feather, ears that flick, and he looks around when he stands still.','🔎 On phones the camera comes closer, so everyone is bigger.']},
+  key:'family-cat-v1',version:'3.2.1',name:'Captain Boots',
+  changelog:[{v:'3.2.1',date:'13 Dec 2026',items:['🐞 Fixed: the game froze when Captain Boots picked up a coin.']},
+    {v:'3.2',date:'13 Dec 2026',items:['✨ New modern look: soft real light with shadows, a real sky with drifting clouds, layered hills in the haze, land behind the path, grass hanging over the edges, shiny coins and glossy blocks.','🐱 A new Captain Boots: knees and elbows, a run that follows his speed, springy tail, a cape that ripples, a bouncing feather, ears that flick, and he looks around when he stands still.','🔎 On phones the camera comes closer, so everyone is bigger.']},
     {v:'3.1',date:'12 Dec 2026',items:['🎮 Simpler controller: the arrow pad is just ◀ and ▶, and the new orange ⬇ button does the ground pound. A jumps, B swings the sword.']},
     {v:'3.0',date:'2 Dec 2026',items:['🎨 All-new look: cartoon shading with outlines, real shadows, a new Captain Boots who blinks, squashes and stretches, and richer worlds with grass, flowers, bushes and layers of scenery.',
       '🕹️ New moves: slide down walls and wall-jump (A while touching a wall), and ground pound (▼ in the air) to smash bricks and enemies below.',
@@ -1406,7 +1407,7 @@ function stepPlayer(){
 function poundLand(){P.pound=0;P.vy=7;P.sq=.65;shake=.35;dust(P.x,P.y,8,3);FG.sound.noise(0,.2,.35,500);
   const j=Math.floor(P.y)-1;for(let i=Math.floor(P.x-P.w/2+.04);i<=Math.floor(P.x+P.w/2-.04);i++){const t=tile(i,j);if('B?FY'.includes(t)&&t!==' ')bumpBlock(i,j,true);}
   for(const e of world.ents)if(e.alive&&Math.abs(e.x-P.x)<1.4&&Math.abs(e.y-P.y)<.6){if(e.t==='hedgy'){if(P.star<=0)continue;}kill(e,true);}}
-function hideCoin(c){const o=new THREE.Object3D();o.scale.set(0,0,0);o.updateMatrix();world.coinMesh.setMatrixAt(c.i,o.matrix);world.coinMesh.instanceMatrix.needsUpdate=true;world.coinOut.setMatrixAt(c.i,o.matrix);world.coinOut.instanceMatrix.needsUpdate=true;}
+function hideCoin(c){const o=new THREE.Object3D();o.scale.set(0,0,0);o.updateMatrix();world.coinMesh.setMatrixAt(c.i,o.matrix);world.coinMesh.instanceMatrix.needsUpdate=true;}
 
 function stepWorld(){
   const g=S.game,D=DIFFS[g.diff];
@@ -1709,7 +1710,7 @@ function frame(t){const dt=Math.min(100,t-(lastT||t));lastT=t;const g=S.game;
   if(!app.paused&&dt>0&&g&&(world||map)){perfT+=dt;perfN++;if(perfN>=90){const avg=perfT/perfN;perfT=perfN=0;
     if(avg>24){if(pr>1.25){pr=Math.max(1.25,pr-.25);layout();}else if(quality>0){setQuality(quality-1);}else if(pr>.75){pr-=.25;layout();}}}}
   requestAnimationFrame(frame);}
-window.FGDBG={get cat(){return cat},camera,cv,get P(){return P},scene,go(i){const g=S.game;g.mode='level';g.node=g.level=i;g.check=null;g.got=[0,0,0];g.left=0;g.started=true;if(map)map.root.visible=false;showMapUI(false);startLevel();}};/* for automated screenshots */
+window.FGDBG={get cat(){return cat},get world(){return world},camera,cv,get P(){return P},scene,go(i){const g=S.game;g.mode='level';g.node=g.level=i;g.check=null;g.got=[0,0,0];g.left=0;g.started=true;if(map)map.root.visible=false;showMapUI(false);startLevel();}};/* for automated screenshots */
 const landQ=matchMedia('(orientation:landscape) and (min-width:600px)');
 function layout(){
   const st=$('stage'),a=$('app');let W=st.clientWidth,H;
