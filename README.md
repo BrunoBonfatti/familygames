@@ -19,7 +19,7 @@ Play at **https://brunobonfatti.github.io/familygames/**
 | `/familygames/sudoku/` | Sudoku |
 | `/familygames/g2048/` | 2048 |
 | `/familygames/bricks/` | Brick Blaster |
-| `/familygames/cat/` | Captain Boots 3D platformer |
+| `/familygames/cat/` | Captain Boots cartoon platformer |
 | `/familygames/runner/` | Rocket Run 3D endless runner |
 | `/familygames/gems/` | Gem Quest match-3 (24 levels) |
 | `/familygames/marbles/` | Marble Rush marble shooter (15 levels) |

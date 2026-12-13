@@ -586,7 +586,7 @@ const GAMES=[
   {id:'treasure',name:'Treasure Trail',path:'treasure/',icons:['🎲','💰'],blurb:'Roll the dice and race to the treasure. Dolphins help, sharks don\'t!',
    bg:'linear-gradient(135deg,#06425f,#1aa3a3)',key:'family-treasure-v1',
    wins:(s,id)=>(s.results||[]).filter(r=>r.win===id).length,games:(s,id)=>(s.results||[]).filter(r=>r.ps.includes(id)).length},
-  {id:'cat',name:'Captain Boots',path:'cat/',icons:['🐱','⚔️'],blurb:'A 3D adventure on a world map: 8 levels, golden paws, and two bosses to beat with your sword.',
+  {id:'cat',name:'Captain Boots',path:'cat/',icons:['🐱','⚔️'],blurb:'A cartoon adventure on a world map: 8 levels, golden paws, and two bosses to beat with your sword.',
    bg:'linear-gradient(135deg,#4a2c6b,#c2410c 60%,#f6c453)',key:'family-cat-v1',solo:true,score:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
   {id:'racer',name:'Turbo GP',path:'racer/',icons:['🏎️','🔥'],blurb:'A real 3D Grand Prix in ten wild places, with a mirror and five fair rivals. Use your turbo and finish on the podium!',

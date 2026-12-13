@@ -1,5 +1,17 @@
 # Changelog
 
+## 13 Dec 2026 (Captain Boots 4.0 in 2D, lighter Turbo GP and Rocket Run)
+- **Captain Boots 4.0** is drawn with the 2D canvas; three.js is no longer included, and the built file went from about 750 KB to about 165 KB. The game rules, levels, physics, bosses, saves and controls are unchanged.
+  - Layers from back to front: a sky gradient with sun or moon, stars and cartoon clouds; three painted scenery layers sliding at 0.12, 0.38 and 0.66 of the camera speed (each painted once per level and tile size, then repeated sideways); the tile plane; things on the path drawn after the cat (bushes, grass, flowers, rocks, fences, crystals); and big soft shapes along the bottom at 1.35× speed.
+  - Tiles are cached sprites at the current tile size: the ground picks its edges from its neighbours (grass or stone cap, open sides, depth shading). Blocks, ledges and spikes are cached too. Characters, enemies, bosses, coins and effects are vector drawings with thick ink outlines. The cat is posed every frame (legs with knees, arms, rapier, cape, tail, plume, blinking).
+  - The world map is a painted island; tapping a level uses 2D hit testing.
+  - In the headless software renderer a level runs at 60 fps, against 3 fps for the 3D version.
+- **Turbo GP 3.7 / Rocket Run 1.4**:
+  - Scenery uses `MeshSceneryMaterial`, a new Lambert material from `look3d.js`; the old toon materials also become Lambert. Cars, coins and the hero stay physically based.
+  - The sky clouds use 3 noise octaves with simpler shading.
+  - Pixel ratio is 1.5.
+  - Turbo GP has no sun shadows: each car keeps a stronger soft contact shadow, the paint has no clear coat, and each wheel (tyre and rim) is one mesh.
+
 ## 13 Dec 2026 (visit counter, ready but off)
 - New `_src/shared/stats.js`: a GoatCounter counter with no cookies and no personal data. It counts each opening of the hub or a game, plus one-off events per device: `new-device` and `installed-app`. It sends nothing from localhost or a private network address. The build adds it to every page only when `_src/stats-code.txt` holds the GoatCounter site code, so it is off until then. The offline cache ignores the counter's requests.
 

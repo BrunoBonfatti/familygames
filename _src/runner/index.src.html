@@ -45,8 +45,9 @@ const THEMES=[
 const HEROES=[{v:'sunny',name:'Sunny',small:'Yellow skater',c:'#ffb300',skin:'#f3c99f',hair:'#5a3825',wheel:'#ff5a8a'},{v:'blaze',name:'Blaze',small:'Red skater',c:'#e53935',skin:'#e8b48a',hair:'#2b1b12',wheel:'#ffd23f'},{v:'aqua',name:'Aqua',small:'Blue skater',c:'#1e88e5',skin:'#9a6440',hair:'#1a120c',wheel:'#7cff6b'},{v:'mint',name:'Mint',small:'Green skater',c:'#2bb673',skin:'#f6d3b3',hair:'#c9862f',wheel:'#4fd8ff'}];
 const POWERS={magnet:{e:'🧲',name:'Magnet',t:10000},shield:{e:'🛡️',name:'Shield',t:0},double:{e:'✖️2',name:'Double coins',t:12000},rocket:{e:'🚀',name:'Rocket',t:7000},boots:{e:'👟',name:'Super jump',t:12000}};
 const app=FG.solo({
-  key:'family-runner-v1',version:'1.3',name:'Rocket Run',
-  changelog:[{v:'1.3',date:'13 Dec 2026',items:['🛹 New runners: skater kids on skateboards, with real body proportions. They crouch, push with one foot, ollie over things, sometimes do a kickflip, and lean when they change lanes.','✨ New modern look like Turbo GP and Captain Boots: soft light, a real sky with clouds, shiny coins, and the camera is a bit closer.']},
+  key:'family-runner-v1',version:'1.4',name:'Rocket Run',
+  changelog:[{v:'1.4',date:'13 Dec 2026',items:['⚡ Lighter: simpler light on the scenery and fewer pixels, so it runs smoother.']},
+    {v:'1.3',date:'13 Dec 2026',items:['🛹 New runners: skater kids on skateboards, with real body proportions. They crouch, push with one foot, ollie over things, sometimes do a kickflip, and lean when they change lanes.','✨ New modern look like Turbo GP and Captain Boots: soft light, a real sky with clouds, shiny coins, and the camera is a bit closer.']},
     {v:'1.2',date:'3 Dec 2026',items:['🎮 The arrow pad is now just two big buttons, ◀ and ▶, so changing lanes never makes you jump or slide by mistake. A jumps and B slides.']},
     {v:'1.1',date:'3 Dec 2026',items:['🤖 New runners: a cartoon robot that really runs, jumps, slides and falls (four colours to pick). Robot model by Tomás Laulhé (Quaternius), CC0.','⬅️➡️ Left and right fixed: swiping left now moves you to the left.','☁️ Clouds in the sky.']},
     {v:'1.0',date:'3 Dec 2026',items:['New 3D game! Run as far as you can: change lanes, jump, slide, climb onto the wagons and grab the coins.',
@@ -235,7 +236,7 @@ let backdrop=null;
 function applyTheme(T,instant){if(curTheme===T)return;curTheme=T;
   sky.set({top:T.sky[0],hor:T.sky[1],bot:T.fog,sunDir:[-.35,.25,1],clouds:T.night?0:T.id==='jungle'?.35:.5,stars:T.night?1:0,sunSize:T.night?0:1,sun:T.night?'#6a5ad0':'#fff1d0'});
   if(renderer){if(scene.environment)scene.environment.dispose();scene.environment=LOOK.env(renderer,sky,T.ground);renderer.toneMappingExposure=T.night?1.15:T.id==='snow'?.8:.92;}
-  scene.fog.color.set(T.fog);hemi.color.set(T.sky[1]);hemi.groundColor.set(T.ground);hemi.intensity=T.night?.35:.2;sun.intensity=T.night?.7:2.0;sun.color.set(T.night?0xb8c2ff:0xfff1dc);
+  scene.fog.color.set(T.fog);hemi.color.set(T.sky[1]);hemi.groundColor.set(T.ground);hemi.intensity=T.night?.9:.85;sun.intensity=T.night?.6:1.45;sun.color.set(T.night?0xb8c2ff:0xfff1dc);
   if(backdrop){scene.remove(backdrop);backdrop.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
   // far away shapes that travel with you
   const B=new Bake(),R=mulberry(T.id.length*77);backdrop=new THREE.Group();
@@ -432,7 +433,7 @@ function render(g,t,dt){if(!renderer||!g)return;
   if(backdrop)backdrop.position.set(0,0,g.z);sky.position.copy(camera.position);sky.uniforms.time.value=t/1000;
   sun.position.set(g.x-30,60,g.z-20);sun.target.position.set(g.x,0,g.z);sun.target.updateMatrixWorld();
   renderer.render(scene,camera);}
-let last=0,perfT=0,perfN=0,pr=1.75;
+let last=0,perfT=0,perfN=0,pr=1.5;
 function frame(t){const dt=Math.min(50,t-(last||t));last=t;const g=S.game;
   if(g&&g.v&&!g.over&&!app.paused){if(!world||world!==g){world=g;resetWorld(g);}
     if(revive){revive.t-=dt;if(revive.t<=0){const r=revive;revive=null;finish(r.g);}}
