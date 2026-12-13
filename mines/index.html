@@ -423,6 +423,10 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 
 <script>
 /* Family Games shared helpers: storage, shared players, ranking, sound, overlays, fullscreen, clock helpers */
+/* Setting a canvas's width or height wipes it, even to the size it already has. Games resize when the page layout moves
+   (a score changing width, a bar appearing), and each wipe showed as a black flash. Only real size changes go through. */
+(function(){const P=HTMLCanvasElement.prototype;for(const k of ['width','height']){const d=Object.getOwnPropertyDescriptor(P,k);if(!d||!d.set)continue;
+  Object.defineProperty(P,k,{configurable:true,enumerable:d.enumerable,get(){return d.get.call(this);},set(v){const n=Math.max(0,Math.floor(Number(v)||0));if(d.get.call(this)!==n)d.set.call(this,n);}});}})();
 const FG=(function(){
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));

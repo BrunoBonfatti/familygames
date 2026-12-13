@@ -1,5 +1,13 @@
 # Changelog
 
+## 13 Dec 2026 (no black flashes; bigger Marble Rush cannon)
+- Captain Boots 4.0.1: iPad Safari has a fixed budget for canvas memory and shows black when it is exceeded.
+  - Old tile pictures and scenery layers are now freed at once (set to size 0).
+  - Tile pictures are made only at fixed sizes, in steps of about 19%, and scaled to fit, so the zooming boss camera no longer creates new ones every few frames.
+  - Scenery layers are repainted only when the tile size changes by more than 35%.
+- `fg.js`: setting a canvas width or height to its current value is now skipped. Such a write wipes the canvas, so a layout pass with no real change can no longer cause a flash in any game.
+- Marble Rush 1.3: the cannon is scaled to as big as the track allows, from 1.2× to 1.7×. Its base stays clear of the groove. The slingshot grab area and the shot start point scale with it.
+
 ## 13 Dec 2026 (Captain Boots 4.0 in 2D, lighter Turbo GP and Rocket Run)
 - **Captain Boots 4.0** is drawn with the 2D canvas; three.js is no longer included, and the built file went from about 750 KB to about 165 KB. The game rules, levels, physics, bosses, saves and controls are unchanged.
   - Layers from back to front: a sky gradient with sun or moon, stars and cartoon clouds; three painted scenery layers sliding at 0.12, 0.38 and 0.66 of the camera speed (each painted once per level and tile size, then repeated sideways); the tile plane; things on the path drawn after the cat (bushes, grass, flowers, rocks, fences, crystals); and big soft shapes along the bottom at 1.35× speed.

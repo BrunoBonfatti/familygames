@@ -58,7 +58,7 @@
 const {$}=FG;
 /* The play area is an 800×800 square. A chain of marbles rolls along a curved track towards the hole.
    Shoot marbles into the chain: three or more of the same colour touching disappear. */
-const WS=800,BR=20,D=BR*2;
+const WS=800,BR=20,D=BR*2;let SHS=1.35;/* SHS: how big the cannon is drawn (1 = the first size); set per track */
 const COLS=[{n:'red',c:'#ff3b4e',l:'#ffb0b8',d:'#8e0a1a'},{n:'yellow',c:'#ffd21f',l:'#fff6b0',d:'#9a7400'},{n:'blue',c:'#2f86ff',l:'#b6d6ff',d:'#0a3a8a'},
   {n:'green',c:'#22c55e',l:'#b6f5cc',d:'#0b5e2a'},{n:'purple',c:'#a855f7',l:'#e4c6ff',d:'#4c1d95'},{n:'white',c:'#e8eef5',l:'#ffffff',d:'#7a8898'}];
 const POW={bomb:{e:'💣',name:'Bomb'},slow:{e:'🐢',name:'Slow down'},back:{e:'⏪',name:'Go back'},aim:{e:'🎯',name:'Laser aim'}};
@@ -101,8 +101,9 @@ const LEVELS=[
 LEVELS.forEach((L,i)=>{L.w=Math.floor(i/5);});
 const LIVES=3;
 const app=FG.solo({
-  key:'family-marbles-v1',version:'1.2',name:'Marble Rush',
-  changelog:[{v:'1.2',date:'3 Dec 2026',items:['🏺🚀⚙️ Three looks with their own sounds: Pharaoh\'s Temple with wooden marbles, Space Station with glowing marbles and a UFO cannon, and Metal Factory with steel marbles, gears and a grinder. Pick one in the settings or let it follow the world.',
+  key:'family-marbles-v1',version:'1.3',name:'Marble Rush',
+  changelog:[{v:'1.3',date:'13 Dec 2026',items:['🎯 A much bigger cannon (as big as each track allows): easier to see, and easier to grab and pull back.','🖥️ No more black flashes on the screen.']},
+    {v:'1.2',date:'3 Dec 2026',items:['🏺🚀⚙️ Three looks with their own sounds: Pharaoh\'s Temple with wooden marbles, Space Station with glowing marbles and a UFO cannon, and Metal Factory with steel marbles, gears and a grinder. Pick one in the settings or let it follow the world.',
       '🎯 Grab the cannon and pull back like a slingshot to aim, so your finger never hides the target. Bright dots in the colour of your marble show where it goes.','👀 Your marble is big on top of the cannon with a ring of its colour, and also in the corner of the screen.','🔁 Gaps always close now: the front part always rolls back.']},
     {v:'1.1',date:'3 Dec 2026',items:['✨ Real 3D: glassy marbles that roll and shine, a stone groove with rims, a golden cannon creature with eyes, a hole with teeth that glows red when the chain gets close, and decorations in every world.',
       '⚖️ Heavier marbles: the part that rolls back speeds up slowly and, when it hits, it knocks the whole line back a little.','🔊 Deep knocking sounds when the marbles hit each other.']},
@@ -215,7 +216,7 @@ function usePower(g,x,p,extra){FG.sound.sfx.good();
   else if(x.pw==='back'){g.backT=2600;bigText('⏪ Go back!');}
   else if(x.pw==='aim'){g.aimT=12000;bigText('🎯 Laser aim!');}}
 function shoot(){const g=S.game;if(!g||g.mode!=='play'||g.dying||app.paused)return;const now=performance.now();if(now-g.lastShot<200||g.shots.length>=2)return;g.lastShot=now;
-  const [sx,sy]=track.sh,sp=g.aimT>0?1500:1050;g.shots.push({x:sx+Math.cos(g.aim)*46,y:sy+Math.sin(g.aim)*46,vx:Math.cos(g.aim)*sp,vy:Math.sin(g.aim)*sp,c:g.cur});
+  const [sx,sy]=track.sh,sp=g.aimT>0?1500:1050;g.shots.push({x:sx+Math.cos(g.aim)*46*SHS,y:sy+Math.sin(g.aim)*46*SHS,vx:Math.cos(g.aim)*sp,vy:Math.sin(g.aim)*sp,c:g.cur});
   g.cur=g.nxt;const ok=colorsInPlay(g);g.nxt=ok[Math.floor(Math.random()*ok.length)];refreshAmmo(g);recoil=1;shotSound();}
 function swapAmmo(){const g=S.game;if(!g||g.mode!=='play')return;const t=g.cur;g.cur=g.nxt;g.nxt=t;swapAnim=1;FG.sound.sfx.tap();}
 
@@ -352,7 +353,9 @@ function buildBoard(g){
     for(let k=0;k<10;k++){const a=k/10*Math.PI*2,t=add(new THREE.BoxGeometry(.9,.7,.9),steel,Math.cos(a)*3.6,0,Math.sin(a)*3.6,gear);t.rotation.y=-a;}}
   const dGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOWT,color:0xff2a2a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:0}));dGlow.scale.set(16,16,1);dGlow.position.copy(ep).setY(1.5);root.add(dGlow);dispose.push(dGlow.material);
   // the cannon: you aim it by its handle at the back (or by tapping where to shoot)
-  const sh=to3(track.sh[0],track.sh[1],0),shooter=new THREE.Group();shooter.position.copy(sh);root.add(shooter);
+  // the cannon is as big as the track allows: its base stays clear of the groove (36 board px from the middle of the track)
+  {let clr=1e9;for(const [x,y] of track.pts)clr=Math.min(clr,Math.hypot(x-track.sh[0],y-track.sh[1]));SHS=Math.max(1.2,Math.min(1.7,(clr-42)/(ti===1?66:61)));}
+  const sh=to3(track.sh[0],track.sh[1],0),shooter=new THREE.Group();shooter.position.copy(sh);shooter.scale.setScalar(SHS);root.add(shooter);
   const baseM=ti===0?M({color:0xc9a46a,roughness:.9}):ti===1?M({color:0xc8d0e0,metalness:.85,roughness:.25,envMapIntensity:1.2}):M({color:0x6a727c,metalness:.8,roughness:.35,envMapIntensity:1});
   const trimS=ti===0?gold:ti===1?new THREE.MeshBasicMaterial({color:0x3ddcff}):M({color:0xffc400,roughness:.5});if(ti===1)dispose.push(trimS);
   const base=add(ti===1?new THREE.CylinderGeometry(6.6,5.2,1.2,40):new THREE.CylinderGeometry(5.4,6.1,1.4,36),baseM,0,.7,0,shooter);
@@ -521,7 +524,7 @@ function leverAim(g,p){const [sx,sy]=track.sh;if(Math.hypot(p[0]-sx,p[1]-sy)>18)
 cv.addEventListener('pointerdown',e=>{const g=S.game;if(!g||g.over)return;if(app.paused){if(!FG.overlayOpen())app.resume();return;}if(g.mode!=='play'||!track)return;
   if(g.tipT>0)g.tipT=Math.min(g.tipT,300);
   const p=toWorld(e),[sx,sy]=track.sh,d=Math.hypot(p[0]-sx,p[1]-sy);
-  aiming={id:e.pointerId,lever:d<120,moved:false,p0:p};if(!aiming.lever)aimAt(g,p);try{cv.setPointerCapture(e.pointerId);}catch(x){}});
+  aiming={id:e.pointerId,lever:d<120*SHS,moved:false,p0:p};if(!aiming.lever)aimAt(g,p);try{cv.setPointerCapture(e.pointerId);}catch(x){}});
 cv.addEventListener('pointermove',e=>{const g=S.game;if(!aiming||aiming.id!==e.pointerId||!g||g.mode!=='play')return;const p=toWorld(e);
   if(aiming.lever){if(Math.hypot(p[0]-aiming.p0[0],p[1]-aiming.p0[1])>14)aiming.moved=true;if(aiming.moved)leverAim(g,p);}else aimAt(g,p);});
 cv.addEventListener('pointerup',e=>{if(!aiming||aiming.id!==e.pointerId)return;const a=aiming;aiming=null;const g=S.game;if(!g||g.mode!=='play')return;
