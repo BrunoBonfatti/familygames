@@ -1,5 +1,15 @@
 # Changelog
 
+## 13 Dec 2026 (new game: Star Quest)
+- **Star Quest 1.0** (`/starquest/`): a gentle metroidvania with Arthur as the hero, in a space suit and glass helmet. The suit, hair and skin colours are settings.
+- **The ship:** 21 rooms of 22 × 13 tiles on a 6 × 5 grid, in six areas (Hangar, Science Labs, Star Garden, Engine Room, Power Core, Bridge).
+  - The rooms are built from a list of links with locks: blue doors (shoot), red doors (Super Blaster), cracked walls (Dash), high doorways and shafts with wider ledge spacing (Double Jump), and a bare shaft (Rocket Boots).
+  - Room interiors (ledges, crates, enemies and 42 star chips) come from a fixed seed, so the ship is the same every game.
+- **Gear and bosses:** Double Jump in the labs. Thorn Bloom gives the Dash, Engine Golem gives the Super Blaster, the Rocket Boots are behind a red door in the core, and Robo Captain on the Bridge ends the game.
+- **Other features:** 4 energy tanks, 5 save stations, no lives (you go back to the last save station and keep everything), a corner minimap and a full ship map, and a camera that stays inside the room and pulls back in boss rooms.
+- **Look:** the same 2D cartoon engine as Captain Boots, with cached tile pictures at fixed sizes, two parallax wall layers (portholes with stars and planets; pipes and consoles), and pipes in front.
+- **Checked:** with a movement model, every lock holds until its gear is found, and with all gear all rooms, items, bosses and stars are reachable. Real jump heights were measured in the game: 3.2 tiles, 5.7 with the double jump, and the rocket shaft clears.
+
 ## 13 Dec 2026 (no black flashes; bigger Marble Rush cannon)
 - Captain Boots 4.0.1: iPad Safari has a fixed budget for canvas memory and shows black when it is exceeded.
   - Old tile pictures and scenery layers are now freed at once (set to size 0).
