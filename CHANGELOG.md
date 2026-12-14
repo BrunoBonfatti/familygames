@@ -1,5 +1,17 @@
 # Changelog
 
+## 14 Dec 2026 (Captain Boots 4.1; Turbo GP 3.8 painted panels)
+- **Captain Boots 4.1** (animation fixes):
+  - The head no longer turns backwards on its own: the idle look-around is now a small head tilt.
+  - The hat no longer spins while gliding; it lifts a little and wobbles.
+  - The tail is one smooth curve that curls up, with a striped tip, instead of broken segments.
+- **Turbo GP 3.8** (scenery in the style of panels, like Captain Boots):
+  - Two painted cartoon panels per track, with ink lines: a far ring that moves with the camera, and a near ring standing on the ground around the circuit, so it slides past as you drive.
+  - Each track has its own landscape: desert mesas and pyramids, coast islands with a lighthouse and sailboats, zoo savanna with snowy mountains, acacias, giraffes and elephants, forest pine ridges and giant mushrooms, a giant bedroom wall with a window, clock and bookshelf, voxel hills and clouds, a night skyline with neon signs, snowy alps and igloos, crystal peaks and orb plants, and smoking volcanoes with dinosaurs.
+  - The old generic 3D far hills are gone; the special far items (volcano cone, ringed planet, moon, block clouds) stay.
+  - Ink outlines are back on the near scenery, and filmic tone mapping is off, so colours are stronger.
+  - Each panel is painted once per track and its canvas is freed after upload. Speed is unchanged in the software-renderer test.
+
 ## 13 Dec 2026 (new game: Star Quest)
 - **Star Quest 1.0** (`/starquest/`): a gentle metroidvania with Arthur as the hero, in a space suit and glass helmet. The suit, hair and skin colours are settings.
 - **The ship:** 21 rooms of 22 × 13 tiles on a 6 × 5 grid, in six areas (Hangar, Science Labs, Star Garden, Engine Room, Power Core, Bridge).
