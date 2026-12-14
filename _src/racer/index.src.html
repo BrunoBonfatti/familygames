@@ -97,6 +97,8 @@ const TRACKS={
     lay:'S(30);C(30,5);S(20,20);C(25,-4);C(25,6);S(25,-20);C(30,5,20);S(20,-20);C(20,-5);C(30,6);S(30);C(25,4);S(40)'}
 };
 const CUP=['desert','coast','zoo','forest','tiny','blocks','night','snow','alien','volcano'];
+/* the Grand Prix starts on the track picked in the settings and goes round all ten */
+const cupT=(g,i)=>CUP[(((g.cupStart|0)+i)%CUP.length+CUP.length)%CUP.length];
 const HZ={mud:{col:'#6b4422',slow:true,msg:'Mud!'},puddle:{col:'#4b8fd1',slow:true,msg:'Splash!'},lava:{col:'#ff6a14',slow:true,hot:true,glow:true,msg:'Hot lava!'},
   goo:{col:'#4fe87a',slow:true,glow:true,msg:'Sticky goo!'},ice:{col:'#dff4ff',slip:true,msg:'Ice!'},oil:{col:'#050508',slip:true,msg:'Oil!'}};
 /* Difficulty = how fast the rivals drive, how often they see trouble coming and how many turbos everyone has.
@@ -108,8 +110,8 @@ const MODES=[{v:'cup',name:'Grand Prix',small:'10 races, points and a podium'},{
 const PTS=[25,18,15,12,10,8],SCORE1=[1000,800,650,500,350,200];
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||'th');
 const app=FG.solo({
-  key:'family-racer-v2',version:'3.8',name:'Turbo GP',
-  changelog:[{v:'3.8',date:'14 Dec 2026',items:['🎨 Painted scenery panels: every track now has its own cartoon landscape behind the road (mesas and pyramids, islands with a lighthouse, savanna mountains, pine ridges, a giant bedroom, block hills, a city skyline, snowy alps, crystal peaks, smoking volcanoes) plus a closer panel that slides as you drive.','✏️ Ink outlines on the trees, rocks and props, and stronger, brighter colours.']},{v:'3.7',date:'13 Dec 2026',items:['⚡ Lighter: simpler light on the scenery, fewer pixels, the soft round shadow under each car instead of sun shadows, and wheels drawn in one piece.']},
+  key:'family-racer-v2',version:'3.9',name:'Turbo GP',
+  changelog:[{v:'3.9',date:'14 Dec 2026',items:['🏁 The Grand Prix now starts on the track you pick in the settings and goes round all ten from there.','🎨 Stronger, cartoon-bright colours on the scenery, ground and painted panels, like Captain Boots.']},{v:'3.8',date:'14 Dec 2026',items:['🎨 Painted scenery panels: every track now has its own cartoon landscape behind the road (mesas and pyramids, islands with a lighthouse, savanna mountains, pine ridges, a giant bedroom, block hills, a city skyline, snowy alps, crystal peaks, smoking volcanoes) plus a closer panel that slides as you drive.','✏️ Ink outlines on the trees, rocks and props, and stronger, brighter colours.']},{v:'3.7',date:'13 Dec 2026',items:['⚡ Lighter: simpler light on the scenery, fewer pixels, the soft round shadow under each car instead of sun shadows, and wheels drawn in one piece.']},
     {v:'3.6',date:'13 Dec 2026',items:['✨ New modern look: soft real light, sun shadows under the cars, a real sky with clouds, asphalt with tyre lines, grass and sand without stripes.','🏎️ New cars: smooth glossy bodies, a halo over the driver, wheels that spin and steer, a body that leans in corners and dips when you brake, brake lights.','💨 Tyre smoke when you slide or brake hard, dust when you go off the road, flames with the turbo.']},
     {v:'3.5',date:'12 Dec 2026',items:['🎮 The arrow pad is now just ◀ and ▶ (A gas, B brake, 🔥 turbo), so steering never brakes by mistake.']},
     {v:'3.4',date:'3 Dec 2026',items:['Fixed the hills that covered the road on Block World and Frozen Peaks. The slopes beside the road now stop before they reach another part of the track.','Block World has a new shape that no longer crosses over itself, and the giant pencils in Tiny Town lie beside the road instead of across it.']},
@@ -130,7 +132,7 @@ const app=FG.solo({
   themes:{std:{label:'Standard',sw:['#55585f','#e53935','#ffffff','🏎️','🏁','#f0b429']}},
   settings:[{id:'mode',label:'Game',def:'cup',choices:MODES},
     {id:'diff',label:'Rivals',def:0,choices:DIFFS.map((d,i)=>({v:i,name:d.name,small:d.small}))},
-    {id:'track',label:'Track (single race)',def:'desert',choices:CUP.map(k=>({v:k,name:TRACKS[k].ic+' '+TRACKS[k].name,small:TRACKS[k].small}))},
+    {id:'track',label:'Track (Grand Prix starts here)',def:'desert',choices:CUP.map(k=>({v:k,name:TRACKS[k].ic+' '+TRACKS[k].name,small:TRACKS[k].small}))},
     {id:'gas',label:'Gas pedal',def:'hold',choices:[{v:'hold',name:'Hold A to go',small:'A = gas, B = brake, 🔥 = turbo'},{v:'auto',name:'Automatic',small:'The car speeds up by itself, A and 🔥 = turbo'}]},
     {id:'car',label:'Your car',def:'red',choices:CARS.map(c=>({v:c.v,name:c.name}))}],
   toggles:[],
@@ -204,7 +206,8 @@ function newRace(g,track){
 function newGame(S){
   const g={mode:S.mode,diff:S.diff,car:S.car,laps:S.mode==='cup'?2:3,started:false,race:0,cup:{p:0,0:0,1:0,2:0,3:0,4:0},bonus:0,total:0,history:[],v3:1};
   g.skill=[0,.25,.5,.75,1].sort(()=>Math.random()-.5);
-  return newRace(g,S.mode==='cup'?CUP[0]:S.track);
+  g.cupStart=Math.max(0,CUP.indexOf(S.track));
+  return newRace(g,S.mode==='cup'?cupT(g,0):S.track);
 }
 const prog=(lap,z)=>lap*trackLen+z;
 function rank(g){const me=prog(g.lap,g.z+PLAYERZ);return 1+g.cars.filter(c=>prog(c.lap,c.z)>me).length;}
@@ -290,14 +293,14 @@ function endCupRace(g){
   g.history.push({track:g.track,pos:o.indexOf('p')+1,pts:pts.p,order:o});
   g.last={order:o,pts};g.phase=g.race>=CUP.length-1?'final':'results';app.save();cupUI();
 }
-function nextRace(){const g=S.game;if(!g||g.phase!=='results')return;g.race++;newRace(g,CUP[g.race]);app.save();cupUI();}
+function nextRace(){const g=S.game;if(!g||g.phase!=='results')return;g.race++;newRace(g,cupT(g,g.race));app.save();cupUI();}
 function standings(g){return ['p',0,1,2,3,4].sort((a,b)=>g.cup[b]-g.cup[a]||(a==='p'?-1:b==='p'?1:0));}
 function finishCup(){const g=S.game;if(!g||g.over)return;const st=standings(g),pos=st.indexOf('p')+1;
   g.phase='done';$('cupOv').hidden=true;if(pos===1){FG.confetti();FG.sound.sfx.win();}
   app.finish({score:g.cup.p*100+g.bonus,time:g.total,pos,pts:g.cup.p,diff:g.diff,mode:'cup',track:'cup'});}
 const nameOf=id=>id==='p'?(app.pname(S.player)||'You'):RIV[id].n;
 const colOf=(g,id)=>id==='p'?(CARS.find(c=>c.v===g.car)||CARS[0]).c:RIV[id].c;
-function trail(g){return `<div class="cuptrail">${CUP.map((k,i)=>{const h=g.history[i];const cls=h?'done':i===g.race+(g.phase==='results'?1:0)&&g.phase!=='final'?'now':'next';
+function trail(g){return `<div class="cuptrail">${CUP.map((k_,i)=>{const k=cupT(g,i),h=g.history[i];const cls=h?'done':i===g.race+(g.phase==='results'?1:0)&&g.phase!=='final'?'now':'next';
   return `<div class="${cls}" title="${TRACKS[k].name}"><span class="e">${TRACKS[k].ic}</span>${h?ord(h.pos):i+1}</div>`;}).join('')}</div>`;}
 function cupUI(){
   const g=S.game,ov=$('cupOv');if(!g||g.mode!=='cup'||!['results','final','podium'].includes(g.phase)){ov.hidden=true;return;}
@@ -310,7 +313,7 @@ function cupUI(){
     $('cupBtn').onclick=finishCup;return;}
   const o=g.last.order,st=standings(g),prev={};st.forEach(id=>{prev[id]=g.cup[id]-g.last.pts[id];});
   const before=['p',0,1,2,3,4].sort((a,b)=>prev[b]-prev[a]);
-  const nextT=g.phase==='results'?TRACKS[CUP[g.race+1]]:null;
+  const nextT=g.phase==='results'?TRACKS[cupT(g,g.race+1)]:null;
   ov.innerHTML=`<div class="cupbox"><h3>${T.ic} Race ${g.race+1} of 10 · ${T.name}<small>You finished ${ord(o.indexOf('p')+1)} · +${g.last.pts.p} points</small></h3>
     ${trail(g)}
     <div class="cupcols"><div><h4>This race</h4><ol>${o.map((id,i)=>`<li class="${id==='p'?'me':''}"><b>${i+1}</b><i style="background:${colOf(g,id)}"></i><span>${nameOf(id)}</span><em>+${PTS[i]}</em></li>`).join('')}</ol></div>
@@ -343,8 +346,12 @@ const GEO={box:new THREE.BoxGeometry(1,1,1),sph:new THREE.SphereGeometry(1,22,16
 function rbox(w,h,d,r){const iw=w/2-r,ih=h/2-r,sh=new THREE.Shape();sh.moveTo(-iw,-ih);sh.lineTo(iw,-ih);sh.lineTo(iw,ih);sh.lineTo(-iw,ih);sh.lineTo(-iw,-ih);
   const g=new THREE.ExtrudeGeometry(sh,{depth:d-2*r,bevelEnabled:true,bevelSize:r,bevelThickness:r,bevelSegments:3,curveSegments:2});g.translate(0,0,-(d-2*r)/2);g.computeVertexNormals();return g;}
 GEO.rb=rbox(1,1,1,.14);
+/* strong cartoon colours, like Captain Boots: every scenery colour gets more saturation (greys and whites stay as they are) */
+const VIVC={};function vivid(c){const k=c.getHex();if(VIVC[k]!=null)return c.setHex(VIVC[k]);const h={};c.getHSL(h);if(h.s>.06)c.setHSL(h.h,Math.min(1,h.s*1.4+.05),h.l*.96);VIVC[k]=c.getHex();return c;}
+function vividHex(x){return'#'+vivid(new THREE.Color(x)).getHexString();}
+for(const k in TRACKS){const t=TRACKS[k];if(t.night)continue;t.band=t.band.map(vividHex);t.base=vividHex(t.base);t.sky=[vividHex(t.sky[0]),t.sky[1]];}
 class Bake{constructor(){this.p=[];this.n=[];this.c=[];this.i=[];this.v=0;}
-  add(geo,color,m){const pos=geo.attributes.position,nor=geo.attributes.normal,idx=geo.index,nm=new THREE.Matrix3().getNormalMatrix(m),col=color.isColor?color:new THREE.Color(color),v=new THREE.Vector3();
+  add(geo,color,m){const pos=geo.attributes.position,nor=geo.attributes.normal,idx=geo.index,nm=new THREE.Matrix3().getNormalMatrix(m),col=vivid(color.isColor?color.clone():new THREE.Color(color)),v=new THREE.Vector3();
     for(let k=0;k<pos.count;k++){v.fromBufferAttribute(pos,k).applyMatrix4(m);this.p.push(v.x,v.y,v.z);v.fromBufferAttribute(nor,k).applyMatrix3(nm).normalize();this.n.push(v.x,v.y,v.z);this.c.push(col.r,col.g,col.b);}
     if(idx)for(let k=0;k<idx.count;k++)this.i.push(this.v+idx.getX(k));else for(let k=0;k<pos.count;k++)this.i.push(this.v+k);this.v+=pos.count;return this;}
   part(geo,color,px,py,pz,sx,sy,sz,rx,ry,rz){const o=PO;o.position.set(px,py,pz);o.scale.set(sx,sy==null?sx:sy,sz==null?sx:sz);o.rotation.set(rx||0,ry||0,rz||0);o.updateMatrix();return this.add(geo,color,o.matrix);}
@@ -445,7 +452,7 @@ function panoPaint(key,T,which,Wp,Hp){const c=document.createElement('canvas');c
   const R=(()=>{let s=key.length*977+(which==='far'?131:57)+7;return()=>{s=(s*16807)%2147483647;return s/2147483647;};})();
   const hz=which==='far'?Math.round(Hp*.857):Hp;// where the ground is
   const wave=(parts)=>xx=>parts.reduce((s,[a,k,ph])=>s+a*Math.sin(xx/Wp*Math.PI*2*k+ph),0);
-  const fog=T.fog,tint=(col,k)=>mixC(col,fog,k);
+  const fog=T.fog,tint=(col,k)=>vividHex(mixC(col,fog,k*.45));
   const lw=Hp/170;
   const fillDown=(f,fill,inkA)=>{x.beginPath();x.moveTo(0,Hp+5);for(let xx=0;xx<=Wp;xx+=4)x.lineTo(xx,f(xx));x.lineTo(Wp,Hp+5);x.closePath();x.fillStyle=fill;x.fill();
     if(inkA){x.globalAlpha=inkA;x.lineWidth=lw;x.strokeStyle=PINK;x.beginPath();for(let xx=0;xx<=Wp;xx+=4)x[xx?'lineTo':'moveTo'](xx,f(xx));x.stroke();x.globalAlpha=1;}};
@@ -510,7 +517,7 @@ function panoPaint(key,T,which,Wp,Hp){const c=document.createElement('canvas');c
     // below the horizon: the fog colour, so the far ground blends in
     const gr=x.createLinearGradient(0,H0,0,Hp);gr.addColorStop(0,fog);gr.addColorStop(1,fog);if(key!=='coast'){x.fillStyle=gr;x.fillRect(0,H0,Wp,Hp-H0);}
   }else{// near panel: things standing on the ground, closer and stronger
-    const g0=Hp;const k=.18;
+    const g0=Hp;const k=.08;
     if(key==='desert'){const f=xx=>g0-Hp*.18-wave([[Hp*.08,3,1],[Hp*.05,7,2]])(xx);fillDown(f,tint('#f0b860',k),.6);
       wrap(()=>each(10,(tx,i)=>{const by=f(tx)+Hp*.02,s=Hp*(.25+R()*.15);if(i%3===0){const c=tint('#3f9b4a',k);x.fillStyle=c;x.fillRect(tx-s*.07,by-s*.8,s*.14,s*.8);x.globalAlpha=.6;x.strokeStyle=PINK;x.lineWidth=lw;x.strokeRect(tx-s*.07,by-s*.8,s*.14,s*.8);x.globalAlpha=1;
           x.fillStyle=c;x.fillRect(tx+s*.07,by-s*.5,s*.15,s*.08);x.fillRect(tx+s*.17,by-s*.7,s*.08,s*.25);}
@@ -886,6 +893,6 @@ if(S.game&&!S.game.over&&S.game.phase==='race'&&S.game.count<=0&&S.game.time>0)S
 let seen=null;setInterval(()=>{if(S.game!==seen){seen=S.game;cupUI();camY=null;camA=null;}},150);
 layout();cupUI();requestAnimationFrame(frame);
 app.openHome();
-window.__racer={get S(){return S;},panoPaint,get PANO(){return PANO;},camera,TRACKS,CUP,endCupRace,nextRace,get mini(){return mini;},get path(){return path;},get renderer(){return renderer;},get scene(){return scene;},get quality(){return quality;},set quality(v){quality=v;},get world(){return world;},THREE,at,MAXV,SEG,HZ,update,newRace}; // used by the automatic tests
+window.__racer={get S(){return S;},app,panoPaint,get PANO(){return PANO;},camera,TRACKS,CUP,endCupRace,nextRace,get mini(){return mini;},get path(){return path;},get renderer(){return renderer;},get scene(){return scene;},get quality(){return quality;},set quality(v){quality=v;},get world(){return world;},THREE,at,MAXV,SEG,HZ,update,newRace}; // used by the automatic tests
 })();
 </script>

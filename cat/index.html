@@ -859,8 +859,8 @@ const DIFFS=[
   {name:'Normal',small:'3 lives, 1 hat flap, 300 s clock',lives:3,glide:1.4,flaps:1,bossHp:6,spd:1,time:300},
   {name:'Hard',small:'3 lives, no flaps, faster enemies',lives:3,glide:.8,flaps:0,bossHp:8,spd:1.25,time:240}];
 const app=FG.solo({
-  key:'family-cat-v1',version:'4.1',name:'Captain Boots',
-  changelog:[{v:'4.1',date:'14 Dec 2026',items:['🐱 Smoother Captain Boots: his head no longer turns around by itself, the hat no longer spins (it lifts a little when you glide), and the tail is one smooth curve.']},
+  key:'family-cat-v1',version:'4.1.1',name:'Captain Boots',
+  changelog:[{v:'4.1.1',date:'14 Dec 2026',items:['🐾 Fixed: holding forward while jumping or gliding no longer keeps speeding him up. He now tops out at his normal walk or run speed.']},{v:'4.1',date:'14 Dec 2026',items:['🐱 Smoother Captain Boots: his head no longer turns around by itself, the hat no longer spins (it lifts a little when you glide), and the tail is one smooth curve.']},
     {v:'4.0.1',date:'13 Dec 2026',items:['🖥️ No more black flashes on the screen.']},
     {v:'4.0',date:'13 Dec 2026',items:['🎨 Captain Boots is now a hand-drawn cartoon in 2D: thick outlines, bright colours, and scenery in layers. Two painted layers behind slide slower than you (far mountains, then hills and trees), and bushes, grass and flowers in front that Captain Boots walks behind.','⚡ Much lighter and smoother: no more 3D, and the game file is about a fifth of the size.','🗺️ The world map is a painted island.']},
     {v:'3.2.2',date:'13 Dec 2026',items:['⚡ Smoother: fewer pixels on tablets, lighter shadows, everything is prepared before the level starts, and the score bar only changes when it needs to.','🐱 Captain Boots no longer leans so far forward when he runs.']},
@@ -1316,9 +1316,11 @@ function stepPlayer(){
   else if(P.pound<0){P.vx=0;P.vy=-PHY.pound;}
   else{
     // running and walking
+    const vx0=Math.abs(P.vx);
     if(dirIn){const skid=P.ground&&P.vx*dirIn<-1,a=skid?PHY.skid:P.ground?(run?PHY.accRun:PHY.accG):PHY.accAir;P.vx+=dirIn*a*DT;P.dir=dirIn;if(skid&&Math.random()<.25)dust(P.x,P.y,1,.6);}
     else{const f=(P.ground?PHY.fric:PHY.dragAir)*DT;P.vx=Math.abs(P.vx)<=f?0:P.vx-Math.sign(P.vx)*f;}
-    if(Math.abs(P.vx)>maxV)P.vx=Math.sign(P.vx)*Math.max(maxV,Math.abs(P.vx)-(P.ground?40:12)*DT);
+    // above top speed (after a spring, a cannon or letting go of Run) he slows down; holding a direction can never push him past it
+    if(Math.abs(P.vx)>maxV)P.vx=Math.sign(P.vx)*Math.max(maxV,Math.min(Math.abs(P.vx),vx0)-(P.ground?40:12)*DT);
     if(tap.a)P.buf=.13;
     // sliding down a wall
     P.wallDir=(!P.ground&&!P.on&&P.vy<0&&dirIn&&touchWall(dirIn))?dirIn:0;

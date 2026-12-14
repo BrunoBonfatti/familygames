@@ -1,5 +1,11 @@
 # Changelog
 
+## 14 Dec 2026 (Captain Boots 4.1.1; Turbo GP 3.9)
+- **Captain Boots 4.1.1:** holding forward in the air (jumping or gliding) added 5 tiles/s of speed every second, because the air speed limit slowed him less than the air acceleration pushed him. In a test with Run held and repeated jumps he reached 19.9 tiles/s. Holding a direction can no longer push him past his top speed (5.2 walk, 8.4 run); only springs and cannons can, and he slows back down after those.
+- **Turbo GP 3.9:**
+  - The Grand Prix always started in the desert, whatever track was picked. It now starts on the track chosen in the settings and goes round all ten. The setting is now called "Track (Grand Prix starts here)".
+  - Stronger colours, like Captain Boots: every scenery colour gets more saturation (greys and whites stay as they are), and so do the ground bands, the sky tops and the painted panels. The panels are also less washed out by the fog.
+
 ## 14 Dec 2026 (Captain Boots 4.1; Turbo GP 3.8 painted panels)
 - **Captain Boots 4.1** (animation fixes):
   - The head no longer turns backwards on its own: the idle look-around is now a small head tilt.
