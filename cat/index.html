@@ -859,8 +859,9 @@ const DIFFS=[
   {name:'Normal',small:'3 lives, 1 hat flap, 300 s clock',lives:3,glide:1.4,flaps:1,bossHp:6,spd:1,time:300},
   {name:'Hard',small:'3 lives, no flaps, faster enemies',lives:3,glide:.8,flaps:0,bossHp:8,spd:1.25,time:240}];
 const app=FG.solo({
-  key:'family-cat-v1',version:'4.0.1',name:'Captain Boots',
-  changelog:[{v:'4.0.1',date:'13 Dec 2026',items:['🖥️ No more black flashes on the screen.']},
+  key:'family-cat-v1',version:'4.1',name:'Captain Boots',
+  changelog:[{v:'4.1',date:'14 Dec 2026',items:['🐱 Smoother Captain Boots: his head no longer turns around by itself, the hat no longer spins (it lifts a little when you glide), and the tail is one smooth curve.']},
+    {v:'4.0.1',date:'13 Dec 2026',items:['🖥️ No more black flashes on the screen.']},
     {v:'4.0',date:'13 Dec 2026',items:['🎨 Captain Boots is now a hand-drawn cartoon in 2D: thick outlines, bright colours, and scenery in layers. Two painted layers behind slide slower than you (far mountains, then hills and trees), and bushes, grass and flowers in front that Captain Boots walks behind.','⚡ Much lighter and smoother: no more 3D, and the game file is about a fifth of the size.','🗺️ The world map is a painted island.']},
     {v:'3.2.2',date:'13 Dec 2026',items:['⚡ Smoother: fewer pixels on tablets, lighter shadows, everything is prepared before the level starts, and the score bar only changes when it needs to.','🐱 Captain Boots no longer leans so far forward when he runs.']},
     {v:'3.2.1',date:'13 Dec 2026',items:['🐞 Fixed: the game froze when Captain Boots picked up a coin.']},
@@ -1050,7 +1051,7 @@ const LW=.06;
 /* ---- Captain Boots ---- */
 const CAT={fur:'#f5a13c',furD:'#d9822c',stripe:'#c4651f',light:'#fff3e0',pink:'#ff8fa3',iris:'#3ccf6a',boot:'#6b3a1c',bootL:'#8d5530',cuff:'#b07a45',hat:'#5a3590',hatD:'#43256e',
   feather:'#ff4d5e',steel:'#e8eef6',gold:'#f6c453',belt:'#3e2412',cape:'#d22f2f',capeD:'#9c1d22',skirt:'#5a3590'};
-const cs={swd:-.45,ph:0,t:0,L:[0,0],K:[.1,.1],A:[0,0],E:[.3,.3],lean:0,bob:0,stream:0,fa:0,fv:0,vyS:0,blink:3,hat:0,look:0,lookT:2,tail:0};
+const cs={tilt:0,swd:-.45,ph:0,t:0,L:[0,0],K:[.1,.1],A:[0,0],E:[.3,.3],lean:0,bob:0,stream:0,fa:0,fv:0,vyS:0,blink:3,hat:0,look:0,lookT:2,tail:0};
 /* the pose eases toward a target every frame, so moves blend instead of snapping */
 function animCat(s,sp,ground,p){const c=cs;c.t+=s;const T_=c.t,k=Math.min(1,s*16);const vy=p.vy||0,sw=Math.min(1,sp/6);
   c.ph+=sp*s/(.9+sp*.2)*Math.PI*2;const ph=c.ph;
@@ -1068,8 +1069,9 @@ function animCat(s,sp,ground,p){const c=cs;c.t+=s;const T_=c.t,k=Math.min(1,s*16
   c.lean=e(c.lean,lean);c.bob=e(c.bob,bob);c.swd=e(c.swd,p.pound?1.2:!ground?(vy>0?.7:.2):p.wallDir?1:sp>.25?-.25-.2*Math.sin(ph):-.55);
   c.stream+=((ground?sw:Math.min(1,.4+Math.abs(vy)*.06))-c.stream)*Math.min(1,s*6);
   const dv=(vy-c.vyS)/Math.max(s,1e-3);c.vyS=vy;c.fv+=(-c.fa*90-c.fv*9-dv*.004)*s;c.fa+=c.fv*s;c.fa=Math.max(-.6,Math.min(.6,c.fa));
-  c.hat=p.hatSpin>0?c.hat+s*30:c.hat*.85;c.blink-=s;if(c.blink<0)c.blink=2+Math.random()*3;
-  if(ground&&sp<.25){c.lookT-=s;if(c.lookT<0){c.look=Math.random()<.6?0:1;c.lookT=R(1.2,3);}}else c.look=0;
+  c.hat+=((p.hatSpin>0?1:0)-c.hat)*Math.min(1,s*10);c.blink-=s;if(c.blink<0)c.blink=2+Math.random()*3;
+  // standing still he tilts his head a little now and then (he never turns it around)
+  if(ground&&sp<.25){c.lookT-=s;if(c.lookT<0){c.look=Math.random()<.5?0:R(-.12,.12);c.lookT=R(1.5,3.5);}}else c.look=0;c.tilt=(c.tilt||0)+((c.look||0)-(c.tilt||0))*Math.min(1,s*5);
   c.slash=p.slash>0?1-p.slash/.24:-1;}
 function drawCat(x,y,sc,face,o){o=o||{};const c=cs,C=CAT,T_=c.t;at(x,y,sc,face);
   if(o.sq){ctx.scale(1/Math.sqrt(o.sq),o.sq);}
@@ -1090,9 +1092,11 @@ function drawCat(x,y,sc,face,o){o=o||{};const c=cs,C=CAT,T_=c.t;at(x,y,sc,face);
         blob(.03,0,.03,.075,C.gold,LW*.6);limb([-.02,0,-.12,0],.03,'#3b2416',LW*.5);ctx.restore();}
     limb([sh[0],sh[1],ex,ey,hx,hy],.085,dark?C.furD:C.fur,LW*.8);blob(hx,hy,.055,.055,C.light,LW*.7);};
   // tail: a springy curve behind
-  const tp=[-.13,.48+bob];ctx.beginPath();ctx.moveTo(tp[0],tp[1]);let tx=tp[0],ty=tp[1],ang=2.3-c.stream*.7;const pts=[tx,ty];
-  for(let i=0;i<6;i++){ang+=-.12+Math.sin(T_*(2.6+c.stream*4)-i*.7)*.18;tx+=Math.sin(-ang)*.09;ty+=Math.cos(ang)*.09;pts.push(tx,ty);}
-  limb(pts,.075,C.fur,LW*.8);limb(pts.slice(-4),.075,C.stripe,0);
+  {const N=10,seg=.055,pts=[[-.13,.48+bob]];let ang=1.2+c.stream*.45;const w=T_*(2.4+c.stream*4);
+    for(let i=1;i<=N;i++){const f=i/N;ang+=-.1*(1-c.stream*.6)+Math.sin(w-i*.45)*.08*f*(1+c.stream);const [px,py]=pts[i-1];pts.push([px+Math.sin(-ang)*seg,py+Math.cos(ang)*seg]);}
+    const path=(from)=>{ctx.beginPath();ctx.moveTo(pts[from][0],pts[from][1]);for(let i=from+1;i<N;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;ctx.quadraticCurveTo(pts[i][0],pts[i][1],mx,my);}ctx.lineTo(pts[N][0],pts[N][1]);};
+    ctx.lineCap='round';ctx.lineJoin='round';path(0);ctx.strokeStyle=INK;ctx.lineWidth=.075+LW*1.6;ctx.stroke();ctx.strokeStyle=C.fur;ctx.lineWidth=.075;ctx.stroke();
+    path(N-3);ctx.strokeStyle=C.stripe;ctx.lineWidth=.074;ctx.stroke();}
   // cape: flows back and ripples with speed
   {const st=c.stream,w1=Math.sin(T_*(6+st*6))*.05,w2=Math.sin(T_*(6+st*6)+1.3)*.06;ctx.beginPath();ctx.moveTo(-.1,.82+bob);ctx.lineTo(.06,.8+bob);
     ctx.quadraticCurveTo(-.05-st*.2,.55,-.16-st*.3+w1,.28+st*.2);ctx.quadraticCurveTo(-.3-st*.3,.26+st*.25+w2,-.38-st*.42,.36+st*.32+w2);ctx.quadraticCurveTo(-.3-st*.1,.6+bob,-.1,.82+bob);ctx.closePath();
@@ -1105,7 +1109,7 @@ function drawCat(x,y,sc,face,o){o=o||{};const c=cs,C=CAT,T_=c.t;at(x,y,sc,face);
   ctx.fillStyle=C.belt;ctx.fillRect(-.18,.44,.36,.06);ctx.fillStyle=C.gold;ctx.fillRect(.08,.435,.07,.07);ctx.restore();
   leg(1,false);
   // head
-  ctx.save();ctx.translate(.03,.98+bob);if(c.look)ctx.scale(-1,1);
+  ctx.save();ctx.translate(.03,.98+bob);ctx.rotate(c.tilt||0);
   for(const [ex,ang] of [[-.15,.35],[.12,-.15]]){ctx.save();ctx.translate(ex,.2);ctx.rotate(ang);poly([-.1,0,0,.2,.1,0],C.fur,LW*.8);poly([-.05,.02,0,.13,.05,.02],C.pink,0);ctx.restore();}
   poly([-.27,-.02,-.36,-.1,-.25,-.12],C.fur,0);blob(0,0,.3,.27,C.fur,LW);
   ctx.strokeStyle=C.stripe;ctx.lineWidth=.035;for(const dx of [-.06,0,.06]){ctx.beginPath();ctx.moveTo(dx*1.2,.25);ctx.lineTo(dx,.16);ctx.stroke();}
@@ -1117,7 +1121,7 @@ function drawCat(x,y,sc,face,o){o=o||{};const c=cs,C=CAT,T_=c.t;at(x,y,sc,face);
   ctx.lineWidth=.035;ctx.strokeStyle=INK;for(const [ex,a] of [[.07,.25],[.2,-.15]]){ctx.beginPath();ctx.moveTo(ex-.06,.15+a*.08);ctx.lineTo(ex+.06,.15-a*.08);ctx.stroke();}
   ctx.lineWidth=.012;ctx.strokeStyle='rgba(42,27,18,.6)';for(const j of [-1,0,1]){ctx.beginPath();ctx.moveTo(.27,-.07);ctx.lineTo(.47,-.05+j*.05);ctx.stroke();}
   // hat with a big plume
-  ctx.save();ctx.translate(0,.22);ctx.rotate(.12);const hs=Math.cos(c.hat);
+  ctx.save();ctx.translate(0,.22+c.hat*.06);ctx.rotate(.12+c.hat*Math.sin(T_*14)*.08);const hs=1;
   ctx.beginPath();ctx.moveTo(-.12,.12);ctx.bezierCurveTo(-.3,.25+c.fa*.2,-.55,.3+c.fa*.3,-.68,.2+c.fa*.4);ctx.bezierCurveTo(-.5,.12,-.3,.06,-.12,.05);ctx.closePath();ctx.fillStyle=C.feather;ctx.fill();ctx.lineWidth=LW*.7;ctx.strokeStyle=INK;ctx.stroke();
   ctx.beginPath();ctx.moveTo(-.55,.24+c.fa*.35);ctx.quadraticCurveTo(-.62,.22+c.fa*.38,-.68,.2+c.fa*.4);ctx.strokeStyle='#ffffff';ctx.lineWidth=.04;ctx.stroke();
   ctx.beginPath();ctx.moveTo(-.18,0);ctx.lineTo(-.15,.22);ctx.quadraticCurveTo(0,.3,.15,.22);ctx.lineTo(.18,0);ctx.closePath();ctx.fillStyle=C.hat;ctx.fill();ctx.lineWidth=LW*.8;ctx.strokeStyle=INK;ctx.stroke();
