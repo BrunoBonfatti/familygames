@@ -514,7 +514,7 @@ const FG=(function(){
     b.hidden=false;setTimeout(()=>{try{window.close();}catch(e){}},250);
   }
   function setupScreen(o){
-    // o: {fsBtn, exitBtn, autoFull:()=>bool, onExit:()=>void, autoRow}
+    // o: {fsBtn, autoFull:()=>bool, onExit:()=>void, autoRow}
     let leaving=false,last=0;
     if(o.fsBtn){if(reqFS&&!appMode)$(o.fsBtn).hidden=false;else $(o.fsBtn).hidden=true;
       $(o.fsBtn).onclick=()=>{isFS()?exitFS():enterFS();};}
@@ -523,10 +523,7 @@ const FG=(function(){
       if(e.target.closest&&e.target.closest('[data-nofs]'))return;last=Date.now();enterFS();};
     ['pointerup','touchend','click'].forEach(t=>document.addEventListener(t,auto,true));
     const hl=$('hubLink');if(embedded&&hl)hl.addEventListener('click',e=>{e.preventDefault();if(o.onExit)o.onExit();window.parent.postMessage('fg:home',location.origin);});
-    if(o.exitBtn)$(o.exitBtn).onclick=()=>{
-      if(embedded){if(o.onExit)o.onExit();window.parent.postMessage('fg:exit',location.origin);return;}
-      leaving=true;if(o.onExit)o.onExit();goodbye(()=>{leaving=false;});
-    };
+    /* leaving a game happens only from its Home screen (← All games); in the game, the Home button opens that screen */
     let wl=null;
     const keep=async()=>{try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}};
     document.addEventListener('visibilitychange',keep);document.addEventListener('pointerdown',keep);
@@ -637,7 +634,7 @@ const hEsc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
   }
 
   return{gamepad,goodbye,clearButton,unlockSound:unlock,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
-    sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,compactHome,engine,appMode};
+    sound:{set:fn=>{soundOn=fn;},tone,noise,sfx,ctx:ac},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,compactHome,engine,appMode};
 })();
 
 </script>
@@ -669,6 +666,15 @@ const GAMES=[
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
   {id:'starquest',name:'Star Quest',path:'starquest/',icons:['👦','🚀'],blurb:'Captain Arthur explores a starship room by room: find new gear, open the way, beat three bosses and save the ship.',
    bg:'linear-gradient(135deg,#0b1030,#2f3f8f 55%,#3ddcff)',key:'family-starquest-v1',solo:true,score:true,new:true,
+   games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
+  {id:'dance',name:'Dance Party',path:'dance/',icons:['💃','🎵'],blurb:'Tap the notes as they fall and make the music while two girls dance. Six places, each with its own song.',
+   bg:'linear-gradient(135deg,#ff5fa2,#a77bff 55%,#5fd0ff)',key:'family-dance-v1',solo:true,score:true,new:true,
+   games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
+  {id:'salon',name:'Beauty Salon',path:'salon/',icons:['💇','💅'],blurb:'Wash, cut, grow and colour hair, paint nails and do make-up for one customer after another.',
+   bg:'linear-gradient(135deg,#ff8fc6,#c58bff 55%,#7fd9ff)',key:'family-salon-v1',solo:true,score:true,new:true,
+   games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
+  {id:'kitchen',name:'Yummy Kitchen',path:'kitchen/',icons:['🍔','🐻'],blurb:'Build burgers, pizzas, ice creams and cakes for hungry animals, and copy their orders for three stars.',
+   bg:'linear-gradient(135deg,#ff9f43,#ff5f8f 55%,#ffd23f)',key:'family-kitchen-v1',solo:true,score:true,new:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
   {id:'gems',name:'Gem Quest',path:'gems/',icons:['💎','👑'],blurb:'Swap the gems to line up three of a kind. Special gems, ice, stones and crowns in 24 levels.',
    bg:'linear-gradient(135deg,#160a35,#7b3fc4 55%,#ff7ab8)',key:'family-gems-v1',solo:true,score:true,new:true,

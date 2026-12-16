@@ -1,0 +1,31 @@
+/* Little-kid games: buttons on top, a small stats row, and the play area filling the rest of the screen (portrait and landscape) */
+.app.kid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"controls" "top" "stage";row-gap:6px;padding-block:6px}
+.app.kid #bottomCard{display:none}
+.app.kid .controls{grid-auto-flow:column!important;grid-template-columns:none}
+.app.kid #topCard{padding:5px;gap:5px}.app.kid #topCard>*{padding:3px 4px}
+.app.kid #topCard b{font-size:1.15rem}.app.kid #topCard small{font-size:.6rem}
+@media (orientation:landscape) and (min-width:600px){
+  .app.kid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"controls top" "stage stage";column-gap:10px}
+}
+.well.kidw{padding:0;overflow:hidden;background:#2a1040;border-radius:18px}
+.kidw canvas{display:block;touch-action:none;border-radius:18px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.kbanner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);max-width:86%;padding:16px 24px;border-radius:20px;background:rgba(40,12,60,.78);color:#fff;text-align:center;
+  font:900 clamp(1.4rem,5vw,2.2rem)/1.15 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;pointer-events:none}
+.kbanner small{display:block;font:800 1rem/1.35 ui-rounded,system-ui,sans-serif;opacity:.92;margin-top:6px}
+.kbanner .e{font-family:var(--f-emoji)}
+/* big round tool buttons and colour swatches over the play area */
+.ktabs{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+.ktabs .sp{flex:1}
+.ktabs>*,.ktools>*,.kpal>*{pointer-events:auto}
+.kbtn{--s:clamp(46px,12.5vw,74px);width:var(--s);height:var(--s);flex:0 0 auto;border-radius:50%;border:3px solid #3b2440;background:#fff;padding:0;display:grid;place-items:center;
+  font:calc(var(--s)*.52)/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;box-shadow:0 4px 0 rgba(59,36,64,.35);cursor:pointer;transition:transform .12s;-webkit-tap-highlight-color:transparent}
+.kbtn.on{background:#ffd23f;transform:translateY(-4px) scale(1.06);box-shadow:0 7px 0 rgba(59,36,64,.35)}
+.kbtn.go{background:#7ef29a;--s:clamp(54px,15vw,84px)}
+.kbtn.small{--s:clamp(40px,10.5vw,58px)}
+.kbtn:active{transform:scale(.94)}
+.ktools{position:absolute;left:4px;right:4px;bottom:8px;display:flex;justify-content:center;gap:clamp(4px,1.6vw,14px);pointer-events:none}
+.kpal{position:absolute;left:4px;right:4px;display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(4px,1.4vw,10px);pointer-events:none}
+.sw{--s:clamp(32px,9vw,50px);width:var(--s);height:var(--s);border-radius:50%;border:3px solid #3b2440;padding:0;box-shadow:0 3px 0 rgba(59,36,64,.3);cursor:pointer;
+  display:grid;place-items:center;font:calc(var(--s)*.55)/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;background:#fff;-webkit-tap-highlight-color:transparent}
+.sw.on{transform:scale(1.18);box-shadow:0 0 0 4px #fff,0 0 0 7px #3b2440}
+.ktools .kbtn:not(.go){--s:min(74px,max(38px,calc((100vw - 48px)/var(--n,6) - 8px)))}

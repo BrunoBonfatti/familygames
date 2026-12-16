@@ -106,7 +106,7 @@ const FG=(function(){
     b.hidden=false;setTimeout(()=>{try{window.close();}catch(e){}},250);
   }
   function setupScreen(o){
-    // o: {fsBtn, exitBtn, autoFull:()=>bool, onExit:()=>void, autoRow}
+    // o: {fsBtn, autoFull:()=>bool, onExit:()=>void, autoRow}
     let leaving=false,last=0;
     if(o.fsBtn){if(reqFS&&!appMode)$(o.fsBtn).hidden=false;else $(o.fsBtn).hidden=true;
       $(o.fsBtn).onclick=()=>{isFS()?exitFS():enterFS();};}
@@ -115,10 +115,7 @@ const FG=(function(){
       if(e.target.closest&&e.target.closest('[data-nofs]'))return;last=Date.now();enterFS();};
     ['pointerup','touchend','click'].forEach(t=>document.addEventListener(t,auto,true));
     const hl=$('hubLink');if(embedded&&hl)hl.addEventListener('click',e=>{e.preventDefault();if(o.onExit)o.onExit();window.parent.postMessage('fg:home',location.origin);});
-    if(o.exitBtn)$(o.exitBtn).onclick=()=>{
-      if(embedded){if(o.onExit)o.onExit();window.parent.postMessage('fg:exit',location.origin);return;}
-      leaving=true;if(o.onExit)o.onExit();goodbye(()=>{leaving=false;});
-    };
+    /* leaving a game happens only from its Home screen (← All games); in the game, the Home button opens that screen */
     let wl=null;
     const keep=async()=>{try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}};
     document.addEventListener('visibilitychange',keep);document.addEventListener('pointerdown',keep);
@@ -190,5 +187,5 @@ const FG=(function(){
   }
 
   return{gamepad,goodbye,clearButton,unlockSound:unlock,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
-    sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,compactHome,engine,appMode};
+    sound:{set:fn=>{soundOn=fn;},tone,noise,sfx,ctx:ac},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,compactHome,engine,appMode};
 })();

@@ -1,6 +1,6 @@
 # Family Games
 
-Seventeen games for the family: Chess, Checkers, Four in a Row, Treasure Trail, Sudoku, Minesweeper, 2048, Block Drop, Brick Blaster, Cheese Chase, Snake, Turbo GP, Captain Boots, Rocket Run, Gem Quest, Marble Rush and Star Quest. Works offline once opened, and each game installs as an app.
+Twenty games for the family: Chess, Checkers, Four in a Row, Treasure Trail, Sudoku, Minesweeper, 2048, Block Drop, Brick Blaster, Cheese Chase, Snake, Turbo GP, Captain Boots, Rocket Run, Gem Quest, Marble Rush, Star Quest, and three for little ones: Dance Party, Beauty Salon and Yummy Kitchen. Works offline once opened, and each game installs as an app.
 
 Play at **https://brunobonfatti.github.io/familygames/**
 
@@ -24,8 +24,11 @@ Play at **https://brunobonfatti.github.io/familygames/**
 | `/familygames/runner/` | Rocket Run 3D endless runner |
 | `/familygames/gems/` | Gem Quest match-3 (24 levels) |
 | `/familygames/marbles/` | Marble Rush marble shooter (15 levels) |
+| `/familygames/dance/` | Dance Party rhythm game for little ones (6 places, 3 levels) |
+| `/familygames/salon/` | Beauty Salon: hair, nails and make-up |
+| `/familygames/kitchen/` | Yummy Kitchen: burgers, pizzas, ice creams and cakes |
 
 ## Editing
 
 Sources live in `_src/` (ignored by GitHub Pages). Edit there, then run `python3 _src/build.py` to rebuild the published files at the root.
-Shared code is in `_src/shared/`. Each game keeps its version history in its own page (What's new) and in `CHANGELOG.md`.
+Shared code is in `_src/shared/`. Each game's version history is in its folder's `CHANGELOG.md`.

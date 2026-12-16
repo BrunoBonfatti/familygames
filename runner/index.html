@@ -533,7 +533,7 @@ const FG=(function(){
     b.hidden=false;setTimeout(()=>{try{window.close();}catch(e){}},250);
   }
   function setupScreen(o){
-    // o: {fsBtn, exitBtn, autoFull:()=>bool, onExit:()=>void, autoRow}
+    // o: {fsBtn, autoFull:()=>bool, onExit:()=>void, autoRow}
     let leaving=false,last=0;
     if(o.fsBtn){if(reqFS&&!appMode)$(o.fsBtn).hidden=false;else $(o.fsBtn).hidden=true;
       $(o.fsBtn).onclick=()=>{isFS()?exitFS():enterFS();};}
@@ -542,10 +542,7 @@ const FG=(function(){
       if(e.target.closest&&e.target.closest('[data-nofs]'))return;last=Date.now();enterFS();};
     ['pointerup','touchend','click'].forEach(t=>document.addEventListener(t,auto,true));
     const hl=$('hubLink');if(embedded&&hl)hl.addEventListener('click',e=>{e.preventDefault();if(o.onExit)o.onExit();window.parent.postMessage('fg:home',location.origin);});
-    if(o.exitBtn)$(o.exitBtn).onclick=()=>{
-      if(embedded){if(o.onExit)o.onExit();window.parent.postMessage('fg:exit',location.origin);return;}
-      leaving=true;if(o.onExit)o.onExit();goodbye(()=>{leaving=false;});
-    };
+    /* leaving a game happens only from its Home screen (← All games); in the game, the Home button opens that screen */
     let wl=null;
     const keep=async()=>{try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}};
     document.addEventListener('visibilitychange',keep);document.addEventListener('pointerdown',keep);
@@ -656,7 +653,7 @@ const hEsc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
   }
 
   return{gamepad,goodbye,clearButton,unlockSound:unlock,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
-    sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,compactHome,engine,appMode};
+    sound:{set:fn=>{soundOn=fn;},tone,noise,sfx,ctx:ac},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,compactHome,engine,appMode};
 })();
 
 </script>
@@ -686,8 +683,7 @@ FG.solo=function(C){
     <button class="cbtn" id="newBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>New</button>
     <button class="cbtn" id="fsBtn" hidden data-nofs><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full</button>
     <button class="cbtn" id="menuBtn"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
-    <button class="cbtn" id="rankBtn"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Records</button>
-    <button class="cbtn" id="exitBtn" data-nofs><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg>Exit</button>`;
+    <button class="cbtn" id="rankBtn"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Records</button>`;
   document.body.insertAdjacentHTML('beforeend',`
 <div class="overlay home" id="homeOv" hidden>
   <div class="homepanel" role="dialog" aria-labelledby="homeTitle">
@@ -809,7 +805,7 @@ FG.solo=function(C){
   $('seeBoardBtn').onclick=()=>FG.hide('overOv');
   $('overHomeBtn').onclick=()=>{FG.hide('overOv');openHome();};
   $('overRankBtn').onclick=()=>{FG.hide('overOv');openRank();};
-  FG.setupScreen({fsBtn:'fsBtn',exitBtn:'exitBtn',autoRow:'autoFullRow',autoFull:()=>S.autoFull,onExit:()=>{app.pause();save();}});
+  FG.setupScreen({fsBtn:'fsBtn',autoRow:'autoFullRow',autoFull:()=>S.autoFull,onExit:()=>{app.pause();save();}});
 
   /* ---------- records ---------- */
   function statsFor(pid){const o={games:0,best:null,sum:0,time:0,wins:0};for(const r of S.results)if(r.p===pid){o.games++;o.sum+=r.score||0;o.time+=r.time||0;if(r.won)o.wins++;if(o.best===null||r.score>o.best)o.best=r.score;}return o;}
@@ -907,8 +903,8 @@ const THEMES=[
 const HEROES=[{v:'sunny',name:'Sunny',small:'Yellow skater',c:'#ffb300',skin:'#f3c99f',hair:'#5a3825',wheel:'#ff5a8a'},{v:'blaze',name:'Blaze',small:'Red skater',c:'#e53935',skin:'#e8b48a',hair:'#2b1b12',wheel:'#ffd23f'},{v:'aqua',name:'Aqua',small:'Blue skater',c:'#1e88e5',skin:'#9a6440',hair:'#1a120c',wheel:'#7cff6b'},{v:'mint',name:'Mint',small:'Green skater',c:'#2bb673',skin:'#f6d3b3',hair:'#c9862f',wheel:'#4fd8ff'}];
 const POWERS={magnet:{e:'🧲',name:'Magnet',t:10000},shield:{e:'🛡️',name:'Shield',t:0},double:{e:'✖️2',name:'Double coins',t:12000},rocket:{e:'🚀',name:'Rocket',t:7000},boots:{e:'👟',name:'Super jump',t:12000}};
 const app=FG.solo({
-  key:'family-runner-v1',version:'1.4.1',name:'Rocket Run',
-  changelog:[{v:'1.4.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.4',date:'13 Dec 2026',items:['⚡ Lighter: simpler light on the scenery and fewer pixels, so it runs smoother.']},
+  key:'family-runner-v1',version:'1.4.2',name:'Rocket Run',
+  changelog:[{v:'1.4.2',date:'16 Dec 2026',items:['🚪 No more Exit button while playing: Home opens this game\'s home screen, and ← All games there is the way out.']},{v:'1.4.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.4',date:'13 Dec 2026',items:['⚡ Lighter: simpler light on the scenery and fewer pixels, so it runs smoother.']},
     {v:'1.3',date:'13 Dec 2026',items:['🛹 New runners: skater kids on skateboards, with real body proportions. They crouch, push with one foot, ollie over things, sometimes do a kickflip, and lean when they change lanes.','✨ New modern look like Turbo GP and Captain Boots: soft light, a real sky with clouds, shiny coins, and the camera is a bit closer.']},
     {v:'1.2',date:'3 Dec 2026',items:['🎮 The arrow pad is now just two big buttons, ◀ and ▶, so changing lanes never makes you jump or slide by mistake. A jumps and B slides.']},
     {v:'1.1',date:'3 Dec 2026',items:['🤖 New runners: a cartoon robot that really runs, jumps, slides and falls (four colours to pick). Robot model by Tomás Laulhé (Quaternius), CC0.','⬅️➡️ Left and right fixed: swiping left now moves you to the left.','☁️ Clouds in the sky.']},

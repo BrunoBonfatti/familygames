@@ -23,8 +23,7 @@ FG.solo=function(C){
     <button class="cbtn" id="newBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>New</button>
     <button class="cbtn" id="fsBtn" hidden data-nofs><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full</button>
     <button class="cbtn" id="menuBtn"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
-    <button class="cbtn" id="rankBtn"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Records</button>
-    <button class="cbtn" id="exitBtn" data-nofs><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg>Exit</button>`;
+    <button class="cbtn" id="rankBtn"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Records</button>`;
   document.body.insertAdjacentHTML('beforeend',`
 <div class="overlay home" id="homeOv" hidden>
   <div class="homepanel" role="dialog" aria-labelledby="homeTitle">
@@ -146,7 +145,7 @@ FG.solo=function(C){
   $('seeBoardBtn').onclick=()=>FG.hide('overOv');
   $('overHomeBtn').onclick=()=>{FG.hide('overOv');openHome();};
   $('overRankBtn').onclick=()=>{FG.hide('overOv');openRank();};
-  FG.setupScreen({fsBtn:'fsBtn',exitBtn:'exitBtn',autoRow:'autoFullRow',autoFull:()=>S.autoFull,onExit:()=>{app.pause();save();}});
+  FG.setupScreen({fsBtn:'fsBtn',autoRow:'autoFullRow',autoFull:()=>S.autoFull,onExit:()=>{app.pause();save();}});
 
   /* ---------- records ---------- */
   function statsFor(pid){const o={games:0,best:null,sum:0,time:0,wins:0};for(const r of S.results)if(r.p===pid){o.games++;o.sum+=r.score||0;o.time+=r.time||0;if(r.won)o.wins++;if(o.best===null||r.score>o.best)o.best=r.score;}return o;}

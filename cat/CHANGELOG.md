@@ -1,5 +1,8 @@
 # Captain Boots version history
 
+## Version 4.1.3 (16 Dec 2026)
+- 🚪 No more Exit button while playing: Home opens this game's home screen, and ← All games there is the way out.
+
 ## Version 4.1.2 (16 Dec 2026)
 - 🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game's CHANGELOG.md on GitHub.
 

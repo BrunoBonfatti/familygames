@@ -1,5 +1,23 @@
 # Changelog
 
+## 16 Dec 2026 (three games for little ones; Exit only from the game home)
+- **Exit button:** removed from the game screen in every game. In a game, Home opens that game's home screen; "← All games" there is the way out.
+- **Dance Party 1.0** (new), a rhythm game:
+  - Notes fall in 3 lanes (4 on Hard); tap them when they reach the circles. Each caught note plays the tune; the band (bass, chords, drums) plays along with Web Audio.
+  - Two girls dance on the left and right. Their moves change every two bars, get bigger as your streak grows, and they strike a pose when you catch a note.
+  - Six places, each with its own scenery, outfits, instrument and song: Princess Castle, Under the Sea, Candy Land, Space Disco, Rainbow Garden and Ice Palace.
+  - Three levels (Easy, Medium, Hard). You get 1 to 3 stars at the end of each song, and "Next" takes you to the next place.
+- **Beauty Salon 1.0** (new):
+  - Hair: wash (removes dirt and leaves), comb (removes tangles), cut (swipe across), grow, curl, colour (including rainbow) and clips.
+  - Nails: clean, polish, glitter, stickers and dry.
+  - Make-up: lipstick, blush, eye colour, face stickers and glasses.
+  - Tap ✅ to show the customer the mirror (1 to 3 hearts). Every customer has a different look.
+- **Yummy Kitchen 1.0** (new):
+  - Build burgers, pizzas, ice creams and cakes for animal customers: five per shift.
+  - Easy: make anything you like. Medium: copy the picture in the bubble. Hard: bigger orders, and the order of the layers counts.
+- New shared code for these games: `_src/shared/kids.js` (drawing helpers, sparkles, the girl character) and `kids.css` (layout and big buttons).
+- `FG.sound.ctx()` gives games the audio context, for music.
+
 ## 16 Dec 2026 (simpler home screens in every game)
 - Every game's home screen now fits on one phone screen:
   - The header is a small band with the title; the long description is gone.
