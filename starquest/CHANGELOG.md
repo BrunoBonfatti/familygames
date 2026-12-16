@@ -1,0 +1,7 @@
+# Star Quest version history
+
+## Version 1.0.1 (16 Dec 2026)
+- 🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game's CHANGELOG.md on GitHub.
+
+## Version 1.0 (13 Dec 2026)
+- 🚀 First version: Arthur explores a starship of 21 rooms in six areas, finds the Double Jump, Dash, Super Blaster and Rocket Boots, beats three bosses and saves the ship. Gentle: no lives, you go back to the last save station.

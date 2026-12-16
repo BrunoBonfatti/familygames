@@ -151,8 +151,8 @@
 <script>
 (function(){
 const {$,esc,fmtT}=FG;
-const APP_VERSION='1.2';
-const CHANGELOG=[{v:'1.2',date:'2 Dec 2026',items:['🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},{v:'1.1',date:'1 Dec 2026',items:['↩️ Undo after a mine is limited to 5 per game.']},{v:'1.0',date:'1 Dec 2026',items:['First version: Easy, Medium and Hard fields. The first dig is always safe.','Dig or Flag mode, press and hold to flag, tap a number to clear around it.','Best times for every player, stats, and one Undo when a mine goes off.']}];
+const APP_VERSION='1.2.1';
+const CHANGELOG=[{v:'1.2.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.2',date:'2 Dec 2026',items:['🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},{v:'1.1',date:'1 Dec 2026',items:['↩️ Undo after a mine is limited to 5 per game.']},{v:'1.0',date:'1 Dec 2026',items:['First version: Easy, Medium and Hard fields. The first dig is always safe.','Dig or Flag mode, press and hold to flag, tap a number to clear around it.','Best times for every player, stats, and one Undo when a mine goes off.']}];
 const KEY='family-mines-v1';
 const DIFFS={easy:{name:'Easy',c:9,r:9,m:10},medium:{name:'Medium',c:10,r:14,m:24},hard:{name:'Hard',c:12,r:18,m:42}};
 const ORDER=['easy','medium','hard'];
@@ -423,4 +423,5 @@ if(location.protocol.startsWith('http'))$('hubLink').hidden=false;
 applyTheme();render();
 openHome();
 })();
+FG.compactHome();
 </script>

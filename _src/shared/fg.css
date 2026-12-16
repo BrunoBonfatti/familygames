@@ -86,18 +86,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 
 /* home */
 .overlay.home{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);animation:none;padding:0}
-.homepanel{box-sizing:border-box;width:min(100%,760px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;
+.homepanel{box-sizing:border-box;width:min(100%,760px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;
   padding:max(14px,var(--sat)) max(16px,var(--sar)) max(24px,var(--sab)) max(16px,var(--sal));-webkit-user-select:text;user-select:text}
-.hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 22px 20px;color:#fff;background:var(--heroBg,linear-gradient(135deg,#1d2950 0%,#2c3f7a 60%,#3b5296 100%))}
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 12px;color:#fff;background:var(--heroBg,linear-gradient(135deg,#1d2950 0%,#2c3f7a 60%,#3b5296 100%))}
 .hero::before{content:"";position:absolute;inset:0;opacity:.12;pointer-events:none;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/48px 48px;
   -webkit-mask-image:linear-gradient(90deg,transparent 30%,#000);mask-image:linear-gradient(90deg,transparent 30%,#000)}
-.hero h1{position:relative;margin:6px 0 4px;font:900 clamp(2rem,7vw,3.1rem)/1 var(--f-head);letter-spacing:-.01em}
-.hero p{position:relative;margin:0;max-width:46ch;opacity:.88;font-size:.95rem;line-height:1.4}
-.heroArt{position:relative;display:flex;gap:4px;font-size:clamp(28px,7vw,44px);line-height:1.1;font-family:var(--f-emoji)}
+.hero h1{position:relative;margin:0;font:900 clamp(1.6rem,6vw,2.3rem)/1 var(--f-head);letter-spacing:-.01em}
+.hero p{display:none}
+.heroArt{position:relative;display:flex;gap:2px;font-size:clamp(22px,5.5vw,30px);line-height:1.1;font-family:var(--f-emoji)}
 .heroArt span{display:inline-block;animation:bob 3s ease-in-out infinite}
 .heroArt span:nth-child(2){animation-delay:.2s}.heroArt span:nth-child(3){animation-delay:.4s}.heroArt span:nth-child(4){animation-delay:.6s}.heroArt span:nth-child(5){animation-delay:.8s}
 @keyframes bob{50%{transform:translateY(-4px)}}
-.hubLink{position:relative;display:inline-block;margin-bottom:8px;color:#fff;font-weight:800;font-size:.85rem;text-decoration:none;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:99px}
+.hubLink{position:relative;grid-column:1/-1;justify-self:start;display:inline-block;margin:0;color:#fff;font-weight:800;font-size:.85rem;text-decoration:none;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:99px}
 .ver{display:inline-block;vertical-align:middle;margin-left:6px;font:800 .8rem var(--f-body);padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.18)}
 .hcard{background:var(--surface);border-radius:18px;padding:16px;box-shadow:0 1px 0 var(--line)}
 .htitle{display:block;margin:0 0 12px;font:800 1.15rem var(--f-head)}
@@ -114,8 +114,8 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .ptag{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .ptile select{box-sizing:border-box;width:100%;min-width:0;font:800 1.1rem var(--f-head);padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
 .swap{border:0;border-radius:12px;background:var(--surface2);width:46px;height:46px;font-size:1.3rem;font-weight:800}
-.startrow{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:14px}
-@media (max-width:480px){.vs{grid-template-columns:1fr}.vs .swap{justify-self:center;transform:rotate(90deg)}.startrow{grid-template-columns:1fr}}
+.startrow{display:flex;gap:8px;margin-top:14px}.startrow>*{flex:1;min-width:0}.startrow>.xl{flex:1.5}
+@media (max-width:480px){.vs{gap:6px}.vs .swap{width:36px;height:36px;font-size:1.1rem}.ptile{padding:8px;gap:6px}.ptile select{font-size:1rem;padding:9px 6px}}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--surface2);padding:4px;border-radius:12px}
 .seg button{border:0;border-radius:9px;padding:10px 6px;font-weight:800;background:transparent}
 .seg button.on{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.15)}
@@ -271,3 +271,4 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .bye .how{margin-top:14px;font-size:.9rem;opacity:.8}
 .bye .btn{margin-top:22px;background:#fff;color:#1d2950;padding:14px 22px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+/*@include home.css*/

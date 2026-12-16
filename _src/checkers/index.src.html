@@ -168,8 +168,8 @@
 (function(){
 const {$,esc,fmtT}=FG;
 const E=new Function($('engineSrc').textContent+';return{initialBoard,firstTurn,genMoves,applyMove,sideOf,isK,oppOf};')();
-const APP_VERSION='1.3';const UNDO_MAX=5;
-const CHANGELOG=[{v:'1.3',date:'2 Dec 2026',items:['🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},{v:'1.2',date:'1 Dec 2026',items:['↩️ Undo is limited to 5 per player in each game.']},{v:'1.1',date:'1 Dec 2026',items:["📊 Who's winning bar under the board, updated after every move. Turn it off on the Home screen."]},{v:'1.0',date:'1 Dec 2026',items:['First version: Brazilian and English rules, kings, multi-jumps.','Play together or against 🤖 CPU Easy, Medium or Hard, with hints and Undo.','Ranking, stats and game clock. Players are shared with the other Family Games.']}];
+const APP_VERSION='1.3.1';const UNDO_MAX=5;
+const CHANGELOG=[{v:'1.3.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.3',date:'2 Dec 2026',items:['🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},{v:'1.2',date:'1 Dec 2026',items:['↩️ Undo is limited to 5 per player in each game.']},{v:'1.1',date:'1 Dec 2026',items:["📊 Who's winning bar under the board, updated after every move. Turn it off on the Home screen."]},{v:'1.0',date:'1 Dec 2026',items:['First version: Brazilian and English rules, kings, multi-jumps.','Play together or against 🤖 CPU Easy, Medium or Hard, with hints and Undo.','Ranking, stats and game clock. Players are shared with the other Family Games.']}];
 const KEY='family-checkers-v1';
 const CPUS=[{id:'cpu-e',name:'🤖 CPU Easy',lvl:'e'},{id:'cpu-m',name:'🤖 CPU Medium',lvl:'m'},{id:'cpu-h',name:'🤖 CPU Hard',lvl:'h'}];
 const THEMES={
@@ -538,4 +538,5 @@ if(location.protocol.startsWith('http'))$('hubLink').hidden=false;
 applyTheme();render();
 openHome();
 })();
+FG.compactHome();
 </script>

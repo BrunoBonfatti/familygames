@@ -47,8 +47,8 @@ const PAL={
 const THEMES={};for(const [k,p] of Object.entries(PAL))THEMES[k]={label:p.label,sw:[p.frame,p.t[0],p.t[3],p.t[6],p.t[9],p.t[11]]};
 const SIZES=[{v:4,name:'Classic 4×4'},{v:5,name:'Big 5×5',small:'Easier'},{v:3,name:'Tiny 3×3',small:'Very hard'}];
 const app=FG.solo({
-  key:'family-2048-v1',version:'1.3',name:'2048',
-  changelog:[{v:'1.3',date:'12 Dec 2026',items:['📱 Bigger board: the arrow pad is hidden, swipe on the board. You can turn it back on in Home.']},
+  key:'family-2048-v1',version:'1.3.1',name:'2048',
+  changelog:[{v:'1.3.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.3',date:'12 Dec 2026',items:['📱 Bigger board: the arrow pad is hidden, swipe on the board. You can turn it back on in Home.']},
     {v:'1.2',date:'2 Dec 2026',items:['🎮 Game buttons (Pause, New, Home…) moved to the top. With the screen sideways: score top-left with the arrow pad under it, game buttons top-right with A and B under them. Bigger controls on iPad and tablets.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
     {v:'1.1',date:'1 Dec 2026',items:['🎮 New game controller: slide your thumb on the arrow pad.']},{v:'1.0',date:'1 Dec 2026',items:['First version: slide and merge the tiles, reach 2048 and keep going.','Classic 4×4, Big 5×5 or Tiny 3×3, four colour styles.','Swipe, arrows or keyboard. High scores for every player.']}],
   heroBg:'linear-gradient(135deg,#6b3a5c 0%,#e0306b 55%,#ffa77a 100%)',heroArt:['2️⃣','4️⃣','8️⃣','🔢','🏆'],

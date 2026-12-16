@@ -58,11 +58,44 @@ self.addEventListener('fetch',e=>{{
 }});
 """
 
+
+def changelog_md(name, src):
+    """Each game keeps its version history in its code; the build writes it to <game>/CHANGELOG.md
+    (shown on GitHub), so the game's home screen does not have to list it."""
+    import re, json, subprocess
+    m = re.search(r'(?:changelog\s*:|CHANGELOG\s*=)\s*\[', src)
+    if not m:
+        return None
+    i = m.end() - 1; depth = 0; q = None; j = i
+    while j < len(src):
+        ch = src[j]
+        if q:
+            if ch == '\\': j += 1
+            elif ch == q: q = None
+        elif ch in '\'"`': q = ch
+        elif ch == '[': depth += 1
+        elif ch == ']':
+            depth -= 1
+            if depth == 0: break
+        j += 1
+    lit = src[i:j + 1]
+    data = json.loads(subprocess.run(['node', '-e', 'process.stdout.write(JSON.stringify(eval("("+require("fs").readFileSync(0,"utf8")+")")))'],
+                                     input=lit, capture_output=True, text=True, check=True).stdout)
+    out = ['# %s version history' % name, '']
+    for c in data:
+        out.append('## Version %s (%s)' % (c['v'], c.get('date', '')))
+        out += ['- ' + it for it in c.get('items', [])]
+        out.append('')
+    return '\n'.join(out)
+
 def app(folder, title, short, color, src_html, icons, apple, scope='./', only_own=False, extra=()):
     out = os.path.join(DIST, folder)
     os.makedirs(out, exist_ok=True)
     html = head(short, color, apple) + src_html + TAIL
     open(os.path.join(out, 'index.html'), 'w').write(html)
+    md = changelog_md(title, src_html)
+    if md:
+        open(os.path.join(out, 'CHANGELOG.md'), 'w').write(md)
     open(os.path.join(out, 'manifest.webmanifest'), 'w').write(manifest(title, short, color, icons, scope))
     srcdir = os.path.join(ROOT, folder) if folder else ROOT
     for f in icons + [apple]:
@@ -94,7 +127,7 @@ if __name__ == '__main__':
             continue
         vers[folder] = app(folder, title, title, color, include(open(os.path.join(d, 'index.src.html')).read(), d), std, 'icon-apple.png')
     # chess: existing single-file game, with three.js inlined and neutral default names
-    s = open(CHESS_SRC).read()
+    s = include(open(CHESS_SRC).read(), os.path.dirname(CHESS_SRC))
     tag = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
     assert tag in s
     s = s.replace(tag, '<script>/* three.js r128, MIT license */\n' + open(THREE).read() + '\n</script>')

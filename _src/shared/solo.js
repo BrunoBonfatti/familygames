@@ -32,17 +32,14 @@ FG.solo=function(C){
       <a class="hubLink" id="hubLink" href="../" hidden>← All games</a>
       <div class="heroArt" aria-hidden="true">${C.heroArt.map(x=>`<span>${x}</span>`).join('')}</div>
       <h1 id="homeTitle">${esc(C.name)}</h1>
-      <p>${esc(C.blurb)}</p>
     </header>
     <section class="hcard matchcard">
-      <h2 class="htitle">Who's playing</h2>
-      <div class="seg pseg" id="playerSeg"></div>
-      <div id="settingsBox"></div>
+      <div class="orows" id="settingsBox"></div>
       <div class="startrow"><button class="btn primary xl" id="startBtn">Start playing</button><button class="btn" id="backBtn">Keep playing</button></div>
     </section>
     <section class="hcard"><h2 class="htitle">${TIME?'Best times':'High scores'}</h2><div id="homeRecords"></div></section>
     <section class="hcard">
-      <h2 class="htitle">Style</h2>
+      <h2 class="htitle">${Object.keys(C.themes).length>1?'Style':'Settings'}</h2>
       <div class="themes" id="themeGrid"></div>
       <label class="toggle"><input type="checkbox" data-t="sound"> Sounds</label>
       ${(C.toggles||[]).map(t=>`<label class="toggle"><input type="checkbox" data-t="${t.id}"> ${esc(t.label)}</label>`).join('')}
@@ -55,7 +52,6 @@ FG.solo=function(C){
       <p class="hint">Players are shared with the other Family Games on this device.</p>
     </details>
     <details class="hcard"><summary class="htitle">How to play</summary><ul class="howto">${C.howto.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
-    <details class="hcard" id="newsBox"><summary class="htitle">Version history <span class="count" id="newsTag"></span></summary><ol class="news" id="newsList"></ol></details>
     <div class="clearrow"><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
   </div>
 </div>
@@ -192,9 +188,11 @@ FG.solo=function(C){
   let delArmed=null;
   function renderHome(){
     const ps=FG.players();if(!ps.some(p=>p.id===S.player))S.player=ps[0].id;
-    $('playerSeg').innerHTML=ps.map(p=>`<button data-p="${p.id}" class="${p.id===S.player?'on':''}">${esc(p.name)}</button>`).join('');
-    $('settingsBox').innerHTML=(C.settings||[]).map(s=>`<span class="optlabel">${esc(s.label)}</span><div class="seg${s.choices.length>5?' many':''}" data-s="${s.id}">${
-      s.choices.map(c=>`<button data-v="${c.v}" class="${String(S[s.id])===String(c.v)?'on':''}">${esc(c.name)}${c.small?`<small>${esc(c.small)}</small>`:''}</button>`).join('')}</div>`).join('');
+    /* one row per option: label and a drop-down list, names only */
+    const opt=(v,name,on)=>`<option value="${esc(String(v))}"${on?' selected':''}>${esc(name)}</option>`;
+    $('settingsBox').innerHTML=`<label class="orow"><span>Player</span><select data-s="player">${ps.map(p=>opt(p.id,p.name,p.id===S.player)).join('')}</select></label>`+
+      (C.settings||[]).map(s=>`<label class="orow"><span>${esc(s.label.replace(/\s*\(.*\)\s*/,''))}</span><select data-s="${s.id}">${
+        s.choices.map(c=>opt(c.v,c.name,String(S[s.id])===String(c.v))).join('')}</select></label>`).join('');
     $('homeRecords').innerHTML=bestTable();
     $('themeGrid').innerHTML=Object.entries(C.themes).map(([k,t])=>`<button class="tcard${k===S.theme?' on':''}" data-k="${k}"><span class="tn">${esc(t.label)}</span><span class="tstrip" style="background:${t.sw[0]}">${
       t.sw.slice(1,6).map(c=>c.startsWith('#')?`<i style="background:${c}"></i>`:`<i>${c}</i>`).join('')}</span></button>`).join('');
@@ -204,21 +202,18 @@ FG.solo=function(C){
     $('roster').innerHTML=ps.map(p=>{const st=statsFor(p.id);
       return`<li><input data-id="${p.id}" value="${esc(p.name)}" maxlength="14" aria-label="Player name"><span class="rec">${TIME?st.wins+' solved':st.best==null?'–':'Best '+fmt(st.best)}</span>
         <button class="del${delArmed===p.id?' armed':''}" data-del="${p.id}" aria-label="Remove ${esc(p.name)}">${delArmed===p.id?'Remove?':'✕'}</button></li>`;}).join('');
-    $('newsList').innerHTML=FG.newsHTML(C.changelog);
-    const fresh=S.seenVersion&&S.seenVersion!==C.version;$('newsTag').textContent=fresh?'New':'v'+C.version;$('newsTag').classList.toggle('new',!!fresh);
     const live=S.game&&!S.game.over&&S.game.started;
     $('startBtn').textContent=live?'Start new game':'Start playing';$('backBtn').hidden=!live;
   }
-  function openHome(){app.pause();delArmed=null;renderHome();FG.show('homeOv');
-    if(S.seenVersion!==C.version){if(S.seenVersion)$('newsBox').open=true;S.seenVersion=C.version;save();}}
+  function openHome(){app.pause();delArmed=null;renderHome();FG.show('homeOv');if(S.seenVersion!==C.version){S.seenVersion=C.version;save();}}
   app.openHome=openHome;
-  $('playerSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.player=b.dataset.p;save();renderHome();});
-  $('settingsBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('[data-s]').dataset.s,s=C.settings.find(x=>x.id===id);
-    const c=s.choices.find(x=>String(x.v)===b.dataset.v);S[id]=c.v;save();renderHome();if(C.onSettings)C.onSettings(id);});
+  $('settingsBox').addEventListener('change',e=>{const sel=e.target.closest('select[data-s]');if(!sel)return;const id=sel.dataset.s;
+    if(id==='player'){S.player=sel.value;save();renderHome();return;}
+    const s=C.settings.find(x=>x.id===id),c=s.choices.find(x=>String(x.v)===sel.value);S[id]=c.v;save();renderHome();if(C.onSettings)C.onSettings(id);});
   $('themeGrid').addEventListener('click',e=>{const b=e.target.closest('.tcard');if(!b)return;S.theme=b.dataset.k;save();renderHome();if(C.onTheme)C.onTheme();});
   document.querySelectorAll('[data-t]').forEach(i=>i.addEventListener('change',()=>{S[i.dataset.t]=i.checked;save();if(i.dataset.t==='sound'&&S.sound)FG.sound.sfx.move();if(C.onSettings)C.onSettings(i.dataset.t);}));
   $('roster').addEventListener('input',e=>{const id=e.target.dataset.id;if(!id)return;FG.renamePlayer(id,e.target.value);
-    $('playerSeg').querySelectorAll('button').forEach(b=>{if(b.dataset.p===id)b.textContent=e.target.value||'Player';});});
+    const o=document.querySelector(`#settingsBox select[data-s=player] option[value="${id}"]`);if(o)o.textContent=e.target.value||'Player';});
   $('roster').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
     if(FG.players().length<=2){b.textContent='Need 2';setTimeout(renderHome,1200);return;}
     if(delArmed!==id){delArmed=id;renderHome();return;}FG.removePlayer(id);delArmed=null;save();renderHome();});
@@ -228,6 +223,7 @@ FG.solo=function(C){
   $('backBtn').onclick=()=>{FG.hide('homeOv');app.resume();};
   $('menuBtn').onclick=openHome;
   if(location.protocol.startsWith('http'))$('hubLink').hidden=false;
+  FG.compactHome();
   setInterval(syncPause,300);
   return app;
 };

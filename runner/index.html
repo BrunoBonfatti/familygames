@@ -92,18 +92,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 
 /* home */
 .overlay.home{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);animation:none;padding:0}
-.homepanel{box-sizing:border-box;width:min(100%,760px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;
+.homepanel{box-sizing:border-box;width:min(100%,760px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;
   padding:max(14px,var(--sat)) max(16px,var(--sar)) max(24px,var(--sab)) max(16px,var(--sal));-webkit-user-select:text;user-select:text}
-.hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 22px 20px;color:#fff;background:var(--heroBg,linear-gradient(135deg,#1d2950 0%,#2c3f7a 60%,#3b5296 100%))}
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 12px;color:#fff;background:var(--heroBg,linear-gradient(135deg,#1d2950 0%,#2c3f7a 60%,#3b5296 100%))}
 .hero::before{content:"";position:absolute;inset:0;opacity:.12;pointer-events:none;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/48px 48px;
   -webkit-mask-image:linear-gradient(90deg,transparent 30%,#000);mask-image:linear-gradient(90deg,transparent 30%,#000)}
-.hero h1{position:relative;margin:6px 0 4px;font:900 clamp(2rem,7vw,3.1rem)/1 var(--f-head);letter-spacing:-.01em}
-.hero p{position:relative;margin:0;max-width:46ch;opacity:.88;font-size:.95rem;line-height:1.4}
-.heroArt{position:relative;display:flex;gap:4px;font-size:clamp(28px,7vw,44px);line-height:1.1;font-family:var(--f-emoji)}
+.hero h1{position:relative;margin:0;font:900 clamp(1.6rem,6vw,2.3rem)/1 var(--f-head);letter-spacing:-.01em}
+.hero p{display:none}
+.heroArt{position:relative;display:flex;gap:2px;font-size:clamp(22px,5.5vw,30px);line-height:1.1;font-family:var(--f-emoji)}
 .heroArt span{display:inline-block;animation:bob 3s ease-in-out infinite}
 .heroArt span:nth-child(2){animation-delay:.2s}.heroArt span:nth-child(3){animation-delay:.4s}.heroArt span:nth-child(4){animation-delay:.6s}.heroArt span:nth-child(5){animation-delay:.8s}
 @keyframes bob{50%{transform:translateY(-4px)}}
-.hubLink{position:relative;display:inline-block;margin-bottom:8px;color:#fff;font-weight:800;font-size:.85rem;text-decoration:none;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:99px}
+.hubLink{position:relative;grid-column:1/-1;justify-self:start;display:inline-block;margin:0;color:#fff;font-weight:800;font-size:.85rem;text-decoration:none;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:99px}
 .ver{display:inline-block;vertical-align:middle;margin-left:6px;font:800 .8rem var(--f-body);padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.18)}
 .hcard{background:var(--surface);border-radius:18px;padding:16px;box-shadow:0 1px 0 var(--line)}
 .htitle{display:block;margin:0 0 12px;font:800 1.15rem var(--f-head)}
@@ -120,8 +120,8 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .ptag{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .ptile select{box-sizing:border-box;width:100%;min-width:0;font:800 1.1rem var(--f-head);padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
 .swap{border:0;border-radius:12px;background:var(--surface2);width:46px;height:46px;font-size:1.3rem;font-weight:800}
-.startrow{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:14px}
-@media (max-width:480px){.vs{grid-template-columns:1fr}.vs .swap{justify-self:center;transform:rotate(90deg)}.startrow{grid-template-columns:1fr}}
+.startrow{display:flex;gap:8px;margin-top:14px}.startrow>*{flex:1;min-width:0}.startrow>.xl{flex:1.5}
+@media (max-width:480px){.vs{gap:6px}.vs .swap{width:36px;height:36px;font-size:1.1rem}.ptile{padding:8px;gap:6px}.ptile select{font-size:1rem;padding:9px 6px}}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--surface2);padding:4px;border-radius:12px}
 .seg button{border:0;border-radius:9px;padding:10px 6px;font-weight:800;background:transparent}
 .seg button.on{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.15)}
@@ -277,6 +277,33 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .bye .how{margin-top:14px;font-size:.9rem;opacity:.8}
 .bye .btn{margin-top:22px;background:#fff;color:#1d2950;padding:14px 22px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+/* compact home screen: shared by every game, including Family Chess */
+.hero{padding:12px 16px;border-radius:18px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 12px}
+.hero h1{margin:0;font-size:clamp(1.6rem,6vw,2.3rem);line-height:1}
+.hero p{display:none}
+.heroArt{gap:2px;font-size:clamp(22px,5.5vw,30px)}
+.hubLink{grid-column:1/-1;justify-self:start;margin:0}
+.homepanel{gap:10px}
+.startrow{display:flex;gap:8px;margin-top:14px}.startrow>*{flex:1;min-width:0}.startrow>.xl{flex:1.5}
+@media (max-width:480px){.vs{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.vs .swap{width:36px;height:36px;font-size:1.1rem;transform:none;justify-self:auto}.ptile{padding:8px;gap:6px}.ptile select{font-size:1rem;padding:9px 6px}}
+.heroArt span:nth-child(n+4){display:none}
+.homepanel>#newsBox,.homepanel>.hcard.sheeted{display:none}
+.matchcard p.hint:not(#matchHint){display:none}
+.matchcard>.htitle{margin-bottom:10px}
+/* options as rows: label on the left, drop-down list on the right */
+.orows{display:grid;gap:8px}
+.orow{display:grid;grid-template-columns:minmax(5.5em,32%) minmax(0,1fr);align-items:center;gap:10px}
+.orow>span{font:800 1rem var(--f-head)}
+.orow select,.ptile select,.seats select{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:100%;min-width:0;font:800 1.02rem var(--f-head);padding:11px 34px 11px 12px;border-radius:12px;border:2px solid var(--line);color:var(--ink);
+  background:var(--surface2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a93a6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px;text-overflow:ellipsis}
+/* the other cards open as sheets from this row */
+.hchips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.hchip{border:0;border-radius:14px;background:var(--surface);box-shadow:0 1px 0 var(--line);padding:8px 4px;display:grid;justify-items:center;gap:2px;font:800 .78rem var(--f-body);color:var(--ink);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hchip .hci{font-size:1.3rem;line-height:1.2;font-family:var(--f-emoji)}
+.sheet .hcard{box-shadow:none;padding:0;background:none}
+.sheet details.hcard>summary{pointer-events:none}.sheet details.hcard>summary::after{display:none}
+.ptile select,.seats select{padding-right:28px;background-position:right 9px center}
+
 
 /* Single-player arcade games: stats row on top, canvas well in the middle, touch pad below */
 .app{grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr) auto;grid-template-areas:"." "top" "stage" "bottom" "." "controls"}
@@ -574,6 +601,47 @@ const FG=(function(){
   /* version history markup */
   function newsHTML(log){return log.map(c=>`<li><span class="vh">Version ${c.v} <small>${c.date}</small></span><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></li>`).join('');}
 
+
+/* shared by every game (also Family Chess, which does not use fg.js) */
+const hEsc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  /* Home screen on one page: the main card keeps who plays, the options (as drop-down lists) and Start;
+     the other cards (records, style, players, how to play, rules) open as sheets from a row of buttons.
+     The version history is not shown: it lives in each game's CHANGELOG.md on GitHub. */
+  function compactHome(){
+    const panel=document.querySelector('.homepanel');if(!panel||panel.dataset.compact)return;panel.dataset.compact='1';
+    const main=panel.querySelector('.matchcard');if(!main)return;
+    // button groups in the main card become drop-down lists (the buttons stay, hidden, and still do the work)
+    main.querySelectorAll('.seg').forEach(seg=>{
+      const h=seg.previousElementSibling&&seg.previousElementSibling.matches('.htitle')?seg.previousElementSibling:null;
+      const row=document.createElement('label');row.className='orow';const sp=document.createElement('span');sp.textContent=h?(/^who/i.test(h.textContent)?'Player':h.textContent.replace(/\s*\(.*\)\s*/,'')):'';
+      const sel=document.createElement('select');row.append(sp,sel);seg.before(row);seg.hidden=true;if(h)h.hidden=true;
+      const btns=()=>[...seg.querySelectorAll('button')];
+      const sync=()=>{const b=btns();sel.innerHTML=b.map((x,i)=>{const c=x.cloneNode(true);c.querySelectorAll('small').forEach(n=>n.remove());
+        return`<option value="${i}"${x.classList.contains('on')?' selected':''}>${hEsc(c.textContent.trim())}</option>`;}).join('');};
+      sync();new MutationObserver(sync).observe(seg,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+      sel.onchange=()=>{const b=btns()[+sel.value];if(b)b.click();};
+    });
+    let rows=main.querySelectorAll('.orow');if(rows.length){const w=document.createElement('div');w.className='orows';rows[0].before(w);rows.forEach(r=>w.append(r));}
+    // sheets
+    document.body.insertAdjacentHTML('beforeend','<div class="overlay" id="sheetOv" hidden><div class="panel sheet" role="dialog"><div id="sheetBody"></div><div class="actions"><button class="btn primary" id="sheetClose">Done</button></div></div></div>');
+    const bar=document.createElement('div');bar.className='hchips';main.after(bar);
+    const icon=t=>/score|record|best/i.test(t)?'🏆':/style|look|board|theme/i.test(t)?'🎨':/player/i.test(t)?'👥':/how/i.test(t)?'❓':/rule/i.test(t)?'📜':'⚙️';
+    let open=null;
+    const close=()=>{if(open){open.card.hidden=true;open.home.after(open.card);open.home.remove();open=null;}document.getElementById('sheetOv').hidden=true;};
+    document.getElementById('sheetClose').onclick=close;document.getElementById('sheetOv').addEventListener('click',e=>{if(e.target.id==='sheetOv')close();});
+    const clear=panel.querySelector('.clearrow');
+    [...panel.children].filter(c=>c.matches('.hcard')&&c!==main&&c.id!=='newsBox').forEach(card=>{
+      const t=card.querySelector('.htitle');const label=t?[...t.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim():'More';
+      if(clear&&/score|record|best/i.test(label)){card.append(clear);clear.hidden=false;}
+      card.hidden=true;card.classList.add('sheeted');
+      const short=/^how/i.test(label)?'How to play':label;
+      const b=document.createElement('button');b.type='button';b.className='hchip';b.innerHTML=`<span class="hci">${icon(label)}</span>${hEsc(short)}`;bar.append(b);
+      b.onclick=()=>{const home=document.createComment('card');card.before(home);open={card,home};document.getElementById('sheetBody').append(card);card.hidden=false;if(card.tagName==='DETAILS')card.open=true;document.getElementById('sheetOv').hidden=false;};
+    });
+    if(clear&&clear.parentElement===panel)clear.hidden=true;
+  }
+
+
   /* engine in a worker built from source text, with a main-thread fallback */
   function engine(src){
     let worker=null,main=null,req=0;const cbs={};
@@ -588,7 +656,7 @@ const FG=(function(){
   }
 
   return{gamepad,goodbye,clearButton,unlockSound:unlock,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
-    sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,engine,appMode};
+    sound:{set:fn=>{soundOn=fn;},tone,noise,sfx},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,compactHome,engine,appMode};
 })();
 
 </script>
@@ -627,17 +695,14 @@ FG.solo=function(C){
       <a class="hubLink" id="hubLink" href="../" hidden>← All games</a>
       <div class="heroArt" aria-hidden="true">${C.heroArt.map(x=>`<span>${x}</span>`).join('')}</div>
       <h1 id="homeTitle">${esc(C.name)}</h1>
-      <p>${esc(C.blurb)}</p>
     </header>
     <section class="hcard matchcard">
-      <h2 class="htitle">Who's playing</h2>
-      <div class="seg pseg" id="playerSeg"></div>
-      <div id="settingsBox"></div>
+      <div class="orows" id="settingsBox"></div>
       <div class="startrow"><button class="btn primary xl" id="startBtn">Start playing</button><button class="btn" id="backBtn">Keep playing</button></div>
     </section>
     <section class="hcard"><h2 class="htitle">${TIME?'Best times':'High scores'}</h2><div id="homeRecords"></div></section>
     <section class="hcard">
-      <h2 class="htitle">Style</h2>
+      <h2 class="htitle">${Object.keys(C.themes).length>1?'Style':'Settings'}</h2>
       <div class="themes" id="themeGrid"></div>
       <label class="toggle"><input type="checkbox" data-t="sound"> Sounds</label>
       ${(C.toggles||[]).map(t=>`<label class="toggle"><input type="checkbox" data-t="${t.id}"> ${esc(t.label)}</label>`).join('')}
@@ -650,7 +715,6 @@ FG.solo=function(C){
       <p class="hint">Players are shared with the other Family Games on this device.</p>
     </details>
     <details class="hcard"><summary class="htitle">How to play</summary><ul class="howto">${C.howto.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
-    <details class="hcard" id="newsBox"><summary class="htitle">Version history <span class="count" id="newsTag"></span></summary><ol class="news" id="newsList"></ol></details>
     <div class="clearrow"><button class="linkbtn" id="clearHistBtn">Clear all results</button></div>
   </div>
 </div>
@@ -787,9 +851,11 @@ FG.solo=function(C){
   let delArmed=null;
   function renderHome(){
     const ps=FG.players();if(!ps.some(p=>p.id===S.player))S.player=ps[0].id;
-    $('playerSeg').innerHTML=ps.map(p=>`<button data-p="${p.id}" class="${p.id===S.player?'on':''}">${esc(p.name)}</button>`).join('');
-    $('settingsBox').innerHTML=(C.settings||[]).map(s=>`<span class="optlabel">${esc(s.label)}</span><div class="seg${s.choices.length>5?' many':''}" data-s="${s.id}">${
-      s.choices.map(c=>`<button data-v="${c.v}" class="${String(S[s.id])===String(c.v)?'on':''}">${esc(c.name)}${c.small?`<small>${esc(c.small)}</small>`:''}</button>`).join('')}</div>`).join('');
+    /* one row per option: label and a drop-down list, names only */
+    const opt=(v,name,on)=>`<option value="${esc(String(v))}"${on?' selected':''}>${esc(name)}</option>`;
+    $('settingsBox').innerHTML=`<label class="orow"><span>Player</span><select data-s="player">${ps.map(p=>opt(p.id,p.name,p.id===S.player)).join('')}</select></label>`+
+      (C.settings||[]).map(s=>`<label class="orow"><span>${esc(s.label.replace(/\s*\(.*\)\s*/,''))}</span><select data-s="${s.id}">${
+        s.choices.map(c=>opt(c.v,c.name,String(S[s.id])===String(c.v))).join('')}</select></label>`).join('');
     $('homeRecords').innerHTML=bestTable();
     $('themeGrid').innerHTML=Object.entries(C.themes).map(([k,t])=>`<button class="tcard${k===S.theme?' on':''}" data-k="${k}"><span class="tn">${esc(t.label)}</span><span class="tstrip" style="background:${t.sw[0]}">${
       t.sw.slice(1,6).map(c=>c.startsWith('#')?`<i style="background:${c}"></i>`:`<i>${c}</i>`).join('')}</span></button>`).join('');
@@ -799,21 +865,18 @@ FG.solo=function(C){
     $('roster').innerHTML=ps.map(p=>{const st=statsFor(p.id);
       return`<li><input data-id="${p.id}" value="${esc(p.name)}" maxlength="14" aria-label="Player name"><span class="rec">${TIME?st.wins+' solved':st.best==null?'–':'Best '+fmt(st.best)}</span>
         <button class="del${delArmed===p.id?' armed':''}" data-del="${p.id}" aria-label="Remove ${esc(p.name)}">${delArmed===p.id?'Remove?':'✕'}</button></li>`;}).join('');
-    $('newsList').innerHTML=FG.newsHTML(C.changelog);
-    const fresh=S.seenVersion&&S.seenVersion!==C.version;$('newsTag').textContent=fresh?'New':'v'+C.version;$('newsTag').classList.toggle('new',!!fresh);
     const live=S.game&&!S.game.over&&S.game.started;
     $('startBtn').textContent=live?'Start new game':'Start playing';$('backBtn').hidden=!live;
   }
-  function openHome(){app.pause();delArmed=null;renderHome();FG.show('homeOv');
-    if(S.seenVersion!==C.version){if(S.seenVersion)$('newsBox').open=true;S.seenVersion=C.version;save();}}
+  function openHome(){app.pause();delArmed=null;renderHome();FG.show('homeOv');if(S.seenVersion!==C.version){S.seenVersion=C.version;save();}}
   app.openHome=openHome;
-  $('playerSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.player=b.dataset.p;save();renderHome();});
-  $('settingsBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('[data-s]').dataset.s,s=C.settings.find(x=>x.id===id);
-    const c=s.choices.find(x=>String(x.v)===b.dataset.v);S[id]=c.v;save();renderHome();if(C.onSettings)C.onSettings(id);});
+  $('settingsBox').addEventListener('change',e=>{const sel=e.target.closest('select[data-s]');if(!sel)return;const id=sel.dataset.s;
+    if(id==='player'){S.player=sel.value;save();renderHome();return;}
+    const s=C.settings.find(x=>x.id===id),c=s.choices.find(x=>String(x.v)===sel.value);S[id]=c.v;save();renderHome();if(C.onSettings)C.onSettings(id);});
   $('themeGrid').addEventListener('click',e=>{const b=e.target.closest('.tcard');if(!b)return;S.theme=b.dataset.k;save();renderHome();if(C.onTheme)C.onTheme();});
   document.querySelectorAll('[data-t]').forEach(i=>i.addEventListener('change',()=>{S[i.dataset.t]=i.checked;save();if(i.dataset.t==='sound'&&S.sound)FG.sound.sfx.move();if(C.onSettings)C.onSettings(i.dataset.t);}));
   $('roster').addEventListener('input',e=>{const id=e.target.dataset.id;if(!id)return;FG.renamePlayer(id,e.target.value);
-    $('playerSeg').querySelectorAll('button').forEach(b=>{if(b.dataset.p===id)b.textContent=e.target.value||'Player';});});
+    const o=document.querySelector(`#settingsBox select[data-s=player] option[value="${id}"]`);if(o)o.textContent=e.target.value||'Player';});
   $('roster').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
     if(FG.players().length<=2){b.textContent='Need 2';setTimeout(renderHome,1200);return;}
     if(delArmed!==id){delArmed=id;renderHome();return;}FG.removePlayer(id);delArmed=null;save();renderHome();});
@@ -823,6 +886,7 @@ FG.solo=function(C){
   $('backBtn').onclick=()=>{FG.hide('homeOv');app.resume();};
   $('menuBtn').onclick=openHome;
   if(location.protocol.startsWith('http'))$('hubLink').hidden=false;
+  FG.compactHome();
   setInterval(syncPause,300);
   return app;
 };
@@ -843,8 +907,8 @@ const THEMES=[
 const HEROES=[{v:'sunny',name:'Sunny',small:'Yellow skater',c:'#ffb300',skin:'#f3c99f',hair:'#5a3825',wheel:'#ff5a8a'},{v:'blaze',name:'Blaze',small:'Red skater',c:'#e53935',skin:'#e8b48a',hair:'#2b1b12',wheel:'#ffd23f'},{v:'aqua',name:'Aqua',small:'Blue skater',c:'#1e88e5',skin:'#9a6440',hair:'#1a120c',wheel:'#7cff6b'},{v:'mint',name:'Mint',small:'Green skater',c:'#2bb673',skin:'#f6d3b3',hair:'#c9862f',wheel:'#4fd8ff'}];
 const POWERS={magnet:{e:'🧲',name:'Magnet',t:10000},shield:{e:'🛡️',name:'Shield',t:0},double:{e:'✖️2',name:'Double coins',t:12000},rocket:{e:'🚀',name:'Rocket',t:7000},boots:{e:'👟',name:'Super jump',t:12000}};
 const app=FG.solo({
-  key:'family-runner-v1',version:'1.4',name:'Rocket Run',
-  changelog:[{v:'1.4',date:'13 Dec 2026',items:['⚡ Lighter: simpler light on the scenery and fewer pixels, so it runs smoother.']},
+  key:'family-runner-v1',version:'1.4.1',name:'Rocket Run',
+  changelog:[{v:'1.4.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.4',date:'13 Dec 2026',items:['⚡ Lighter: simpler light on the scenery and fewer pixels, so it runs smoother.']},
     {v:'1.3',date:'13 Dec 2026',items:['🛹 New runners: skater kids on skateboards, with real body proportions. They crouch, push with one foot, ollie over things, sometimes do a kickflip, and lean when they change lanes.','✨ New modern look like Turbo GP and Captain Boots: soft light, a real sky with clouds, shiny coins, and the camera is a bit closer.']},
     {v:'1.2',date:'3 Dec 2026',items:['🎮 The arrow pad is now just two big buttons, ◀ and ▶, so changing lanes never makes you jump or slide by mistake. A jumps and B slides.']},
     {v:'1.1',date:'3 Dec 2026',items:['🤖 New runners: a cartoon robot that really runs, jumps, slides and falls (four colours to pick). Robot model by Tomás Laulhé (Quaternius), CC0.','⬅️➡️ Left and right fixed: swiping left now moves you to the left.','☁️ Clouds in the sky.']},

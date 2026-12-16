@@ -1,5 +1,16 @@
 # Changelog
 
+## 16 Dec 2026 (simpler home screens in every game)
+- Every game's home screen now fits on one phone screen:
+  - The header is a small band with the title; the long description is gone.
+  - Options are drop-down lists with names only, one per row: player, game mode, rivals, track, car, and so on. Setting labels lose their notes in brackets, and choices lose their small descriptions.
+  - High scores, style/settings, players, rules and how to play open as sheets from a row of buttons under the main card. "Clear all results" moved into the high-scores sheet (into the Records panel in Family Chess).
+  - The help lines under "Who plays" are hidden.
+  - The two-player games (chess, checkers, four in a row) keep their side-by-side player tiles on phones.
+- The version history is no longer shown in the games. The build writes each game's history to `<game>/CHANGELOG.md`, so it can be read on GitHub.
+- The shared code is in `_src/shared/home.js` and `home.css`. Family Chess includes these files too.
+- All games: patch version bump with a changelog line.
+
 ## 14 Dec 2026 (Captain Boots 4.1.1; Turbo GP 3.9)
 - **Captain Boots 4.1.1:** holding forward in the air (jumping or gliding) added 5 tiles/s of speed every second, because the air speed limit slowed him less than the air acceleration pushed him. In a test with Run held and repeated jumps he reached 19.9 tiles/s. Holding a direction can no longer push him past his top speed (5.2 walk, 8.4 run); only springs and cannons can, and he slows back down after those.
 - **Turbo GP 3.9:**

@@ -1,0 +1,26 @@
+/* compact home screen: shared by every game, including Family Chess */
+.hero{padding:12px 16px;border-radius:18px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 12px}
+.hero h1{margin:0;font-size:clamp(1.6rem,6vw,2.3rem);line-height:1}
+.hero p{display:none}
+.heroArt{gap:2px;font-size:clamp(22px,5.5vw,30px)}
+.hubLink{grid-column:1/-1;justify-self:start;margin:0}
+.homepanel{gap:10px}
+.startrow{display:flex;gap:8px;margin-top:14px}.startrow>*{flex:1;min-width:0}.startrow>.xl{flex:1.5}
+@media (max-width:480px){.vs{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.vs .swap{width:36px;height:36px;font-size:1.1rem;transform:none;justify-self:auto}.ptile{padding:8px;gap:6px}.ptile select{font-size:1rem;padding:9px 6px}}
+.heroArt span:nth-child(n+4){display:none}
+.homepanel>#newsBox,.homepanel>.hcard.sheeted{display:none}
+.matchcard p.hint:not(#matchHint){display:none}
+.matchcard>.htitle{margin-bottom:10px}
+/* options as rows: label on the left, drop-down list on the right */
+.orows{display:grid;gap:8px}
+.orow{display:grid;grid-template-columns:minmax(5.5em,32%) minmax(0,1fr);align-items:center;gap:10px}
+.orow>span{font:800 1rem var(--f-head)}
+.orow select,.ptile select,.seats select{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:100%;min-width:0;font:800 1.02rem var(--f-head);padding:11px 34px 11px 12px;border-radius:12px;border:2px solid var(--line);color:var(--ink);
+  background:var(--surface2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a93a6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px;text-overflow:ellipsis}
+/* the other cards open as sheets from this row */
+.hchips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.hchip{border:0;border-radius:14px;background:var(--surface);box-shadow:0 1px 0 var(--line);padding:8px 4px;display:grid;justify-items:center;gap:2px;font:800 .78rem var(--f-body);color:var(--ink);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hchip .hci{font-size:1.3rem;line-height:1.2;font-family:var(--f-emoji)}
+.sheet .hcard{box-shadow:none;padding:0;background:none}
+.sheet details.hcard>summary{pointer-events:none}.sheet details.hcard>summary::after{display:none}
+.ptile select,.seats select{padding-right:28px;background-position:right 9px center}
