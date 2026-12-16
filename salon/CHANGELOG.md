@@ -1,5 +1,11 @@
 # Beauty Salon version history
 
+## Version 1.4 (16 Dec 2026)
+- ✂️ A new layer to style: the hair on top of the head can be cut, grown, curled, combed and dyed (spiky on Omar).
+- 💁 Long hair falls in different ways: layered, flipped out, curled in like a bob, or in big waves. Two new customers: Nina and Yara.
+- 💄 Lipstick colours the lips around the mouth, not the inside.
+- ✨ Eyebrows, lashes, a tool tray, glowing mirror lights and a photo flash with a frame when she is finished.
+
 ## Version 1.3 (16 Dec 2026)
 - 👗 A nicer cape with round shoulders, a frilly collar and soft folds; hair is drawn as one soft mass instead of separate stripes.
 - ← The game screen has one Back button: it takes you to this game's home screen (← All games there is the way out).

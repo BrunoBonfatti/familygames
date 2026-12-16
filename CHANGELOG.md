@@ -1,5 +1,12 @@
 # Changelog
 
+## 16 Dec 2026 (Beauty Salon 1.4)
+- **A new layer to cut:** the top of the head has its own locks (9). They can be cut, grown, curled, combed and dyed like the rest. Most lie over the crown; Omar's stand up as spikes. A small crown piece joins the two sides of the hair, so there is no gap at the top.
+- **Long hair falls differently by customer** (`side`): hang (as before), layered (short at the front, long at the back: Lia), flip (ends turn out: Nina), inward (bob ends curl in: Mei), waves (big S waves: Ruby, Yara). Pigtails, pony and buns are unchanged.
+- **New customers:** Nina and Yara. Omar is now short with a spiky top.
+- **Lipstick** colours the lips around the mouth: a lip ring around the open smile (the inside stays dark with a tongue), a shaped upper and lower lip on the closed smile, and a ring on the "o" mouth.
+- **Looks:** eyebrows in the hair colour, lashes for the girls, a soft shadow under the hairline, a nose shine; the tools and colours sit on a soft tray; glowing mirror bulbs, a skirting panel and buttons on the chair; a camera flash and a photo frame with stars when she presses ✅.
+
 ## 16 Dec 2026 (Back button; Dance Party 1.2; Beauty Salon 1.3)
 - **All games:** the game screen has one **Back** button (← arrow) that opens the game's home screen. Home and Exit are gone from the game screen. "← All games" on the home screen is the way out.
 - **Dance Party 1.2:**
