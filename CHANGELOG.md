@@ -1,5 +1,14 @@
 # Changelog
 
+## 16 Dec 2026 (Star Quest 1.2.1)
+- **Arthur redrawn:**
+  - Standing still, he holds the blaster up across his chest. Before, it pointed straight forward at hip height.
+  - Arm poses are set apart for standing, running, jumping, falling and rocket flying. The blaster now follows the angle of the forearm; before, aiming up pointed it the wrong way.
+  - Rounder boots with coloured soles, knee pads, a belt with a gold buckle, a chest panel with lights and a jetpack with two thrusters.
+  - In the helmet: eyebrows, an ear, a worried mouth when hurt, a thicker glass rim with two shines, and an antenna with a blinking light.
+  - The blaster has a coloured stripe and shows the Triple Shot lights.
+  - A small squash when he lands.
+
 ## 16 Dec 2026 (Star Quest 1.2)
 - **Bug: no second jump coming up into a boss room.**
   - Cause: when Arthur jumped up through the floor hole, the boss or area talk opened in mid-air. The next A press only closed the talk, and when the game went on the jump was cut, so he fell back down.

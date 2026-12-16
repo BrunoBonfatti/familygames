@@ -1,5 +1,8 @@
 # Star Quest version history
 
+## Version 1.2.1 (16 Dec 2026)
+- 👨‍🚀 A nicer Arthur: at rest he holds his blaster up across his chest, and he has rounder boots, knee pads, a belt, a chest panel, eyebrows, a helmet antenna and a little bounce when he lands.
+
 ## Version 1.2 (16 Dec 2026)
 - 🎨 Nine parts of the ship with five rooms each, and every room has its own picture: Ship Halls, Command Center, Science Labs, Star Garden, Engine Room, Cryo Deck, Cargo Hold, Damaged Deck and the Alien Hive.
 - 🦘 Coming up into a boss room, the talk now waits until you land, and you get a little lift through the floor, so your jump is never cut.

@@ -43,8 +43,8 @@
 const {$}=FG;
 /* ======================= the app: Home screen, settings, records ======================= */
 const app=FG.solo({
-  key:'family-starquest-v1',version:'1.2',name:'Star Quest',
-  changelog:[{v:'1.2',date:'16 Dec 2026',items:['🎨 Nine parts of the ship with five rooms each, and every room has its own picture: Ship Halls, Command Center, Science Labs, Star Garden, Engine Room, Cryo Deck, Cargo Hold, Damaged Deck and the Alien Hive.','🦘 Coming up into a boss room, the talk now waits until you land, and you get a little lift through the floor, so your jump is never cut.']},{v:'1.1',date:'16 Dec 2026',items:['🗺️ The ship is twice as big: 44 rooms. New areas: the Cryo Deck, the Cargo Bay, the Comms Tower and the Alien Hive.','📖 A story: Pip the helper robot, six crew members to rescue, and the Meteor Queen behind it all.','🔱 New gear: Triple Shot (opens green doors), 🪝 Grappling Hook (rings and shutters) and 🥽 X-Ray Visor (invisible walls and secret rooms). Two new bosses.','💥 Robots explode and disappear when you beat them, and they only come back when you save.']},{v:'1.0.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'1.0.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.0',date:'13 Dec 2026',items:['🚀 First version: Arthur explores a starship of 21 rooms in six areas, finds the Double Jump, Dash, Super Blaster and Rocket Boots, beats three bosses and saves the ship. Gentle: no lives, you go back to the last save station.']}],
+  key:'family-starquest-v1',version:'1.2.1',name:'Star Quest',
+  changelog:[{v:'1.2.1',date:'16 Dec 2026',items:['👨‍🚀 A nicer Arthur: at rest he holds his blaster up across his chest, and he has rounder boots, knee pads, a belt, a chest panel, eyebrows, a helmet antenna and a little bounce when he lands.']},{v:'1.2',date:'16 Dec 2026',items:['🎨 Nine parts of the ship with five rooms each, and every room has its own picture: Ship Halls, Command Center, Science Labs, Star Garden, Engine Room, Cryo Deck, Cargo Hold, Damaged Deck and the Alien Hive.','🦘 Coming up into a boss room, the talk now waits until you land, and you get a little lift through the floor, so your jump is never cut.']},{v:'1.1',date:'16 Dec 2026',items:['🗺️ The ship is twice as big: 44 rooms. New areas: the Cryo Deck, the Cargo Bay, the Comms Tower and the Alien Hive.','📖 A story: Pip the helper robot, six crew members to rescue, and the Meteor Queen behind it all.','🔱 New gear: Triple Shot (opens green doors), 🪝 Grappling Hook (rings and shutters) and 🥽 X-Ray Visor (invisible walls and secret rooms). Two new bosses.','💥 Robots explode and disappear when you beat them, and they only come back when you save.']},{v:'1.0.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'1.0.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.0',date:'13 Dec 2026',items:['🚀 First version: Arthur explores a starship of 21 rooms in six areas, finds the Double Jump, Dash, Super Blaster and Rocket Boots, beats three bosses and saves the ship. Gentle: no lives, you go back to the last save station.']}],
   heroBg:'linear-gradient(135deg,#0b1030 0%,#2f3f8f 55%,#3ddcff 100%)',heroArt:['👦','🚀','⭐','🤖','🪐'],
   blurb:'A meteor storm hit the starship and a strange meteor made the robots silly. With Pip the helper robot, Captain Arthur explores the ship, finds new gear, rescues the crew and stops the Meteor Queen.',
   themes:{std:{label:'Standard',sw:['#0b1030','#2f7de1','#3ddcff','#ffd23f','#ff4d6d','#ffffff']}},
@@ -655,48 +655,69 @@ function drawBack(x,A,v,which,seed){const th=A.key,LW2=.06;
 const SUITS={blue:['#2f7de1','#1b4f9c'],red:['#e53935','#9c1d22'],green:['#2bb673','#17784a'],orange:['#ff8a1e','#b35a00']};
 const HAIRS={brown:'#5a3825',black:'#1d140e',blond:'#e0b040',red:'#b0482a'};
 const SKINS={light:'#f6d3b3',warm:'#eab78c',tan:'#c98d5c',dark:'#8a5a3a'};
-const hs={ph:0,t:0,L:[0,0],K:[.1,.1],A:[0,0],E:[.4,.4],lean:0,bob:0,blink:3};
+const hs={ph:0,t:0,L:[0,0],K:[.1,.1],A:[0,.35],E:[.3,2.1],lean:0,bob:0,blink:3,sq:1};
+/* poses: L hip, K knee bend, A shoulder, E elbow (radians; 0 = straight down, PI/2 = forward, PI = up).
+   Arm 1 holds the blaster: at rest it is held up across the chest, never pointing forward at the hips. */
 function animHero(s){const c=hs;c.t+=s;const sp=Math.abs(P.vx),ground=P.ground,vy=P.vy,sw=Math.min(1,sp/6),k=Math.min(1,s*16);c.ph+=sp*s/(1+sp*.18)*Math.PI*2;
-  let L=[0,0],K=[.1,.1],A=[.1,-.1],E=[.3,.3],lean=0,bob=0;
-  if(P.dashT>0){L=[.9,-.7];K=[.6,.3];A=[-1.2,1.5];E=[.2,.2];lean=.35;}
-  else if(ground&&sp>.3){const amp=.35+.5*sw;for(let i=0;i<2;i++){const q=c.ph+i*Math.PI;L[i]=Math.sin(q)*amp;K[i]=.15+Math.max(0,Math.cos(q))*(.5+.8*sw);A[i]=-Math.sin(q)*(.3+.5*sw);E[i]=.5+.4*sw;}bob=(.5-.5*Math.cos(c.ph*2))*.04*sw;lean=.06*sw;}
-  else if(ground){const br=Math.sin(c.t*2.2);L=[.05,-.05];K=[.08,.08];A=[.05+br*.03,.1];E=[.3,.35];bob=br*.006;}
-  else if(P.rocketing){L=[.15,-.15];K=[.3,.3];A=[2.5,2.3];E=[.2,.2];}
-  else if(vy<-3){L=[1,-.2];K=[1.3,.3];A=[2.2,-.5];E=[.5,.4];}
-  else{L=[.6,.2];K=[1.1,.8];A=[1.6,1.2];E=[.7,.6];}
+  let L=[0,0],K=[.1,.1],A=[.15,.35],E=[.45,2.1],lean=0,bob=0;
+  if(P.dashT>0){L=[.9,-.7];K=[.6,.3];A=[-1.1,1.5];E=[-.6,1.6];lean=.35;}
+  else if(ground&&sp>.3){const amp=.35+.5*sw;for(let i=0;i<2;i++){const q=c.ph+i*Math.PI;L[i]=Math.sin(q)*amp;K[i]=.15+Math.max(0,Math.cos(q))*(.5+.8*sw);}
+    A[0]=-Math.sin(c.ph)*(.35+.55*sw);E[0]=A[0]+.5+.4*sw;A[1]=.55+Math.sin(c.ph)*.12;E[1]=1.95;bob=(.5-.5*Math.cos(c.ph*2))*.045*sw;lean=.07*sw;}
+  else if(ground){const br=Math.sin(c.t*2.2);L=[.06,-.06];K=[.08,.08];A=[.12+br*.03,.32+br*.02];E=[.45,2.1];bob=br*.008;}
+  else if(P.rocketing){L=[.2,-.15];K=[.35,.3];A=[2.3,.8];E=[2.6,2];}
+  else if(vy<-3){L=[1,-.25];K=[1.3,.35];A=[2.4,1.1];E=[2.7,2.2];}
+  else{L=[.55,.15];K=[1,.7];A=[1.5,1.3];E=[1.9,2.3];}
   const e=(a,b)=>a+(b-a)*k;for(let i=0;i<2;i++){c.L[i]=e(c.L[i],L[i]);c.K[i]=e(c.K[i],K[i]);c.A[i]=e(c.A[i],A[i]);c.E[i]=e(c.E[i],E[i]);}c.lean=e(c.lean,lean);c.bob=e(c.bob,bob);
+  // a little squash on landing
+  if(ground&&!c.wasG&&c.lastVy>6)c.sq=.86;c.sq+=(1-c.sq)*Math.min(1,s*10);c.wasG=ground;c.lastVy=vy;
   c.blink-=s;if(c.blink<0)c.blink=2+Math.random()*3;}
 function drawHero(x,y,face){const c=hs,g=S.game,[suit,suitD]=SUITS[S.suit]||SUITS.blue,hair=HAIRS[S.hair]||HAIRS.brown,skin=SKINS[S.skin]||SKINS.light;
-  at(x,y,1,face);if(c.lean){ctx.translate(0,.05);ctx.rotate(-c.lean);ctx.translate(0,-.05);}
-  const bob=c.bob,hip=[0,.5+bob],sh=[.02,.98+bob];
-  const leg=(i,dark)=>{const L=c.L[i],K=c.K[i],o=i?.04:-.04,kx=hip[0]+o+Math.sin(L)*.24,ky=hip[1]-Math.cos(L)*.24,a2=L-K,ax=kx+Math.sin(a2)*.24,ay=ky-Math.cos(a2)*.24;
-    limb([hip[0]+o,hip[1],kx,ky,ax,ay],.15,dark?shade('#e8eef6',.82):'#e8eef6',LW*.8);ctx.save();ctx.translate(ax,ay);ctx.rotate(a2*.4);box(-.08,-.1,.24,.13,.05,dark?suitD:suit,LW*.8);ctx.restore();};
-  const arm=(i,dark)=>{const A=c.A[i],E=c.E[i],up=P.aimUp&&i===1;let a1=up?2.9:i===1&&P.shootCD>-.4?1.45:A,a2=up?3.05:i===1&&P.shootCD>-.4?1.55:A+E;
-    const ex=sh[0]+Math.sin(a1)*.2,ey=sh[1]-Math.cos(a1)*.2,hx=ex+Math.sin(a2)*.18,hy=ey-Math.cos(a2)*.18;
-    if(i===1){// the blaster
-      ctx.save();ctx.translate(hx,hy);ctx.rotate(Math.PI/2-a2);const rc=P.recoil*.06;box(-.1-rc,-.07,.42,.16,.06,'#ffffff',LW*.7);box(.24-rc,-.05,.1,.12,.03,g.gear.super?'#ff8a3d':'#3ddcff',LW*.5);box(-.02-rc,-.17,.1,.12,.03,suitD,LW*.5);ctx.restore();}
-    limb([sh[0],sh[1],ex,ey,hx,hy],.13,dark?shade('#e8eef6',.82):'#e8eef6',LW*.8);blob(hx,hy,.075,.075,dark?suitD:suit,LW*.7);};
-  // jetpack
-  box(-.36,.62+bob,.2,.42,.07,'#c9d1dc',LW*.8);box(-.33,.95+bob,.14,.1,.03,suit,0);
-  if(P.rocketing||P.dashT>0){for(let k=0;k<2;k++){const fl=.25+Math.random()*.25;poly([-.33,.6+bob,-.26,.6-fl+bob,-.19,.6+bob],k?'#fff3b0':'#ff8a1e',0);}}
+  const WHITE='#eef3f9',WD='#c9d3e0';
+  at(x,y,1,face);ctx.scale(1/Math.sqrt(c.sq),c.sq);if(c.lean){ctx.translate(0,.05);ctx.rotate(-c.lean);ctx.translate(0,-.05);}
+  const bob=c.bob,hip=[0,.5+bob],sh=[.03,.95+bob];
+  const leg=(i,back)=>{const L=c.L[i],K=c.K[i],o=i?.05:-.05,kx=hip[0]+o+Math.sin(L)*.22,ky=hip[1]-Math.cos(L)*.22,a2=L-K,ax=kx+Math.sin(a2)*.22,ay=ky-Math.cos(a2)*.22;
+    limb([hip[0]+o,hip[1],kx,ky,ax,ay],.17,back?WD:WHITE,LW*.8);blob(kx,ky,.075,.065,back?suitD:suit,LW*.5);
+    // boot: rounded, with a thick sole
+    ctx.save();ctx.translate(ax,ay);ctx.rotate(a2*.35);box(-.11,-.08,.3,.17,.08,back?WD:WHITE,LW*.8);box(-.12,-.11,.32,.07,.03,back?suitD:suit,LW*.6);ctx.restore();};
+  const blaster=(hx,hy,ang)=>{ctx.save();ctx.translate(hx,hy);ctx.rotate(ang);const rc=P.recoil*.06;
+    box(-.12-rc,-.08,.36,.17,.07,'#ffffff',LW*.7);box(-.02-rc,-.03,.2,.06,.02,suit,0);box(.22-rc,-.055,.12,.11,.03,'#5f6b78',LW*.5);
+    blob(.35-rc,0,.045,.045,g.gear.super?'#ff8a3d':'#3ddcff',0);if(g.gear.tri)for(const q of [-.06,.06])blob(.32-rc,q,.025,.025,'#3ddc6b',0);
+    box(-.06-rc,-.2,.1,.14,.03,suitD,LW*.5);ctx.restore();};
+  const arm=(i,back)=>{let A=c.A[i],E=c.E[i];
+    if(i===1){if(P.aimUp){A=2.75;E=3.1;}else if(P.shootCD>-.4&&P.dashT<=0){A=1.4;E=1.57;}}
+    const ex=sh[0]+Math.sin(A)*.19,ey=sh[1]-Math.cos(A)*.19,hx=ex+Math.sin(E)*.17,hy=ey-Math.cos(E)*.17;
+    if(i===1)blaster(hx,hy,E-Math.PI/2);
+    limb([sh[0],sh[1],ex,ey,hx,hy],.14,back?WD:WHITE,LW*.8);blob(hx,hy,.075,.075,back?suitD:suit,LW*.7);};
+  // jetpack with two little thrusters
+  box(-.4,.56+bob,.22,.46,.08,'#c9d1dc',LW*.8);box(-.37,.9+bob,.16,.07,.03,suit,0);blob(-.29,.68+bob,.035,.035,Math.floor(c.t*2)%2?'#3ddc6b':'#1d7a3a',0);
+  for(const q of [-.36,-.24])box(q,.5+bob,.08,.08,.02,'#5f6b78',LW*.5);
+  if(P.rocketing||P.dashT>0){for(let k=0;k<2;k++){const fl=.25+Math.random()*.25;poly([-.36,.5+bob,-.29,.5-fl+bob,-.22,.5+bob],k?'#fff3b0':'#ff8a1e',0);}}
   leg(0,true);arm(0,true);
-  // body: suit with a stripe and a star badge
-  box(-.22,.48+bob,.44,.56,.16,'#e8eef6',LW);ctx.fillStyle=suit;ctx.fillRect(-.21,.66+bob,.42,.12);star5(.1,.88+bob,.07,'#ffd23f',0);
+  // body: a round suit with a belt and a chest panel
+  box(-.23,.44+bob,.48,.62,.2,WHITE,LW);ctx.fillStyle=WD;ctx.fillRect(-.2,.47+bob,.06,.5);
+  box(-.23,.52+bob,.48,.09,.03,'#3a3f52',0);box(.0,.51+bob,.1,.11,.03,'#ffd23f',LW*.4);
+  box(-.02,.7+bob,.22,.17,.04,suit,LW*.6);for(let k=0;k<3;k++)blob(.03+k*.06,.79+bob,.022,.022,['#ff5a7a','#ffd23f','#3ddc6b'][k],0);
   leg(1,false);
-  // head inside the glass bubble
-  const hy=1.28+bob;blob(.03,hy,.22,.22,skin,LW*.8);
-  // hair: a fringe on top and at the back
-  ctx.save();ctx.beginPath();ctx.ellipse(.03,hy,.22,.22,0,0,7);ctx.clip();ctx.fillStyle=hair;ctx.beginPath();ctx.ellipse(-.02,hy+.16,.27,.12,-.15,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(-.17,hy+.03,.09,.17,0,0,7);ctx.fill();ctx.restore();
-  for(const [a,r] of [[-.1,.1],[.04,.15],[.15,.1]])blob(a,hy+.19+r*.2,.08,.055,hair,0);
-  // face: big friendly eyes, rosy cheek and a smile
-  const bl=c.blink<.12?.15:1;for(const ex of [.06,.17]){ctx.save();ctx.translate(ex,hy+.02);ctx.scale(1,bl);blob(0,0,.036,.05,'#1d140e',0);blob(.012,.018,.014,.014,'#ffffff',0);ctx.restore();}
-  blob(.2,hy-.06,.035,.022,'#ff9a9a',0);
-  ctx.beginPath();ctx.arc(.12,hy-.06,.055,Math.PI*1.15,Math.PI*1.85,false);ctx.lineWidth=.028;ctx.strokeStyle=INK;ctx.stroke();
-  // glass helmet
-  ctx.beginPath();ctx.arc(.02,hy,.31,0,7);ctx.fillStyle='rgba(190,235,255,.22)';ctx.fill();ctx.lineWidth=LW;ctx.strokeStyle=INK;ctx.stroke();
-  ctx.beginPath();ctx.arc(.02,hy,.25,Math.PI*.55,Math.PI*.95);ctx.lineWidth=.05;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.stroke();
-  box(-.2,hy-.33,.44,.08,.04,suit,LW*.7);
-  if(g.gear.visor){box(.02,hy-.02,.27,.11,.05,'rgba(197,139,255,.75)',LW*.6);ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(.06,hy+.04,.06,.03);}
+  // collar, then the head in a big glass helmet
+  box(-.2,1.0+bob,.44,.09,.04,suit,LW*.7);
+  const hy=1.3+bob;blob(.04,hy,.215,.215,skin,LW*.8);
+  ctx.save();ctx.beginPath();ctx.ellipse(.04,hy,.215,.215,0,0,7);ctx.clip();ctx.fillStyle=hair;
+  ctx.beginPath();ctx.ellipse(-.02,hy+.15,.27,.13,-.1,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(-.16,hy+.02,.09,.18,0,0,7);ctx.fill();ctx.restore();
+  for(const [a,r] of [[-.1,.1],[.03,.15],[.14,.11],[.22,.06]])blob(a,hy+.18+r*.2,.075,.05,hair,0);
+  blob(-.13,hy-.01,.04,.06,shade(skin,.9),0);// ear
+  // face: big friendly eyes with eyebrows, rosy cheek and a smile
+  const bl=c.blink<.12?.15:1,look=P.aimUp?.02:0;for(const ex of [.08,.19]){ctx.save();ctx.translate(ex,hy+.03+look);ctx.scale(1,bl);blob(0,0,.04,.055,'#1d140e',0);blob(.014,.02,.016,.016,'#ffffff',0);ctx.restore();
+    ctx.beginPath();ctx.moveTo(ex-.04,hy+.11);ctx.quadraticCurveTo(ex,hy+.135,ex+.04,hy+.11);ctx.lineWidth=.022;ctx.strokeStyle=shade(hair,.8);ctx.stroke();}
+  blob(.22,hy-.06,.04,.025,'#ff9a9a',0);
+  const hurt=P.hurt>0;ctx.beginPath();if(hurt){ctx.ellipse(.14,hy-.09,.03,.035,0,0,7);ctx.fillStyle='#5a1030';ctx.fill();}else{ctx.arc(.14,hy-.05,.06,Math.PI*1.15,Math.PI*1.85,false);ctx.lineWidth=.028;ctx.strokeStyle=INK;ctx.stroke();}
+  // glass helmet with a thick rim, a soft tint, shines and a little antenna
+  const gl=ctx.createRadialGradient(.12,hy+.1,.05,.03,hy,.33);gl.addColorStop(0,'rgba(220,245,255,.05)');gl.addColorStop(1,'rgba(150,215,255,.32)');
+  ctx.beginPath();ctx.arc(.03,hy,.32,0,7);ctx.fillStyle=gl;ctx.fill();ctx.lineWidth=LW*1.1;ctx.strokeStyle=INK;ctx.stroke();
+  ctx.beginPath();ctx.arc(.03,hy,.26,Math.PI*.55,Math.PI*.95);ctx.lineWidth=.055;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.stroke();
+  ctx.beginPath();ctx.arc(.03,hy,.26,Math.PI*1.65,Math.PI*1.78);ctx.lineWidth=.04;ctx.strokeStyle='rgba(255,255,255,.6)';ctx.stroke();
+  limb([-.08,hy+.3,-.12,hy+.44],.025,'#c9d1dc',LW*.4);blob(-.12,hy+.46,.04,.04,Math.floor(c.t*1.5)%2?'#ff5a7a':suit,LW*.4);
+  box(-.21,hy-.36,.48,.09,.04,suit,LW*.7);
+  if(g.gear.visor){box(.03,hy-.0,.27,.11,.05,'rgba(197,139,255,.75)',LW*.6);ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(.07,hy+.06,.06,.03);}
   arm(1,false);}
 /* ---------- robots, creatures and bosses ---------- */
 function eyes(x1,x2,y,r){for(const ex of [x1,x2]){blob(ex,y,r,r*1.1,'#ffffff',LW*.6);blob(ex+r*.3,y-r*.05,r*.5,r*.6,'#111111',0);blob(ex+r*.45,y+r*.3,r*.18,r*.18,'#ffffff',0);}}
