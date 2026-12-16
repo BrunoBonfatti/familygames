@@ -1,5 +1,29 @@
 # Changelog
 
+## 16 Dec 2026 (Star Quest 1.1)
+- **Twice the ship:** 44 rooms on an 8 × 7 grid (was 21 on 6 × 5). The old rooms keep their places, so saves still work. Four new areas, each with its own scenery and robots:
+  - **Cryo Deck:** icicles and frozen pods; sliding penguin bots.
+  - **Cargo Bay:** crates and hook rings.
+  - **Comms Tower:** radar dishes.
+  - **Alien Hive:** goo bubbles and vines; slimes.
+- **Story:**
+  - Pip, a little helper robot, flies behind Arthur and talks in a talk box. The game waits while it is open; tap or press A to go on, and the text types itself out.
+  - Story parts: an intro, a line for each new area, and boss intros.
+  - Six crew members wait with a "HELP!" bubble, each with a hint (Doctor Kim is frozen in ice). Touch one to beam them to safety. The map shows 🆘 rooms, and the final result counts the crew saved.
+  - The Robo Captain was being controlled by the meteor. He now gives the X-Ray Visor. The last boss is the **Meteor Queen** in the Hive, who drops meteors (with a red warning on the floor) and shoots spreads.
+- **New gear and locks:**
+  - 🔱 **Triple Shot** (prize of the new **Frost Crab** boss, who throws ice and charges): three shots at once, and it opens green doors.
+  - 🪝 **Grappling Hook** (Cargo Bay): a yellow target shows on the nearest ring or shutter in reach, and the C button changes from Dash to Hook. Hook a ring to be pulled up to it (A lets go with a hop), or hook a shutter to pull it open. H on a keyboard.
+  - 🥽 **X-Ray Visor**: invisible walls (solid, with only a faint sparkle) show up and break with a shot. Fake walls hide secret rooms with star chips; the visor makes them glow.
+- **Robots:**
+  - A beaten robot explodes (flash, shock ring, flying parts, smoke and a small shake) and is gone. Before, it stayed on screen pale and frozen, because its hit timer never ran out.
+  - Beaten robots stay gone until you touch a save station.
+  - Bosses shake, flash and blow up in a chain of explosions.
+- **Fixes:**
+  - Standing on a ledge with your head in the ceiling no longer slides you sideways.
+  - Shafts with a door in the ceiling have their top ledge one tile lower.
+  - Hearts wrap to two rows when there are more than six.
+
 ## 16 Dec 2026 (Beauty Salon 1.4)
 - **A new layer to cut:** the top of the head has its own locks (9). They can be cut, grown, curled, combed and dyed like the rest. Most lie over the crown; Omar's stand up as spikes. A small crown piece joins the two sides of the hair, so there is no gap at the top.
 - **Long hair falls differently by customer** (`side`): hang (as before), layered (short at the front, long at the back: Lia), flip (ends turn out: Nina), inward (bob ends curl in: Mei), waves (big S waves: Ruby, Yara). Pigtails, pony and buns are unchanged.

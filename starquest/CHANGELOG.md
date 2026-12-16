@@ -1,5 +1,11 @@
 # Star Quest version history
 
+## Version 1.1 (16 Dec 2026)
+- 🗺️ The ship is twice as big: 44 rooms. New areas: the Cryo Deck, the Cargo Bay, the Comms Tower and the Alien Hive.
+- 📖 A story: Pip the helper robot, six crew members to rescue, and the Meteor Queen behind it all.
+- 🔱 New gear: Triple Shot (opens green doors), 🪝 Grappling Hook (rings and shutters) and 🥽 X-Ray Visor (invisible walls and secret rooms). Two new bosses.
+- 💥 Robots explode and disappear when you beat them, and they only come back when you save.
+
 ## Version 1.0.2 (16 Dec 2026)
 - ← The game screen has one Back button: it takes you to this game's home screen (← All games there is the way out).
 
