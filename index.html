@@ -523,7 +523,7 @@ const FG=(function(){
       if(e.target.closest&&e.target.closest('[data-nofs]'))return;last=Date.now();enterFS();};
     ['pointerup','touchend','click'].forEach(t=>document.addEventListener(t,auto,true));
     const hl=$('hubLink');if(embedded&&hl)hl.addEventListener('click',e=>{e.preventDefault();if(o.onExit)o.onExit();window.parent.postMessage('fg:home',location.origin);});
-    if(o.exitBtn)$(o.exitBtn).onclick=()=>{
+    if(o.exitBtn&&$(o.exitBtn))$(o.exitBtn).onclick=()=>{
       if(embedded){if(o.onExit)o.onExit();window.parent.postMessage('fg:exit',location.origin);return;}
       leaving=true;if(o.onExit)o.onExit();goodbye(()=>{leaving=false;});
     };
@@ -670,7 +670,7 @@ const GAMES=[
   {id:'starquest',name:'Star Quest',path:'starquest/',icons:['👦','🚀'],blurb:'Captain Arthur explores a starship room by room: find new gear, open the way, beat three bosses and save the ship.',
    bg:'linear-gradient(135deg,#0b1030,#2f3f8f 55%,#3ddcff)',key:'family-starquest-v1',solo:true,score:true,new:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
-  {id:'dance',name:'Dance Party',path:'dance/',icons:['💃','🎵'],blurb:'Tap the notes as they fall and make the music while two girls dance. Six places, three levels, and 🐢🐇 speed.',
+  {id:'dance',name:'Dance Party',path:'dance/',icons:['💃','🎵'],blurb:'Tap the notes as they fall while two girls dance. Ten places in a row, from a castle to a rock stage, each with its own music.',
    bg:'linear-gradient(135deg,#ff5fa2,#a77bff 55%,#5fd0ff)',key:'family-dance-v1',solo:true,score:true,new:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
   {id:'salon',name:'Beauty Salon',path:'salon/',icons:['💇','💅'],blurb:'Hairstyles, nails and make-up for girls and boys, plus a pet shop for puppies and kitties. Your customers are saved.',

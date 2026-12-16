@@ -359,9 +359,8 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
     <button class="cbtn" id="resetBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
     <button class="cbtn" id="flipBtn"><svg viewBox="0 0 24 24"><path d="M7 20V4M7 4 3 8M7 4l4 4M17 4v16M17 20l-4-4M17 20l4-4"/></svg>Flip</button>
     <button class="cbtn" id="fsBtn" hidden data-nofs><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full</button>
-    <button class="cbtn" id="menuBtn"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
+    <button class="cbtn" id="menuBtn"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6"/><path d="M4 12h16"/></svg>Back</button>
     <button class="cbtn" id="rankBtn"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Ranking</button>
-    <button class="cbtn" id="exitBtn" data-nofs><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg>Exit</button>
   </nav>
 </main>
 
@@ -683,7 +682,7 @@ const FG=(function(){
       if(e.target.closest&&e.target.closest('[data-nofs]'))return;last=Date.now();enterFS();};
     ['pointerup','touchend','click'].forEach(t=>document.addEventListener(t,auto,true));
     const hl=$('hubLink');if(embedded&&hl)hl.addEventListener('click',e=>{e.preventDefault();if(o.onExit)o.onExit();window.parent.postMessage('fg:home',location.origin);});
-    if(o.exitBtn)$(o.exitBtn).onclick=()=>{
+    if(o.exitBtn&&$(o.exitBtn))$(o.exitBtn).onclick=()=>{
       if(embedded){if(o.onExit)o.onExit();window.parent.postMessage('fg:exit',location.origin);return;}
       leaving=true;if(o.onExit)o.onExit();goodbye(()=>{leaving=false;});
     };
@@ -805,8 +804,8 @@ const hEsc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 (function(){
 const {$,esc,fmtT}=FG;
 const E=new Function($('engineSrc').textContent+';return{initialBoard,firstTurn,genMoves,applyMove,sideOf,isK,oppOf};')();
-const APP_VERSION='1.3.1';const UNDO_MAX=5;
-const CHANGELOG=[{v:'1.3.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.3',date:'2 Dec 2026',items:['🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},{v:'1.2',date:'1 Dec 2026',items:['↩️ Undo is limited to 5 per player in each game.']},{v:'1.1',date:'1 Dec 2026',items:["📊 Who's winning bar under the board, updated after every move. Turn it off on the Home screen."]},{v:'1.0',date:'1 Dec 2026',items:['First version: Brazilian and English rules, kings, multi-jumps.','Play together or against 🤖 CPU Easy, Medium or Hard, with hints and Undo.','Ranking, stats and game clock. Players are shared with the other Family Games.']}];
+const APP_VERSION='1.3.2';const UNDO_MAX=5;
+const CHANGELOG=[{v:'1.3.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'1.3.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.3',date:'2 Dec 2026',items:['🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},{v:'1.2',date:'1 Dec 2026',items:['↩️ Undo is limited to 5 per player in each game.']},{v:'1.1',date:'1 Dec 2026',items:["📊 Who's winning bar under the board, updated after every move. Turn it off on the Home screen."]},{v:'1.0',date:'1 Dec 2026',items:['First version: Brazilian and English rules, kings, multi-jumps.','Play together or against 🤖 CPU Easy, Medium or Hard, with hints and Undo.','Ranking, stats and game clock. Players are shared with the other Family Games.']}];
 const KEY='family-checkers-v1';
 const CPUS=[{id:'cpu-e',name:'🤖 CPU Easy',lvl:'e'},{id:'cpu-m',name:'🤖 CPU Medium',lvl:'m'},{id:'cpu-h',name:'🤖 CPU Hard',lvl:'h'}];
 const THEMES={

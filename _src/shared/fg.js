@@ -115,7 +115,7 @@ const FG=(function(){
       if(e.target.closest&&e.target.closest('[data-nofs]'))return;last=Date.now();enterFS();};
     ['pointerup','touchend','click'].forEach(t=>document.addEventListener(t,auto,true));
     const hl=$('hubLink');if(embedded&&hl)hl.addEventListener('click',e=>{e.preventDefault();if(o.onExit)o.onExit();window.parent.postMessage('fg:home',location.origin);});
-    if(o.exitBtn)$(o.exitBtn).onclick=()=>{
+    if(o.exitBtn&&$(o.exitBtn))$(o.exitBtn).onclick=()=>{
       if(embedded){if(o.onExit)o.onExit();window.parent.postMessage('fg:exit',location.origin);return;}
       leaving=true;if(o.onExit)o.onExit();goodbye(()=>{leaving=false;});
     };

@@ -466,7 +466,7 @@ const FG=(function(){
       if(e.target.closest&&e.target.closest('[data-nofs]'))return;last=Date.now();enterFS();};
     ['pointerup','touchend','click'].forEach(t=>document.addEventListener(t,auto,true));
     const hl=$('hubLink');if(embedded&&hl)hl.addEventListener('click',e=>{e.preventDefault();if(o.onExit)o.onExit();window.parent.postMessage('fg:home',location.origin);});
-    if(o.exitBtn)$(o.exitBtn).onclick=()=>{
+    if(o.exitBtn&&$(o.exitBtn))$(o.exitBtn).onclick=()=>{
       if(embedded){if(o.onExit)o.onExit();window.parent.postMessage('fg:exit',location.origin);return;}
       leaving=true;if(o.onExit)o.onExit();goodbye(()=>{leaving=false;});
     };
@@ -609,9 +609,8 @@ FG.solo=function(C){
     <button class="cbtn" id="pauseBtn"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><span id="pauseTxt">Pause</span></button>
     <button class="cbtn" id="newBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>New</button>
     <button class="cbtn" id="fsBtn" hidden data-nofs><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full</button>
-    <button class="cbtn" id="menuBtn"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
-    <button class="cbtn" id="rankBtn"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Records</button>
-    <button class="cbtn" id="exitBtn" data-nofs><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg>Exit</button>`;
+    <button class="cbtn" id="menuBtn"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6"/><path d="M4 12h16"/></svg>Back</button>
+    <button class="cbtn" id="rankBtn"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Records</button>`;
   document.body.insertAdjacentHTML('beforeend',`
 <div class="overlay home" id="homeOv" hidden>
   <div class="homepanel" role="dialog" aria-labelledby="homeTitle">
@@ -830,8 +829,8 @@ const THEMES={
   lava:{label:'Volcano',bg:'#1c0f0c',frame:'#0e0705',grid:'rgba(255,255,255,.04)',ball:'#fff3e0',pad:['#ff7043','#e64a19'],hues:[45,0],sw:['#1c0f0c','#fbbf24','#f97316','#ef4444','#fff3e0','#ff7043']}
 };
 const app=FG.solo({
-  key:'family-bricks-v2',version:'2.2.1',name:'Brick Blaster',
-  changelog:[{v:'2.2.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'2.2',date:'12 Dec 2026',items:['📱 Bigger screen: the game controller is hidden, play with your finger (touch to aim, let go to launch, drag to move the paddle). You can turn it back on in Home.']},
+  key:'family-bricks-v2',version:'2.2.2',name:'Brick Blaster',
+  changelog:[{v:'2.2.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'2.2.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'2.2',date:'12 Dec 2026',items:['📱 Bigger screen: the game controller is hidden, play with your finger (touch to aim, let go to launch, drag to move the paddle). You can turn it back on in Home.']},
     {v:'2.1',date:'2 Dec 2026',items:['Each wall is taller than the screen. Every time you lose a ball the wall moves down and shows more bricks.','When the bottom bricks are all gone, the wall slides down by itself.','🎮 Game buttons (Pause, New, Home…) moved to the top. With the screen sideways: score top-left with the arrow pad under it, game buttons top-right with A and B under them. Bigger controls on iPad and tablets.','🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},
     {v:'2.0',date:'1 Dec 2026',items:['Rebuilt: choose your angle, launch, and keep the ball bouncing with your paddle.','Each brick shows how many hits it needs. Broken bricks drop bonuses: +2 balls, wide paddle, slow ball, fire ball, extra life.','🎮 Game controller: arrow pad moves and aims, A launches.']},
     {v:'1.0',date:'1 Dec 2026',items:['First version: shoot a stream of balls at numbered bricks.']}],

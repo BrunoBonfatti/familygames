@@ -1,5 +1,20 @@
 # Changelog
 
+## 16 Dec 2026 (Back button; Dance Party 1.2; Beauty Salon 1.3)
+- **All games:** the game screen has one **Back** button (← arrow) that opens the game's home screen. Home and Exit are gone from the game screen. "← All games" on the home screen is the way out.
+- **Dance Party 1.2:**
+  - Levels: after each song there is a party (confetti, fireworks, the girls pose), then the next place starts by itself. A run is ten places, and the score is added up. The home setting is now "Start at".
+  - Four new places, each with its own scenery, moving lights, music and outfits:
+    - **Country Fair:** festa junina flags, barn, bonfire and fireflies; banjo; straw hats and plaid dresses.
+    - **Future City:** neon towers and flying saucers; bright synth arpeggios; sci-fi headbands.
+    - **Techno Party:** DJ booth, speakers and lasers; four-on-the-floor beat; headphones.
+    - **Rock Stage:** amps, a drum kit and spotlights; distorted power-chord guitar and rock drums; star sunglasses, a microphone and a guitar.
+  - Shared `KID.drawEmoji` now follows the canvas scale, so emoji held by characters are the right size.
+- **Beauty Salon 1.3:**
+  - New body: neck, a cape over round shoulders with a frilly collar, a soft gradient and folds.
+  - Hair is drawn as one mass (ink outline, darker fill between locks, thin strand lines and a soft highlight) instead of separate stripes with white streaks.
+  - Less dirt shown on the hair.
+
 ## 16 Dec 2026 (Dance Party 1.1, Beauty Salon 1.2, Yummy Kitchen 2.0)
 - **Shared:** `KID.music`, a gentle background loop made with Web Audio. Salon and Kitchen have a Music setting for it, which also follows the Sounds setting. The kid games also use the layered-scenery idea from Captain Boots: far, middle and front layers that drift with a slow camera sway.
 - **Dance Party 1.1:**

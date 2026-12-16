@@ -1,5 +1,9 @@
 # Beauty Salon version history
 
+## Version 1.3 (16 Dec 2026)
+- 👗 A nicer cape with round shoulders, a frilly collar and soft folds; hair is drawn as one soft mass instead of separate stripes.
+- ← The game screen has one Back button: it takes you to this game's home screen (← All games there is the way out).
+
 ## Version 1.2 (16 Dec 2026)
 - 💇 Different hairstyles: pigtails, a ponytail, buns, a bob, afro, side fringe, spiky and more, with softer, tapered locks.
 - 🐾 A pet shop: real puppies and kitties to bathe, brush, trim, dry and dress up, with paws to paint and treats.

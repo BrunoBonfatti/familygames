@@ -1,5 +1,8 @@
 # Four in a Row version history
 
+## Version 1.2.2 (16 Dec 2026)
+- ← The game screen has one Back button: it takes you to this game's home screen (← All games there is the way out).
+
 ## Version 1.2.1 (16 Dec 2026)
 - 🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game's CHANGELOG.md on GitHub.
 

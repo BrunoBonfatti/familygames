@@ -56,9 +56,8 @@
     <button class="cbtn" id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
     <button class="cbtn" id="resetBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>New</button>
     <button class="cbtn" id="fsBtn" hidden data-nofs><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full</button>
-    <button class="cbtn" id="menuBtn"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
+    <button class="cbtn" id="menuBtn"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6"/><path d="M4 12h16"/></svg>Back</button>
     <button class="cbtn" id="rankBtn"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Records</button>
-    <button class="cbtn" id="exitBtn" data-nofs><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg>Exit</button>
   </nav>
 </main>
 
@@ -151,8 +150,8 @@
 <script>
 (function(){
 const {$,esc,fmtT}=FG;
-const APP_VERSION='1.2.1';
-const CHANGELOG=[{v:'1.2.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.2',date:'2 Dec 2026',items:['🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},{v:'1.1',date:'1 Dec 2026',items:['↩️ Undo after a mine is limited to 5 per game.']},{v:'1.0',date:'1 Dec 2026',items:['First version: Easy, Medium and Hard fields. The first dig is always safe.','Dig or Flag mode, press and hold to flag, tap a number to clear around it.','Best times for every player, stats, and one Undo when a mine goes off.']}];
+const APP_VERSION='1.2.2';
+const CHANGELOG=[{v:'1.2.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'1.2.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.2',date:'2 Dec 2026',items:['🗑️ "Clear all results" moved to the bottom of Home, under Version history.','🔊 Sounds now play on iPhone, even with the silent switch on.']},{v:'1.1',date:'1 Dec 2026',items:['↩️ Undo after a mine is limited to 5 per game.']},{v:'1.0',date:'1 Dec 2026',items:['First version: Easy, Medium and Hard fields. The first dig is always safe.','Dig or Flag mode, press and hold to flag, tap a number to clear around it.','Best times for every player, stats, and one Undo when a mine goes off.']}];
 const KEY='family-mines-v1';
 const DIFFS={easy:{name:'Easy',c:9,r:9,m:10},medium:{name:'Medium',c:10,r:14,m:24},hard:{name:'Hard',c:12,r:18,m:42}};
 const ORDER=['easy','medium','hard'];
