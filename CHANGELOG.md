@@ -1,5 +1,25 @@
 # Changelog
 
+## 16 Dec 2026 (Dance Party 1.1, Beauty Salon 1.2, Yummy Kitchen 2.0)
+- **Shared:** `KID.music`, a gentle background loop made with Web Audio. Salon and Kitchen have a Music setting for it, which also follows the Sounds setting. The kid games also use the layered-scenery idea from Captain Boots: far, middle and front layers that drift with a slow camera sway.
+- **Dance Party 1.1:**
+  - 🐢/🐇 buttons change the tempo in the middle of a song (¾× to 1½×). The music, the falling speed and the points all follow.
+  - The girls no longer turn their heads; the big-streak move is now a hop with a skirt twirl.
+  - The scenery is in layers (sky, far, near), with a stage front, footlights pulsing on the beat, and soft lights in front.
+- **Beauty Salon 1.2:**
+  - Hairstyles with tapered locks: side fringe, bob with a blunt fringe, afro, ponytail, pigtails with scrunchies, buns that grow with the hair, curly fringe, spiky, and a parting.
+  - A pet shop with four real cartoon pets: a golden puppy, a poodle, a tabby and a fluffy grey cat.
+    - Each has fur tufts on the head, ears or cheeks, chest and a wagging tail, and comes in muddy and messy.
+    - Tools: bath (foam, wet fur), brush, trim, dry (fluffs back up), fluff, claw polish, bows and a treat (🦴 or 🐟).
+  - A single big ✅ button saves the customer and goes back to the picker. The 👥 and 💾 buttons are gone, and the picker has a 🐾 pets section.
+  - The salon and the pet shop are painted in layers, with music.
+- **Yummy Kitchen 2.0:**
+  - The plate shows the order as shapes: coloured on Easy, plain shapes on Medium, none on Hard.
+  - The pieces must go in the right order from the bottom up (toppings in any order). A wrong piece wobbles and slides off the plate.
+  - The dish is served when it is complete. Stars come from mistakes, and on Hard from a patience bar.
+  - 💡 makes the next piece bounce, and it bounces by itself on Easy after a few seconds.
+  - New look: kids as customers behind the counter, a kitchen in layers (window, wall and shelf, counter, front plant), and nicer food with shading. Burgers now end with the top bun, and there is music.
+
 ## 16 Dec 2026 (Exit is back; Beauty Salon 1.1)
 - **Exit button:** back on the game screen in every game, next to Home, as before. The version notes that said it was removed are gone.
 - **Beauty Salon 1.1:**
