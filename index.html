@@ -514,7 +514,7 @@ const FG=(function(){
     b.hidden=false;setTimeout(()=>{try{window.close();}catch(e){}},250);
   }
   function setupScreen(o){
-    // o: {fsBtn, autoFull:()=>bool, onExit:()=>void, autoRow}
+    // o: {fsBtn, exitBtn, autoFull:()=>bool, onExit:()=>void, autoRow}
     let leaving=false,last=0;
     if(o.fsBtn){if(reqFS&&!appMode)$(o.fsBtn).hidden=false;else $(o.fsBtn).hidden=true;
       $(o.fsBtn).onclick=()=>{isFS()?exitFS():enterFS();};}
@@ -523,7 +523,10 @@ const FG=(function(){
       if(e.target.closest&&e.target.closest('[data-nofs]'))return;last=Date.now();enterFS();};
     ['pointerup','touchend','click'].forEach(t=>document.addEventListener(t,auto,true));
     const hl=$('hubLink');if(embedded&&hl)hl.addEventListener('click',e=>{e.preventDefault();if(o.onExit)o.onExit();window.parent.postMessage('fg:home',location.origin);});
-    /* leaving a game happens only from its Home screen (← All games); in the game, the Home button opens that screen */
+    if(o.exitBtn)$(o.exitBtn).onclick=()=>{
+      if(embedded){if(o.onExit)o.onExit();window.parent.postMessage('fg:exit',location.origin);return;}
+      leaving=true;if(o.onExit)o.onExit();goodbye(()=>{leaving=false;});
+    };
     let wl=null;
     const keep=async()=>{try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}};
     document.addEventListener('visibilitychange',keep);document.addEventListener('pointerdown',keep);
@@ -670,7 +673,7 @@ const GAMES=[
   {id:'dance',name:'Dance Party',path:'dance/',icons:['💃','🎵'],blurb:'Tap the notes as they fall and make the music while two girls dance. Six places, each with its own song.',
    bg:'linear-gradient(135deg,#ff5fa2,#a77bff 55%,#5fd0ff)',key:'family-dance-v1',solo:true,score:true,new:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
-  {id:'salon',name:'Beauty Salon',path:'salon/',icons:['💇','💅'],blurb:'Wash, cut, grow and colour hair, paint nails and do make-up for one customer after another.',
+  {id:'salon',name:'Beauty Salon',path:'salon/',icons:['💇','💅'],blurb:'Pick a customer (girls, boys, a puppy or a kitty), then wash, cut and colour hair, paint nails and do make-up. Save your favourites.',
    bg:'linear-gradient(135deg,#ff8fc6,#c58bff 55%,#7fd9ff)',key:'family-salon-v1',solo:true,score:true,new:true,
    games:(s,id)=>(s.results||[]).filter(r=>r.p===id).length},
   {id:'kitchen',name:'Yummy Kitchen',path:'kitchen/',icons:['🍔','🐻'],blurb:'Build burgers, pizzas, ice creams and cakes for hungry animals, and copy their orders for three stars.',

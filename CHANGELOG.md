@@ -1,7 +1,18 @@
 # Changelog
 
-## 16 Dec 2026 (three games for little ones; Exit only from the game home)
-- **Exit button:** removed from the game screen in every game. In a game, Home opens that game's home screen; "← All games" there is the way out.
+## 16 Dec 2026 (Exit is back; Beauty Salon 1.1)
+- **Exit button:** back on the game screen in every game, next to Home, as before. The version notes that said it was removed are gone.
+- **Beauty Salon 1.1:**
+  - 👥 Customer picker with 14 customers to choose from:
+    - girls and boys with different skin tones, hair types (straight, wavy, curly, coily), eye shapes and freckles;
+    - a puppy (snout, floppy ears) and a kitty (pointy ears, whiskers).
+  - 💾 Save slots:
+    - The current customer is kept with her look and shows up in the picker; tap her to keep styling her. ✅ also saves.
+    - Up to 18 are kept. Tap ✖️ twice to delete one.
+  - New customers start from scratch.
+  - A new hand for the nails: a wider palm, rounder fingers, a sleeve and a cushion, sized so the colours don't cover it. The puppy and the kitty get a paw with four claws instead.
+
+## 16 Dec 2026 (three games for little ones)
 - **Dance Party 1.0** (new), a rhythm game:
   - Notes fall in 3 lanes (4 on Hard); tap them when they reach the circles. Each caught note plays the tune; the band (bass, chords, drums) plays along with Web Audio.
   - Two girls dance on the left and right. Their moves change every two bars, get bigger as your streak grows, and they strike a pose when you catch a note.
