@@ -1,5 +1,73 @@
 # Changelog
 
+## 16 Dec 2026 (Star Quest 1.2)
+- **Bug: no second jump coming up into a boss room.**
+  - Cause: when Arthur jumped up through the floor hole, the boss or area talk opened in mid-air. The next A press only closed the talk, and when the game went on the jump was cut, so he fell back down.
+  - Fix: talks that start when you enter a room wait until Arthur lands. Going up into a new room gives a small lift. After any talk, the jump is not cut for half a second.
+- **Nine parts of the ship, five rooms each (45 rooms, 9 × 7 grid):**
+  - Ship Halls, Command Center, Science Labs, Star Garden, Engine Room, Cryo Deck, Cargo Hold, Damaged Deck and Alien Hive.
+  - The old Power Core, Comms Tower and Cargo Bay rooms were shared out among these parts. The new rooms of 1.1 moved. A 1.1 save inside a room that moved or no longer exists goes back to its save station, or to the Hangar.
+- **Backgrounds:** every room has its own drawn background, not just new colours.
+  - **Ship Halls:**
+    - a row of windows;
+    - a big window onto a ringed planet;
+    - a corridor of doors A1 to A4;
+    - an airlock;
+    - an observation lounge.
+  - **Command Center:**
+    - a star-map screen;
+    - a wall of monitors;
+    - a hologram globe;
+    - a radar;
+    - server racks.
+  - **Science Labs:**
+    - specimen tanks with creatures;
+    - shelves of flasks;
+    - a microscope and a DNA hologram;
+    - a robot arm building a robot;
+    - a tesla coil.
+  - **Star Garden:**
+    - a big fruit tree;
+    - vegetable planters;
+    - a pond and a waterfall;
+    - glowing mushrooms;
+    - sunflowers and butterflies.
+  - **Engine Room:**
+    - pistons;
+    - gears;
+    - a furnace;
+    - a turbine;
+    - pipes with gauges and steam.
+  - **Cryo Deck:**
+    - cryo pods;
+    - ice crystals;
+    - a frozen waterfall;
+    - a frozen mammoth;
+    - a snowy planet.
+  - **Cargo Hold:**
+    - crate shelves;
+    - a crane with chains;
+    - barrels;
+    - shipping containers;
+    - a dusty corner with cobwebs.
+  - **Damaged Deck:**
+    - a hull breach open to space;
+    - loose wires;
+    - broken steam pipes;
+    - a fallen beam;
+    - red alarm lights with a DANGER sign.
+  - **Alien Hive:**
+    - honeycomb;
+    - eggs;
+    - tentacles;
+    - a giant meteor crystal;
+    - goo pools.
+- **Walls and things in front, per part:**
+  - Each part has its own wall tiles: tiles in the labs, bricks in the garden, ice blocks, ribbed metal in the hold, dented panels on the damaged deck, bubbly walls in the hive.
+  - Each part also has its own things in front: pipes, icicles, chains with hooks, sparking loose wires, big leaves, vines.
+  - A little life in the air: snow, pollen, spores, embers, bubbles and dust, with sparks and flickering lights on the Damaged Deck.
+- The crew members were moved to fit the new parts.
+
 ## 16 Dec 2026 (Star Quest 1.1)
 - **Twice the ship:** 44 rooms on an 8 × 7 grid (was 21 on 6 × 5). The old rooms keep their places, so saves still work. Four new areas, each with its own scenery and robots:
   - **Cryo Deck:** icicles and frozen pods; sliding penguin bots.
