@@ -322,18 +322,19 @@ html.land .app.gp.ov .cbtn{min-height:0!important;width:42px;height:42px;padding
 html.land .app.gp.ov .cbtn svg{width:21px!important;height:21px!important;stroke:#fff}
 html.land .app.gp.ov .cbtn span{font-size:0}
 html.land .app.gp.ov #rankBtn{display:none}
+/* no restart button in these games: the home screen has Continue and New game */
+.app.ov #newBtn{display:none!important}
 html.land .app.gp.ov #bottomCard{position:absolute;inset:0;z-index:5;pointer-events:none;background:none;border:0;box-shadow:none;padding:0;margin:0}
 html.land .app.gp.ov .gpad{display:block!important;--dp:clamp(104px,25vmin,160px);--gb:clamp(50px,13.5vmin,76px)}
 html.land .app.gp.ov .gpad .dpad{position:absolute;left:max(10px,calc(var(--sal) + 4px));bottom:max(8px,env(safe-area-inset-bottom));pointer-events:auto;background:none}
 html.land .app.gp.ov .gpad .dpad.h{width:calc(var(--dp)*1.02);height:calc(var(--dp)*.62)}
 html.land .app.gp.ov .gpad .dpad.h .l,html.land .app.gp.ov .gpad .dpad.h .r{width:48%}
-/* A (jump) sits in the corner and B (shoot) right next to it, both big; C is smaller, above them */
+/* A (jump) sits in the corner and B (shoot) right next to it; C, the same size, above between them */
 html.land .app.gp.ov .gpad .abtns{position:absolute;right:max(8px,calc(var(--sar) + 2px));bottom:max(8px,env(safe-area-inset-bottom));pointer-events:auto;width:calc(var(--gb)*2.15);height:calc(var(--gb)*1.45)}
 html.land .app.gp.ov .gpad .abtns .gb.a{right:0;left:auto;top:auto;bottom:calc(var(--gb)*.3)}
 html.land .app.gp.ov .gpad .abtns .gb.b{left:0;right:auto;top:auto;bottom:0}
-html.land .app.gp.ov .gpad .abtns.three{height:calc(var(--gb)*2.15)}
-html.land .app.gp.ov .gpad .abtns .gb.c{width:calc(var(--gb)*.78);height:calc(var(--gb)*.78);left:auto;right:calc(var(--gb)*.11);top:0;bottom:auto}
-html.land .app.gp.ov .gpad .abtns .gb.c small{font-size:.5rem}
+html.land .app.gp.ov .gpad .abtns.three{height:calc(var(--gb)*2.3)}
+html.land .app.gp.ov .gpad .abtns .gb.c{left:auto;right:calc(var(--gb)*.62);top:0;bottom:auto}
 html.land .app.gp.ov .gpad .dpad i,html.land .app.gp.ov .gpad .gb{opacity:.5;transition:opacity .12s}
 html.land .app.gp.ov .gpad .dpad i.on,html.land .app.gp.ov .gpad .gb.on{opacity:.9}
 html.land .app.gp.ov .gpad .dpad .c{opacity:.35}
@@ -946,7 +947,9 @@ FG.solo=function(C){
       return`<li><input data-id="${p.id}" value="${esc(p.name)}" maxlength="14" aria-label="Player name"><span class="rec">${TIME?st.wins+' solved':st.best==null?'–':'Best '+fmt(st.best)}</span>
         <button class="del${delArmed===p.id?' armed':''}" data-del="${p.id}" aria-label="Remove ${esc(p.name)}">${delArmed===p.id?'Remove?':'✕'}</button></li>`;}).join('');
     const live=S.game&&!S.game.over&&S.game.started;
-    $('startBtn').textContent=live?'Start new game':'Start playing';$('backBtn').hidden=!live;
+    // a game in progress: Continue is the big button (first), New game the small one
+    const sb=$('startBtn'),bb=$('backBtn');sb.textContent=live?'New game':'Start playing';bb.textContent='▶ Continue';bb.hidden=!live;
+    sb.classList.toggle('primary',!live);sb.classList.toggle('xl',!live);bb.classList.toggle('primary',live);bb.classList.toggle('xl',live);bb.style.order=live?-1:'';
   }
   function openHome(){app.pause();delArmed=null;renderHome();FG.show('homeOv');if(S.seenVersion!==C.version){S.seenVersion=C.version;save();}}
   app.openHome=openHome;
@@ -1020,8 +1023,8 @@ const MODES=[{v:'cup',name:'Grand Prix',small:'10 races, points and a podium'},{
 const PTS=[25,18,15,12,10,8],SCORE1=[1000,800,650,500,350,200];
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||'th');
 const app=FG.solo({
-  key:'family-racer-v2',version:'3.9.3',name:'Turbo GP',
-  changelog:[{v:'3.9.3',date:'17 Dec 2026',items:["📱 Full screen when lying down: the race fills the screen and the buttons float on top, see-through, close to your thumbs. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright."]},{v:'3.9.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'3.9.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'3.9',date:'14 Dec 2026',items:['🏁 The Grand Prix now starts on the track you pick in the settings and goes round all ten from there.','🎨 Stronger, cartoon-bright colours on the scenery, ground and painted panels, like Captain Boots.']},{v:'3.8',date:'14 Dec 2026',items:['🎨 Painted scenery panels: every track now has its own cartoon landscape behind the road (mesas and pyramids, islands with a lighthouse, savanna mountains, pine ridges, a giant bedroom, block hills, a city skyline, snowy alps, crystal peaks, smoking volcanoes) plus a closer panel that slides as you drive.','✏️ Ink outlines on the trees, rocks and props, and stronger, brighter colours.']},{v:'3.7',date:'13 Dec 2026',items:['⚡ Lighter: simpler light on the scenery, fewer pixels, the soft round shadow under each car instead of sun shadows, and wheels drawn in one piece.']},
+  key:'family-racer-v2',version:'3.9.4',name:'Turbo GP',
+  changelog:[{v:'3.9.4',date:'17 Dec 2026',items:['🎮 The C button is the same size as A and B, the restart button is gone (use New game on the home screen), and Continue is the big button there.']},{v:'3.9.3',date:'17 Dec 2026',items:["📱 Full screen when lying down: the race fills the screen and the buttons float on top, see-through, close to your thumbs. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright."]},{v:'3.9.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'3.9.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'3.9',date:'14 Dec 2026',items:['🏁 The Grand Prix now starts on the track you pick in the settings and goes round all ten from there.','🎨 Stronger, cartoon-bright colours on the scenery, ground and painted panels, like Captain Boots.']},{v:'3.8',date:'14 Dec 2026',items:['🎨 Painted scenery panels: every track now has its own cartoon landscape behind the road (mesas and pyramids, islands with a lighthouse, savanna mountains, pine ridges, a giant bedroom, block hills, a city skyline, snowy alps, crystal peaks, smoking volcanoes) plus a closer panel that slides as you drive.','✏️ Ink outlines on the trees, rocks and props, and stronger, brighter colours.']},{v:'3.7',date:'13 Dec 2026',items:['⚡ Lighter: simpler light on the scenery, fewer pixels, the soft round shadow under each car instead of sun shadows, and wheels drawn in one piece.']},
     {v:'3.6',date:'13 Dec 2026',items:['✨ New modern look: soft real light, sun shadows under the cars, a real sky with clouds, asphalt with tyre lines, grass and sand without stripes.','🏎️ New cars: smooth glossy bodies, a halo over the driver, wheels that spin and steer, a body that leans in corners and dips when you brake, brake lights.','💨 Tyre smoke when you slide or brake hard, dust when you go off the road, flames with the turbo.']},
     {v:'3.5',date:'12 Dec 2026',items:['🎮 The arrow pad is now just ◀ and ▶ (A gas, B brake, 🔥 turbo), so steering never brakes by mistake.']},
     {v:'3.4',date:'3 Dec 2026',items:['Fixed the hills that covered the road on Block World and Frozen Peaks. The slopes beside the road now stop before they reach another part of the track.','Block World has a new shape that no longer crosses over itself, and the giant pencils in Tiny Town lie beside the road instead of across it.']},

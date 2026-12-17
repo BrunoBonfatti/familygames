@@ -1,5 +1,8 @@
 # Turbo GP version history
 
+## Version 3.9.4 (17 Dec 2026)
+- 🎮 The C button is the same size as A and B, the restart button is gone (use New game on the home screen), and Continue is the big button there.
+
 ## Version 3.9.3 (17 Dec 2026)
 - 📱 Full screen when lying down: the race fills the screen and the buttons float on top, see-through, close to your thumbs. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright.
 

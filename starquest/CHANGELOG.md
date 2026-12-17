@@ -1,5 +1,9 @@
 # Star Quest version history
 
+## Version 1.4 (17 Dec 2026)
+- 🚪 The first time you enter a room, its doors stay shut with red bars until you beat every robot in it (you can turn this off in Settings). Rooms you have cleared stay open.
+- 🎮 The C button is the same size as A and B, the restart button is gone (use New game on the home screen), and Continue is the big button there.
+
 ## Version 1.3.2 (17 Dec 2026)
 - 📱 Buttons rearranged for playing lying down: smaller, with Jump in the corner and the main action button right next to it. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright.
 

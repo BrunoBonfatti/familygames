@@ -202,7 +202,9 @@ FG.solo=function(C){
       return`<li><input data-id="${p.id}" value="${esc(p.name)}" maxlength="14" aria-label="Player name"><span class="rec">${TIME?st.wins+' solved':st.best==null?'–':'Best '+fmt(st.best)}</span>
         <button class="del${delArmed===p.id?' armed':''}" data-del="${p.id}" aria-label="Remove ${esc(p.name)}">${delArmed===p.id?'Remove?':'✕'}</button></li>`;}).join('');
     const live=S.game&&!S.game.over&&S.game.started;
-    $('startBtn').textContent=live?'Start new game':'Start playing';$('backBtn').hidden=!live;
+    // a game in progress: Continue is the big button (first), New game the small one
+    const sb=$('startBtn'),bb=$('backBtn');sb.textContent=live?'New game':'Start playing';bb.textContent='▶ Continue';bb.hidden=!live;
+    sb.classList.toggle('primary',!live);sb.classList.toggle('xl',!live);bb.classList.toggle('primary',live);bb.classList.toggle('xl',live);bb.style.order=live?-1:'';
   }
   function openHome(){app.pause();delArmed=null;renderHome();FG.show('homeOv');if(S.seenVersion!==C.version){S.seenVersion=C.version;save();}}
   app.openHome=openHome;

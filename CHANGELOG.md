@@ -1,5 +1,19 @@
 # Changelog
 
+## 17 Dec 2026 (Star Quest 1.4, Captain Boots 4.2.2, Turbo GP 3.9.4, home screen)
+- **Home screen, every one-player game:** when a game is in progress, **▶ Continue** is the big first button and **New game** the small one. Before, "Start new game" was the big one.
+- **Captain Boots, Star Quest and Turbo GP:**
+  - No restart button on the game screen; New game is on the home screen.
+  - Lying down, the C button is the same size as A and B. It sits above, between them.
+- **Star Quest:** the first time you enter a room, every way out (side doors, holes in the floor or ceiling) is shut by red bars until you beat every robot in the room.
+  - A red label shows how many are left.
+  - Then "Room clear!" plays and the bars break.
+  - Cleared rooms stay open for good, even when robots come back after a save.
+  - Rooms seen in older saves count as cleared.
+  - Boss rooms are not affected.
+  - If a robot can't be reached, the doors still open after about a minute.
+  - Setting: "Beat the robots to open the doors" (on by default).
+
 ## 17 Dec 2026 (Captain Boots 4.2.1, Star Quest 1.3.2, Turbo GP)
 - **See-through buttons, rearranged:**
   - Smaller: the button size follows the short side of the screen.

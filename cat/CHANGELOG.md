@@ -1,5 +1,8 @@
 # Captain Boots version history
 
+## Version 4.2.2 (17 Dec 2026)
+- 🎮 The C button is the same size as A and B, the restart button is gone (use New game on the home screen), and Continue is the big button there.
+
 ## Version 4.2.1 (17 Dec 2026)
 - 📱 Buttons rearranged for playing lying down: smaller, with Jump in the corner and the main action button right next to it. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright.
 
