@@ -1,5 +1,8 @@
 # Star Quest version history
 
+## Version 1.4.1 (17 Dec 2026)
+- 🦆 Hold ▼ on the ground to crouch and shoot low: now you can hit slimes, fish and small robots (standing shots also catch low robots more easily). On ledges, hold ▼ a moment longer to drop down. 🔴 The Back button is red and easy to see.
+
 ## Version 1.4 (17 Dec 2026)
 - 🚪 The first time you enter a room, its doors stay shut with red bars until you beat every robot in it (you can turn this off in Settings). Rooms you have cleared stay open.
 - 🎮 The C button is the same size as A and B, the restart button is gone (use New game on the home screen), and Continue is the big button there.

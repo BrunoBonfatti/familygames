@@ -1,5 +1,8 @@
 # Turbo GP version history
 
+## Version 3.9.5 (17 Dec 2026)
+- 🔴 Lying down, the Back button is red and easy to see.
+
 ## Version 3.9.4 (17 Dec 2026)
 - 🎮 The C button is the same size as A and B, the restart button is gone (use New game on the home screen), and Continue is the big button there.
 

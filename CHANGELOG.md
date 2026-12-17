@@ -1,5 +1,13 @@
 # Changelog
 
+## 17 Dec 2026 (Star Quest 1.4.1, Captain Boots 4.2.3, Turbo GP 3.9.5)
+- **Back button easier to see:** lying down, Back is a solid red button with its arrow and the word "Back", in all three games.
+- **Star Quest: crouch and shoot low.**
+  - Hold ▼ on the ground: Arthur crouches with the blaster forward, his shots fly at knee height, and he can still turn around.
+  - Low shots now hit slimes, fish and small robots. Standing shots also catch low robots a little more easily.
+  - Crouching makes Arthur shorter, so high shots can fly over him.
+  - On a ledge, hold ▼ a moment longer to drop through (or ▼ + A, as before).
+
 ## 17 Dec 2026 (Star Quest 1.4, Captain Boots 4.2.2, Turbo GP 3.9.4, home screen)
 - **Home screen, every one-player game:** when a game is in progress, **▶ Continue** is the big first button and **New game** the small one. Before, "Start new game" was the big one.
 - **Captain Boots, Star Quest and Turbo GP:**

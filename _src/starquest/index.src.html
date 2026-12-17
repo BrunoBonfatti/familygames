@@ -46,8 +46,8 @@ html.land .app.ov .talk{top:calc(max(6px,env(safe-area-inset-top)) + 54px);botto
 const {$}=FG;
 /* ======================= the app: Home screen, settings, records ======================= */
 const app=FG.solo({
-  key:'family-starquest-v1',version:'1.4',name:'Star Quest',
-  changelog:[{v:'1.4',date:'17 Dec 2026',items:['🚪 The first time you enter a room, its doors stay shut with red bars until you beat every robot in it (you can turn this off in Settings). Rooms you have cleared stay open.','🎮 The C button is the same size as A and B, the restart button is gone (use New game on the home screen), and Continue is the big button there.']},{v:'1.3.2',date:'17 Dec 2026',items:["📱 Buttons rearranged for playing lying down: smaller, with Jump in the corner and the main action button right next to it. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright."]},{v:'1.3.1',date:'17 Dec 2026',items:['📱 With the screen lying down, the game fills the whole screen and the buttons float on top of it, see-through, close to your thumbs. Score and menu become small pills at the top. The whole room fits across the screen.']},{v:'1.3',date:'17 Dec 2026',items:['🗺️ 60 rooms: three new parts of the ship. The Aqua Tanks (swim!), the Outer Hull (outside the ship with less gravity and falling meteors) and the Robot Factory (conveyor belts).','⚡ New gear: the Charge Shot, from the new boss, the Mega Press. The Queen\'s throne room is sealed with metal blocks that only a charged shot breaks.','🎚️ Difficulty: Easy, Normal or Hard on the home screen. Robots get tougher deeper in the ship, and red elite robots are stronger and shoot.']},{v:'1.2.1',date:'16 Dec 2026',items:['👨‍🚀 A nicer Arthur: at rest he holds his blaster up across his chest, and he has rounder boots, knee pads, a belt, a chest panel, eyebrows, a helmet antenna and a little bounce when he lands.']},{v:'1.2',date:'16 Dec 2026',items:['🎨 Nine parts of the ship with five rooms each, and every room has its own picture: Ship Halls, Command Center, Science Labs, Star Garden, Engine Room, Cryo Deck, Cargo Hold, Damaged Deck and the Alien Hive.','🦘 Coming up into a boss room, the talk now waits until you land, and you get a little lift through the floor, so your jump is never cut.']},{v:'1.1',date:'16 Dec 2026',items:['🗺️ The ship is twice as big: 44 rooms. New areas: the Cryo Deck, the Cargo Bay, the Comms Tower and the Alien Hive.','📖 A story: Pip the helper robot, six crew members to rescue, and the Meteor Queen behind it all.','🔱 New gear: Triple Shot (opens green doors), 🪝 Grappling Hook (rings and shutters) and 🥽 X-Ray Visor (invisible walls and secret rooms). Two new bosses.','💥 Robots explode and disappear when you beat them, and they only come back when you save.']},{v:'1.0.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'1.0.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.0',date:'13 Dec 2026',items:['🚀 First version: Arthur explores a starship of 21 rooms in six areas, finds the Double Jump, Dash, Super Blaster and Rocket Boots, beats three bosses and saves the ship. Gentle: no lives, you go back to the last save station.']}],
+  key:'family-starquest-v1',version:'1.4.1',name:'Star Quest',
+  changelog:[{v:'1.4.1',date:'17 Dec 2026',items:['🦆 Hold ▼ on the ground to crouch and shoot low: now you can hit slimes, fish and small robots (standing shots also catch low robots more easily). On ledges, hold ▼ a moment longer to drop down. 🔴 The Back button is red and easy to see.']},{v:'1.4',date:'17 Dec 2026',items:['🚪 The first time you enter a room, its doors stay shut with red bars until you beat every robot in it (you can turn this off in Settings). Rooms you have cleared stay open.','🎮 The C button is the same size as A and B, the restart button is gone (use New game on the home screen), and Continue is the big button there.']},{v:'1.3.2',date:'17 Dec 2026',items:["📱 Buttons rearranged for playing lying down: smaller, with Jump in the corner and the main action button right next to it. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright."]},{v:'1.3.1',date:'17 Dec 2026',items:['📱 With the screen lying down, the game fills the whole screen and the buttons float on top of it, see-through, close to your thumbs. Score and menu become small pills at the top. The whole room fits across the screen.']},{v:'1.3',date:'17 Dec 2026',items:['🗺️ 60 rooms: three new parts of the ship. The Aqua Tanks (swim!), the Outer Hull (outside the ship with less gravity and falling meteors) and the Robot Factory (conveyor belts).','⚡ New gear: the Charge Shot, from the new boss, the Mega Press. The Queen\'s throne room is sealed with metal blocks that only a charged shot breaks.','🎚️ Difficulty: Easy, Normal or Hard on the home screen. Robots get tougher deeper in the ship, and red elite robots are stronger and shoot.']},{v:'1.2.1',date:'16 Dec 2026',items:['👨‍🚀 A nicer Arthur: at rest he holds his blaster up across his chest, and he has rounder boots, knee pads, a belt, a chest panel, eyebrows, a helmet antenna and a little bounce when he lands.']},{v:'1.2',date:'16 Dec 2026',items:['🎨 Nine parts of the ship with five rooms each, and every room has its own picture: Ship Halls, Command Center, Science Labs, Star Garden, Engine Room, Cryo Deck, Cargo Hold, Damaged Deck and the Alien Hive.','🦘 Coming up into a boss room, the talk now waits until you land, and you get a little lift through the floor, so your jump is never cut.']},{v:'1.1',date:'16 Dec 2026',items:['🗺️ The ship is twice as big: 44 rooms. New areas: the Cryo Deck, the Cargo Bay, the Comms Tower and the Alien Hive.','📖 A story: Pip the helper robot, six crew members to rescue, and the Meteor Queen behind it all.','🔱 New gear: Triple Shot (opens green doors), 🪝 Grappling Hook (rings and shutters) and 🥽 X-Ray Visor (invisible walls and secret rooms). Two new bosses.','💥 Robots explode and disappear when you beat them, and they only come back when you save.']},{v:'1.0.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'1.0.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.0',date:'13 Dec 2026',items:['🚀 First version: Arthur explores a starship of 21 rooms in six areas, finds the Double Jump, Dash, Super Blaster and Rocket Boots, beats three bosses and saves the ship. Gentle: no lives, you go back to the last save station.']}],
   heroBg:'linear-gradient(135deg,#0b1030 0%,#2f3f8f 55%,#3ddcff 100%)',heroArt:['👦','🚀','⭐','🤖','🪐'],
   blurb:'A meteor storm hit the starship and a strange meteor made the robots silly. With Pip the helper robot, Captain Arthur explores the ship, finds new gear, rescues the crew and stops the Meteor Queen.',
   themes:{std:{label:'Standard',sw:['#0b1030','#2f7de1','#3ddcff','#ffd23f','#ff4d6d','#ffffff']}},
@@ -57,7 +57,8 @@ const app=FG.solo({
     {id:'diff',label:'Difficulty',def:'normal',choices:[{v:'easy',name:'Easy'},{v:'normal',name:'Normal'},{v:'hard',name:'Hard'}]}],toggles:[{id:'land',label:'Always play lying down (full screen)',def:true},{id:'clear',label:'Beat the robots to open the doors',def:true}],
   howto:['Explore the starship room by room. The 🗺️ Map button (or M) shows where you have been: dotted rooms are still to explore.',
     'Arrow pad ◀ ▶ walks. A jumps (hold for a higher jump). B shoots your blaster; hold ▲ to shoot up.',
-    'Ledges with yellow stripes: jump up through them from below, and press ▼ to drop down.',
+    'Ledges with yellow stripes: jump up through them from below, and hold ▼ to drop down.',
+    'Hold ▼ on the ground to crouch: your shots go low and hit the small robots, slimes and fish.',
     'Blue doors open when you shoot them. Red and green doors, cracked walls, shutters, invisible walls, high doorways and tall shafts need new gear: come back when you have it!',
     'Gear: 🦘 Double Jump (A again in the air), 💨 Dash (orange C button, breaks cracked walls), 💥 Super Blaster (opens red doors), 🚀 Rocket Boots (hold A after a double jump), 🔱 Triple Shot (opens green doors), 🪝 Grappling Hook (press C when a yellow target shows on a ring or shutter), 🥽 X-Ray Visor (shows invisible walls you can shoot, and secret rooms).',
     'Find the six crew members and touch them to send them to safety. Robots you beat stay gone until you save.',
@@ -311,6 +312,12 @@ function moveY(o,dy,oneWay){const prev=o.y;o.y+=dy;const l=o.x-o.w/2+.02,r=o.x+o
 function stepHero(dt){const g=g_();if(P.dead>0){P.dead-=dt;if(P.dead<=0)respawn();return;}
   P.hurt=Math.max(0,P.hurt-dt);P.shootCD-=dt;P.dashCD-=dt;P.recoil=Math.max(0,P.recoil-dt*6);P.aimUp=held('up');
   let dir=(held('right')?1:0)-(held('left')?1:0);
+  // crouch: hold ▼ on the ground to duck and shoot low (you can still turn around)
+  const wantCr=P.ground&&held('down')&&!P.aimUp&&P.dashT<=0&&!P.hook&&!inWater(P.x,P.y-.6);
+  if(wantCr&&!P.crouch){P.crouch=true;P.h=1.05;}
+  else if(!wantCr&&P.crouch&&!solid(tileAt(P.x-P.w/2+.05,P.y-1.5))&&!solid(tileAt(P.x+P.w/2-.05,P.y-1.5))){P.crouch=false;P.h=1.45;}
+  if(P.crouch){if(dir)P.dir=dir;dir=0;}
+  P.downT=held('down')&&P.ground?(P.downT||0)+dt:0;
   if(P.dashT>0){P.dashT-=dt;P.vx=P.dir*PHY.dashV;P.vy=0;if(Math.random()<.7)fx.push({k:'ghost',x:P.x,y:P.y,life:.18,max:.18,dir:P.dir});}
   else{if(dir)P.dir=dir;const acc=P.ground?PHY.accG:PHY.accA,want=dir*PHY.run;P.vx+=Math.sign(want-P.vx)*Math.min(Math.abs(want-P.vx),acc*dt);}
   // jump, double jump, rocket boots
@@ -320,7 +327,7 @@ function stepHero(dt){const g=g_();if(P.dead>0){P.dead-=dt;if(P.dead<=0)respawn(
     if(P.coy>0&&!(held('down')&&onLedge())){P.vy=-PHY.jump*(room&&room.lowg?.85:1);P.coy=0;P.buf=0;P.jumps=1;sfxJump(0);}
     else if(!P.ground&&g.gear.dj&&P.jumps<2){P.vy=-PHY.dj*(room&&room.lowg?.85:1);P.buf=0;P.jumps=2;sfxJump(1);burst(P.x,P.y,'#ffffff',6);}}
   if(P.buf>0&&P.ground&&held('down')&&onLedge()){P.buf=0;P.drop=.25;P.y+=.05;}
-  if(held('down')&&P.ground&&onLedge()&&tap.down){tap.down=0;P.drop=.25;P.y+=.05;}tap.down=0;
+  if(held('down')&&P.ground&&onLedge()&&P.downT>.35){P.drop=.25;P.y+=.05;P.downT=0;P.crouch=false;P.h=1.45;}tap.down=0;
   P.noCut=Math.max(0,(P.noCut||0)-dt);if(!held('a')&&P.vy<-4&&P.jumps<3&&!P.rocketing&&P.noCut<=0)P.vy=Math.max(P.vy,-4);
   P.rocketing=false;
   if(g.gear.rocket&&!P.ground&&held('a')&&P.jumps>=2&&P.fuel>0&&P.vy>-PHY.rocketV&&P.buf<=0&&P.dashT<=0){P.vy=Math.max(-PHY.rocketV,P.vy-PHY.rocketA*dt);P.fuel-=dt;P.rocketing=true;P.jumps=2;
@@ -385,11 +392,11 @@ function standing(){const y=Math.floor(P.y+.03);for(const x of [P.x-P.w/2+.02,P.
 function onLedge(){const y=Math.floor(P.y+.03);let any=false;for(const x of [P.x-P.w/2+.02,P.x+P.w/2-.02]){const c=tileAt(x,y);if(solid(c))return false;if(c==='=')any=true;}return any;}
 function sfxJump(k){FG.sound.tone(k?660:440,.07,'square',.05);setTimeout(()=>FG.sound.tone(k?880:620,.06,'square',.04),45);}
 function shoot(){const g=g_(),sup=!!g.gear.super;P.shootCD=sup?.2:.17;P.recoil=1;g.shots++;
-  const up=P.aimUp,sx=up?P.x+P.dir*.12:P.x+P.dir*.55,sy=up?P.y-P.h-.1:P.y-.88;
+  const up=P.aimUp,sx=up?P.x+P.dir*.12:P.x+P.dir*.55,sy=up?P.y-P.h-.1:P.crouch?P.y-.62:P.y-.88;
   const tri=!!g.gear.tri,angs=tri?[-.2,0,.2]:[0];
   for(const a of angs){const base=up?-Math.PI/2:(P.dir>0?0:Math.PI),an=base+a*(up?1:P.dir);shots.push({x:sx,y:sy,vx:Math.cos(an)*PHY.shotV,vy:Math.sin(an)*PHY.shotV,life:PHY.shotLife,sup,tri,dmg:sup?2:1});}
   FG.sound.tone(sup?520:900,.05,'sawtooth',.035);if(tri)FG.sound.tone(sup?780:1300,.04,'triangle',.025);}
-function bigShot(){const g=g_();P.shootCD=.3;P.recoil=1;const up=P.aimUp,sx=up?P.x+P.dir*.12:P.x+P.dir*.6,sy=up?P.y-P.h-.1:P.y-.88;
+function bigShot(){const g=g_();P.shootCD=.3;P.recoil=1;const up=P.aimUp,sx=up?P.x+P.dir*.12:P.x+P.dir*.6,sy=up?P.y-P.h-.1:P.crouch?P.y-.62:P.y-.88;
   shots.push({x:sx,y:sy,vx:up?0:P.dir*PHY.shotV*.85,vy:up?-PHY.shotV*.85:0,life:PHY.shotLife*1.3,sup:true,tri:true,big:true,dmg:5});shake=.15;FG.sound.tone(180,.25,'sawtooth',.06);FG.sound.noise(0,.2,.3,700);}
 function hurtHero(n,fromX){if(P.hurt>0||P.dead>0)return;const g=g_();g.hp-=n||1;P.hurt=1.3;P.vx=(P.x<fromX?-1:1)*7;P.vy=-7;P.dashT=0;shake=.25;FG.sound.tone(150,.2,'square',.07);
   if(g.hp<=0){g.hp=0;P.dead=1.4;burst(P.x,P.y-.7,'#ffffff',14);FG.sound.sfx.bad&&FG.sound.sfx.bad();}}
@@ -409,7 +416,7 @@ function stepShots(dt){const g=g_();
       else if(c==='c'&&!g.gear.dash){}
       s.life=0;burst(nx,ny,s.sup?'#ff8a3d':'#9ff3ff',3);continue;}
     s.x=nx;s.y=ny;
-    for(const f of foes)if(f.hp>0&&Math.abs(f.x-s.x)<f.w/2+(s.big?.4:.15)&&s.y>f.y-f.h-(s.big?.4:.15)&&s.y<f.y+.15){f.hp-=s.dmg;f.hit=.15;if(!s.big)s.life=0;burst(s.x,s.y,'#ffffff',3);
+    for(const f of foes)if(f.hp>0&&Math.abs(f.x-s.x)<f.w/2+(s.big?.4:.18)&&s.y>f.y-f.h-(s.big?.4:.25)&&s.y<f.y+.15){f.hp-=s.dmg;f.hit=.15;if(!s.big)s.life=0;burst(s.x,s.y,'#ffffff',3);
       if(f.hp<=0)killFoe(f);else{FG.sound.tone(300,.04,'square',.04);if(f.t!=='turret')f.x+=Math.sign(s.vx||0)*.12;}break;}
     if(boss&&s.life>0&&boss.hp>0&&bossHit(boss,s.x,s.y)){s.life=0;damageBoss(s.dmg);burst(s.x,s.y,'#ffffff',4);}}
   shots=shots.filter(s=>s.life>0);
@@ -778,6 +785,7 @@ const hs={ph:0,t:0,L:[0,0],K:[.1,.1],A:[0,.35],E:[.3,2.1],lean:0,bob:0,blink:3,s
 function animHero(s){const c=hs;c.t+=s;const sp=Math.abs(P.vx),ground=P.ground,vy=P.vy,sw=Math.min(1,sp/6),k=Math.min(1,s*16);c.ph+=sp*s/(1+sp*.18)*Math.PI*2;
   let L=[0,0],K=[.1,.1],A=[.15,.35],E=[.45,2.1],lean=0,bob=0;
   if(P.dashT>0){L=[.9,-.7];K=[.6,.3];A=[-1.1,1.5];E=[-.6,1.6];lean=.35;}
+  else if(P.crouch){L=[1.45,1.25];K=[1.45,1.35];A=[.6,.6];E=[1.5,1.57];}
   else if(ground&&sp>.3){const amp=.35+.5*sw;for(let i=0;i<2;i++){const q=c.ph+i*Math.PI;L[i]=Math.sin(q)*amp;K[i]=.15+Math.max(0,Math.cos(q))*(.5+.8*sw);}
     A[0]=-Math.sin(c.ph)*(.35+.55*sw);E[0]=A[0]+.5+.4*sw;A[1]=.55+Math.sin(c.ph)*.12;E[1]=1.95;bob=(.5-.5*Math.cos(c.ph*2))*.045*sw;lean=.07*sw;}
   else if(ground){const br=Math.sin(c.t*2.2);L=[.06,-.06];K=[.08,.08];A=[.12+br*.03,.32+br*.02];E=[.45,2.1];bob=br*.008;}
@@ -787,11 +795,12 @@ function animHero(s){const c=hs;c.t+=s;const sp=Math.abs(P.vx),ground=P.ground,v
   const e=(a,b)=>a+(b-a)*k;for(let i=0;i<2;i++){c.L[i]=e(c.L[i],L[i]);c.K[i]=e(c.K[i],K[i]);c.A[i]=e(c.A[i],A[i]);c.E[i]=e(c.E[i],E[i]);}c.lean=e(c.lean,lean);c.bob=e(c.bob,bob);
   // a little squash on landing
   if(ground&&!c.wasG&&c.lastVy>6)c.sq=.86;c.sq+=(1-c.sq)*Math.min(1,s*10);c.wasG=ground;c.lastVy=vy;
+  c.cr=(c.cr||0)+((P.crouch?1:0)-(c.cr||0))*Math.min(1,s*18);
   c.blink-=s;if(c.blink<0)c.blink=2+Math.random()*3;}
 function drawHero(x,y,face){const c=hs,g=S.game,[suit,suitD]=SUITS[S.suit]||SUITS.blue,hair=HAIRS[S.hair]||HAIRS.brown,skin=SKINS[S.skin]||SKINS.light;
   const WHITE='#eef3f9',WD='#c9d3e0';
   at(x,y,1,face);ctx.scale(1/Math.sqrt(c.sq),c.sq);if(c.lean){ctx.translate(0,.05);ctx.rotate(-c.lean);ctx.translate(0,-.05);}
-  const bob=c.bob,hip=[0,.5+bob],sh=[.03,.95+bob];
+  const bob=c.bob-(c.cr||0)*.24,hip=[0,.5+bob],sh=[.03,.95+bob];
   const leg=(i,back)=>{const L=c.L[i],K=c.K[i],o=i?.05:-.05,kx=hip[0]+o+Math.sin(L)*.22,ky=hip[1]-Math.cos(L)*.22,a2=L-K,ax=kx+Math.sin(a2)*.22,ay=ky-Math.cos(a2)*.22;
     limb([hip[0]+o,hip[1],kx,ky,ax,ay],.17,back?WD:WHITE,LW*.8);blob(kx,ky,.075,.065,back?suitD:suit,LW*.5);
     // boot: rounded, with a thick sole
@@ -801,7 +810,7 @@ function drawHero(x,y,face){const c=hs,g=S.game,[suit,suitD]=SUITS[S.suit]||SUIT
     blob(.35-rc,0,.045,.045,g.gear.super?'#ff8a3d':'#3ddcff',0);if(g.gear.tri)for(const q of [-.06,.06])blob(.32-rc,q,.025,.025,'#3ddc6b',0);
     box(-.06-rc,-.2,.1,.14,.03,suitD,LW*.5);ctx.restore();};
   const arm=(i,back)=>{let A=c.A[i],E=c.E[i];
-    if(i===1){if(P.aimUp){A=2.75;E=3.1;}else if(P.shootCD>-.4&&P.dashT<=0){A=1.4;E=1.57;}}
+    if(i===1){if(P.aimUp){A=2.75;E=3.1;}else if((P.shootCD>-.4||P.crouch)&&P.dashT<=0){A=1.4;E=1.57;}}
     const ex=sh[0]+Math.sin(A)*.19,ey=sh[1]-Math.cos(A)*.19,hx=ex+Math.sin(E)*.17,hy=ey-Math.cos(E)*.17;
     if(i===1)blaster(hx,hy,E-Math.PI/2);
     limb([sh[0],sh[1],ex,ey,hx,hy],.14,back?WD:WHITE,LW*.8);blob(hx,hy,.075,.075,back?suitD:suit,LW*.7);};
@@ -1094,6 +1103,6 @@ setInterval(()=>{const g=S.game;if(g&&!g.over&&builtFor!==g){builtFor=g;startShi
 if(!S.game||S.game.gear===undefined)S.game=newGame(S);
 layout();requestAnimationFrame(frame);
 app.openHome();
-window.__sq={get S(){return S;},get lock(){return lock;},get bolts(){return bolts;},tileAt,get P(){return P;},get room(){return room;},get ship(){return ship;},get boss(){return boss;},get foes(){return foes;},get pick(){return pick;},ROOMS,LINKS,update,K,tap,startShip,enterRoom,damageBoss,get T(){return T;},get ox(){return ox;},get oy(){return oy;},cv,toggleMap,get talking(){return talking;},talkTap,get hookT(){return hookT;},ROOMGRID,findHook,fireHook,explode,killFoe}; // used by the automatic tests
+window.__sq={get S(){return S;},get lock(){return lock;},makeFoe,get bolts(){return bolts;},tileAt,get P(){return P;},get room(){return room;},get ship(){return ship;},get boss(){return boss;},get foes(){return foes;},get pick(){return pick;},ROOMS,LINKS,update,K,tap,startShip,enterRoom,damageBoss,get T(){return T;},get ox(){return ox;},get oy(){return oy;},cv,toggleMap,get talking(){return talking;},talkTap,get hookT(){return hookT;},ROOMGRID,findHook,fireHook,explode,killFoe}; // used by the automatic tests
 })();
 </script>
