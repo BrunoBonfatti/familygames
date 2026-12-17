@@ -1,5 +1,17 @@
 # Changelog
 
+## 17 Dec 2026 (Captain Boots 4.2, Star Quest 1.3.1)
+- **Full-screen play with the screen lying down** (shared `.ov` mode in `fg.css`; these two games use it):
+  - The game fills the whole screen. Before, it sat in a middle column between the stats and the buttons.
+  - The arrow pad sits in the bottom-left corner and A/B/C in the bottom-right corner, right under the thumbs. They float on top of the game, half see-through, and brighten while pressed. Sizes follow the screen height.
+  - Score, coins and lives (or star chips, area and health) shrink to one small pill at the top left.
+  - Pause, New, Full and Back become small icon buttons at the top right; Records stays on the home screen.
+  - Standing up, everything stays as before.
+- **Captain Boots:** the in-game timer and level name, the map hint and the level bar move away from the pills and the buttons. The wider screen shows more of the level ahead.
+- **Star Quest:**
+  - The Map button moves to the top middle and Pip's talk box to the top. The hearts and the little map move below the pills.
+  - The camera is never wider than a room, so on a wide screen the whole room fits across and the view scrolls up and down.
+
 ## 17 Dec 2026 (Star Quest 1.3)
 - **60 rooms (11 × 7 grid), three new parts of five rooms each.** Every room has its own background, wall tiles, things in front and life in the air.
   - **Aqua Tanks** (under the Damaged Deck): the lower part of each room is water, drawn in front with a moving surface.

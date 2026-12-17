@@ -1,5 +1,8 @@
 # Star Quest version history
 
+## Version 1.3.1 (17 Dec 2026)
+- 📱 With the screen lying down, the game fills the whole screen and the buttons float on top of it, see-through, close to your thumbs. Score and menu become small pills at the top. The whole room fits across the screen.
+
 ## Version 1.3 (17 Dec 2026)
 - 🗺️ 60 rooms: three new parts of the ship. The Aqua Tanks (swim!), the Outer Hull (outside the ship with less gravity and falling meteors) and the Robot Factory (conveyor belts).
 - ⚡ New gear: the Charge Shot, from the new boss, the Mega Press. The Queen's throne room is sealed with metal blocks that only a charged shot breaks.

@@ -1,5 +1,8 @@
 # Captain Boots version history
 
+## Version 4.2 (17 Dec 2026)
+- 📱 With the screen lying down, the game fills the whole screen and the buttons float on top of it, see-through, close to your thumbs. Score and menu become small pills at the top.
+
 ## Version 4.1.3 (16 Dec 2026)
 - ← The game screen has one Back button: it takes you to this game's home screen (← All games there is the way out).
 

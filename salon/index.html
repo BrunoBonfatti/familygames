@@ -305,6 +305,32 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .ptile select,.seats select{padding-right:28px;background-position:right 9px center}
 
 
+/* full-screen play when the screen lies down (games opt in with .ov): the game fills the whole screen,
+   and the buttons float on top of it, see-through, close to the thumbs. Score and menu shrink to small pills at the top. */
+@media (orientation:landscape){
+  .app.gp.ov{display:block;position:relative;padding:0;height:100%}
+  .app.gp.ov .stage{position:absolute;inset:0;display:block}
+  .app.gp.ov .well{border-radius:0;padding:0;box-shadow:none}
+  .app.gp.ov #topCard{position:absolute;z-index:6;top:max(6px,env(safe-area-inset-top));left:max(8px,var(--sal));display:flex;gap:2px;padding:2px;margin:0;border-radius:12px;
+    background:rgba(8,10,28,.4);border:0;box-shadow:none;width:auto;min-height:0;pointer-events:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .app.gp.ov #topCard>*{background:none;border:0;box-shadow:none;color:#fff;padding:3px 9px;min-height:0;display:flex;flex-direction:row;align-items:center;gap:6px}
+  .app.gp.ov #topCard>* b{font-size:.95rem;line-height:1.1;color:#fff;max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .app.gp.ov #topCard>* small{display:none}
+  .app.gp.ov .controls{position:absolute;z-index:6;top:max(6px,env(safe-area-inset-top));right:max(8px,var(--sar));display:flex!important;gap:6px;width:auto;margin:0}
+  .app.gp.ov .cbtn{min-height:0!important;width:44px;height:44px;padding:0;font-size:0!important;gap:0;border-radius:13px;background:rgba(255,255,255,.32);color:#fff;border:0;box-shadow:none;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .app.gp.ov .cbtn svg{width:22px!important;height:22px!important;stroke:#fff}
+  .app.gp.ov .cbtn span{font-size:0}
+  .app.gp.ov #rankBtn{display:none}
+  .app.gp.ov #bottomCard{position:absolute;inset:0;z-index:5;pointer-events:none;background:none;border:0;box-shadow:none;padding:0;margin:0}
+  .app.gp.ov .gpad{display:block!important;--dp:clamp(124px,30vh,200px);--gb:clamp(60px,16vh,92px)}
+  .app.gp.ov .gpad .dpad{position:absolute;left:max(12px,calc(var(--sal) + 4px));bottom:max(10px,env(safe-area-inset-bottom));pointer-events:auto;background:none}
+  .app.gp.ov .gpad .abtns{position:absolute;right:max(12px,calc(var(--sar) + 4px));bottom:max(10px,env(safe-area-inset-bottom));pointer-events:auto}
+  .app.gp.ov .gpad .dpad i,.app.gp.ov .gpad .gb{opacity:.5;transition:opacity .12s}
+  .app.gp.ov .gpad .dpad i.on,.app.gp.ov .gpad .gb.on{opacity:.9}
+  .app.gp.ov .gpad .dpad .c{opacity:.35}
+}
+
 /* Single-player arcade games: stats row on top, canvas well in the middle, touch pad below */
 .app{grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr) auto;grid-template-areas:"." "top" "stage" "bottom" "." "controls"}
 @media (orientation:landscape) and (min-width:600px){
