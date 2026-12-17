@@ -273,28 +273,37 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
 /*@include home.css*/
 
-/* full-screen play when the screen lies down (games opt in with .ov): the game fills the whole screen,
-   and the buttons float on top of it, see-through, close to the thumbs. Score and menu shrink to small pills at the top. */
-@media (orientation:landscape){
-  .app.gp.ov{display:block;position:relative;padding:0;height:100%}
-  .app.gp.ov .stage{position:absolute;inset:0;display:block}
-  .app.gp.ov .well{border-radius:0;padding:0;box-shadow:none}
-  .app.gp.ov #topCard{position:absolute;z-index:6;top:max(6px,env(safe-area-inset-top));left:max(8px,var(--sal));display:flex;gap:2px;padding:2px;margin:0;border-radius:12px;
-    background:rgba(8,10,28,.4);border:0;box-shadow:none;width:auto;min-height:0;pointer-events:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-  .app.gp.ov #topCard>*{background:none;border:0;box-shadow:none;color:#fff;padding:3px 9px;min-height:0;display:flex;flex-direction:row;align-items:center;gap:6px}
-  .app.gp.ov #topCard>* b{font-size:.95rem;line-height:1.1;color:#fff;max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .app.gp.ov #topCard>* small{display:none}
-  .app.gp.ov .controls{position:absolute;z-index:6;top:max(6px,env(safe-area-inset-top));right:max(8px,var(--sar));display:flex!important;gap:6px;width:auto;margin:0}
-  .app.gp.ov .cbtn{min-height:0!important;width:44px;height:44px;padding:0;font-size:0!important;gap:0;border-radius:13px;background:rgba(255,255,255,.32);color:#fff;border:0;box-shadow:none;
-    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-  .app.gp.ov .cbtn svg{width:22px!important;height:22px!important;stroke:#fff}
-  .app.gp.ov .cbtn span{font-size:0}
-  .app.gp.ov #rankBtn{display:none}
-  .app.gp.ov #bottomCard{position:absolute;inset:0;z-index:5;pointer-events:none;background:none;border:0;box-shadow:none;padding:0;margin:0}
-  .app.gp.ov .gpad{display:block!important;--dp:clamp(124px,30vh,200px);--gb:clamp(60px,16vh,92px)}
-  .app.gp.ov .gpad .dpad{position:absolute;left:max(12px,calc(var(--sal) + 4px));bottom:max(10px,env(safe-area-inset-bottom));pointer-events:auto;background:none}
-  .app.gp.ov .gpad .abtns{position:absolute;right:max(12px,calc(var(--sar) + 4px));bottom:max(10px,env(safe-area-inset-bottom));pointer-events:auto}
-  .app.gp.ov .gpad .dpad i,.app.gp.ov .gpad .gb{opacity:.5;transition:opacity .12s}
-  .app.gp.ov .gpad .dpad i.on,.app.gp.ov .gpad .gb.on{opacity:.9}
-  .app.gp.ov .gpad .dpad .c{opacity:.35}
-}
+/* full-screen play lying down (games opt in with .ov; fg.js sets html.land when the screen is wide, or when the game
+   asks to always play lying down). The game fills the whole screen and the buttons float on top of it, see-through,
+   right under the thumbs. Score and menu shrink to small pills at the top. */
+html.land .app.gp.ov{display:block;position:relative;padding:0;height:100%}
+html.land .app.gp.ov .stage{position:absolute;inset:0;display:block}
+html.land .app.gp.ov .well{border-radius:0;padding:0;box-shadow:none}
+html.land .app.gp.ov #topCard{position:absolute;z-index:6;top:max(6px,env(safe-area-inset-top));left:max(8px,var(--sal));display:flex;gap:2px;padding:2px;margin:0;border-radius:12px;
+  background:rgba(8,10,28,.4);border:0;box-shadow:none;width:auto;min-height:0;pointer-events:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+html.land .app.gp.ov #topCard>*{background:none;border:0;box-shadow:none;color:#fff;padding:3px 9px;min-height:0;display:flex;flex-direction:row;align-items:center;gap:6px}
+html.land .app.gp.ov #topCard>* b{font-size:.95rem;line-height:1.1;color:#fff;max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.land .app.gp.ov #topCard>* small{display:none}
+html.land .app.gp.ov .controls{position:absolute;z-index:6;top:max(6px,env(safe-area-inset-top));right:max(8px,var(--sar));display:flex!important;gap:6px;width:auto;margin:0}
+html.land .app.gp.ov .cbtn{min-height:0!important;width:42px;height:42px;padding:0;font-size:0!important;gap:0;border-radius:13px;background:rgba(255,255,255,.32);color:#fff;border:0;box-shadow:none;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+html.land .app.gp.ov .cbtn svg{width:21px!important;height:21px!important;stroke:#fff}
+html.land .app.gp.ov .cbtn span{font-size:0}
+html.land .app.gp.ov #rankBtn{display:none}
+html.land .app.gp.ov #bottomCard{position:absolute;inset:0;z-index:5;pointer-events:none;background:none;border:0;box-shadow:none;padding:0;margin:0}
+html.land .app.gp.ov .gpad{display:block!important;--dp:clamp(104px,25vmin,160px);--gb:clamp(50px,13.5vmin,76px)}
+html.land .app.gp.ov .gpad .dpad{position:absolute;left:max(10px,calc(var(--sal) + 4px));bottom:max(8px,env(safe-area-inset-bottom));pointer-events:auto;background:none}
+html.land .app.gp.ov .gpad .dpad.h{width:calc(var(--dp)*1.02);height:calc(var(--dp)*.62)}
+html.land .app.gp.ov .gpad .dpad.h .l,html.land .app.gp.ov .gpad .dpad.h .r{width:48%}
+/* A (jump) sits in the corner and B (shoot) right next to it, both big; C is smaller, above them */
+html.land .app.gp.ov .gpad .abtns{position:absolute;right:max(8px,calc(var(--sar) + 2px));bottom:max(8px,env(safe-area-inset-bottom));pointer-events:auto;width:calc(var(--gb)*2.15);height:calc(var(--gb)*1.45)}
+html.land .app.gp.ov .gpad .abtns .gb.a{right:0;left:auto;top:auto;bottom:calc(var(--gb)*.3)}
+html.land .app.gp.ov .gpad .abtns .gb.b{left:0;right:auto;top:auto;bottom:0}
+html.land .app.gp.ov .gpad .abtns.three{height:calc(var(--gb)*2.15)}
+html.land .app.gp.ov .gpad .abtns .gb.c{width:calc(var(--gb)*.78);height:calc(var(--gb)*.78);left:auto;right:calc(var(--gb)*.11);top:0;bottom:auto}
+html.land .app.gp.ov .gpad .abtns .gb.c small{font-size:.5rem}
+html.land .app.gp.ov .gpad .dpad i,html.land .app.gp.ov .gpad .gb{opacity:.5;transition:opacity .12s}
+html.land .app.gp.ov .gpad .dpad i.on,html.land .app.gp.ov .gpad .gb.on{opacity:.9}
+html.land .app.gp.ov .gpad .dpad .c{opacity:.35}
+/* always lying down: when the phone is held upright (or its rotation is locked), the page is turned sideways */
+html.rot body{position:fixed;top:0;left:100vw;left:100dvw;width:100vh;width:100dvh;height:100vw;height:100dvw;transform:rotate(90deg);transform-origin:0 0;overflow:hidden}

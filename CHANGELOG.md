@@ -1,5 +1,19 @@
 # Changelog
 
+## 17 Dec 2026 (Captain Boots 4.2.1, Star Quest 1.3.2, Turbo GP)
+- **See-through buttons, rearranged:**
+  - Smaller: the button size follows the short side of the screen.
+  - A (jump) sits in the bottom-right corner, with B (shoot or sword) right beside it. C is smaller, above A.
+  - The arrow pad is smaller too, so the thumb moves less.
+- **Always play lying down** (new setting, on by default, in Captain Boots, Star Quest and Turbo GP):
+  - When the phone is held upright or its rotation is locked, the game screen turns sideways, so the full-screen layout is always used. The home screen stays upright.
+  - The arrow pad, Turbo GP's touch steering and taps on the Captain Boots map follow the turn.
+  - Android phones that allow it (full screen or installed) are also locked to landscape.
+- **Turbo GP** gets the full-screen layout:
+  - The race fills the whole width.
+  - Speed and turbo readouts, the position tower and the minimap move below the pills. The tower shows the top 3 and you.
+  - The rear mirror stays at the top middle.
+
 ## 17 Dec 2026 (Captain Boots 4.2, Star Quest 1.3.1)
 - **Full-screen play with the screen lying down** (shared `.ov` mode in `fg.css`; these two games use it):
   - The game fills the whole screen. Before, it sat in a middle column between the stats and the buttons.

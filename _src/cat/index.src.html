@@ -22,8 +22,8 @@
 .mapbar button:disabled{background:#777;color:#ddd;box-shadow:none}
 .maphint{position:absolute;left:0;right:0;top:10px;text-align:center;color:#fff;font:800 .85rem ui-rounded,system-ui,sans-serif;text-shadow:0 2px 3px rgba(0,0,0,.6);pointer-events:none}
 /* lying down, full screen: things inside the game move away from the see-through buttons */
-@media (orientation:landscape){.app.ov .hud3{top:calc(max(6px,env(safe-area-inset-top)) + 52px)}.app.ov .maphint{top:calc(max(6px,env(safe-area-inset-top)) + 54px)}
-  .app.ov .mapbar{left:calc(var(--sal) + 25%);right:calc(var(--sar) + 25%)}}
+html.land .app.ov .hud3{top:calc(max(6px,env(safe-area-inset-top)) + 52px)}html.land .app.ov .maphint{top:calc(max(6px,env(safe-area-inset-top)) + 54px)}
+html.land .app.ov .mapbar{left:calc(var(--sal) + 25%);right:calc(var(--sar) + 25%)}
 @media (min-width:700px) and (min-height:600px){.hud3{font-size:19px}.mapbar b{font-size:1.3rem}.mapbar small{font-size:.92rem}.mapbar button{font-size:1.25rem;padding:14px 22px}.maphint{font-size:1rem}}
 </style>
 
@@ -132,8 +132,8 @@ const DIFFS=[
   {name:'Normal',small:'3 lives, 1 hat flap, 300 s clock',lives:3,glide:1.4,flaps:1,bossHp:6,spd:1,time:300},
   {name:'Hard',small:'3 lives, no flaps, faster enemies',lives:3,glide:.8,flaps:0,bossHp:8,spd:1.25,time:240}];
 const app=FG.solo({
-  key:'family-cat-v1',version:'4.2',name:'Captain Boots',
-  changelog:[{v:'4.2',date:'17 Dec 2026',items:['📱 With the screen lying down, the game fills the whole screen and the buttons float on top of it, see-through, close to your thumbs. Score and menu become small pills at the top.']},{v:'4.1.3',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'4.1.2',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'4.1.1',date:'14 Dec 2026',items:['🐾 Fixed: holding forward while jumping or gliding no longer keeps speeding him up. He now tops out at his normal walk or run speed.']},{v:'4.1',date:'14 Dec 2026',items:['🐱 Smoother Captain Boots: his head no longer turns around by itself, the hat no longer spins (it lifts a little when you glide), and the tail is one smooth curve.']},
+  key:'family-cat-v1',version:'4.2.1',name:'Captain Boots',
+  changelog:[{v:'4.2.1',date:'17 Dec 2026',items:["📱 Buttons rearranged for playing lying down: smaller, with Jump in the corner and the main action button right next to it. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright."]},{v:'4.2',date:'17 Dec 2026',items:['📱 With the screen lying down, the game fills the whole screen and the buttons float on top of it, see-through, close to your thumbs. Score and menu become small pills at the top.']},{v:'4.1.3',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'4.1.2',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'4.1.1',date:'14 Dec 2026',items:['🐾 Fixed: holding forward while jumping or gliding no longer keeps speeding him up. He now tops out at his normal walk or run speed.']},{v:'4.1',date:'14 Dec 2026',items:['🐱 Smoother Captain Boots: his head no longer turns around by itself, the hat no longer spins (it lifts a little when you glide), and the tail is one smooth curve.']},
     {v:'4.0.1',date:'13 Dec 2026',items:['🖥️ No more black flashes on the screen.']},
     {v:'4.0',date:'13 Dec 2026',items:['🎨 Captain Boots is now a hand-drawn cartoon in 2D: thick outlines, bright colours, and scenery in layers. Two painted layers behind slide slower than you (far mountains, then hills and trees), and bushes, grass and flowers in front that Captain Boots walks behind.','⚡ Much lighter and smoother: no more 3D, and the game file is about a fifth of the size.','🗺️ The world map is a painted island.']},
     {v:'3.2.2',date:'13 Dec 2026',items:['⚡ Smoother: fewer pixels on tablets, lighter shadows, everything is prepared before the level starts, and the score bar only changes when it needs to.','🐱 Captain Boots no longer leans so far forward when he runs.']},
@@ -150,7 +150,7 @@ const app=FG.solo({
   heroBg:'linear-gradient(135deg,#4a2c6b 0%,#c2410c 55%,#f6c453 100%)',heroArt:['🐱','👢','🎩','⚔️','🏰'],
   blurb:'Captain Boots, the bravest cat in the land, must cross two kingdoms full of traps, beat Brutus the Bulldog and Baron Crow, and find every golden paw.',
   themes:{std:{label:'Standard',sw:['#4a2c6b','#f29e38','#e53935','#5cc23b','#8fd3ff','#ffffff']}},
-  settings:[{id:'diff',label:'Difficulty',def:1,choices:DIFFS.map((d,i)=>({v:i,name:d.name,small:d.small}))}],toggles:[],
+  settings:[{id:'diff',label:'Difficulty',def:1,choices:DIFFS.map((d,i)=>({v:i,name:d.name,small:d.small}))}],toggles:[{id:'land',label:'Always play lying down (full screen)',def:true}],
   howto:['On the map, ◀ ▶ picks a level and A (or Play) starts it. Win a level to open the next one.',
     'Arrow pad ◀ ▶ walks. Hold B to run. A jumps: hold it to jump higher, tap it for a small hop.',
     'Jump against a wall and hold toward it to slide down slowly. Press A to wall-jump to the other side!',
@@ -934,7 +934,7 @@ function render(dt){
 let lastT=0,perfT=0,perfN=0,pr=Math.min(1.5,window.devicePixelRatio||1);/* 1.5 looks just as sharp on a tablet and draws about half the pixels of 2 */
 let quality=2;function setQuality(q){quality=q;}
 const TXT={};function setTxt(id,v){v=String(v);if(TXT[id]!==v){TXT[id]=v;$(id).textContent=v;}}function setHtml(id,v){if(TXT[id]!==v){TXT[id]=v;$(id).innerHTML=v;}}
-function frame(t){const dt=Math.min(100,t-(lastT||t));lastT=t;const g=S.game;
+function frame(t){const dt=Math.min(100,t-(lastT||t));lastT=t;const g=S.game;FG.landMode(S.land!==false&&!!document.getElementById('homeOv')&&document.getElementById('homeOv').hidden);
   if(g&&!g.over&&!app.paused){if(g.mode==='level'&&world&&P)update(dt);else if(g.mode==='map'&&map)updateMap(dt);}
   if(g&&(world||map))render(dt);
   if(g){setTxt('sScore',app.fmt(g.score));setTxt('sCoins',g.coins);setTxt('sLives','🐱×'+Math.max(0,g.lives));setTxt('sWorld',g.mode==='map'?'Map':LEVELS[g.level].code);
@@ -968,7 +968,7 @@ addEventListener('keydown',e=>{if(FG.overlayOpen())return;const k=KM[e.key];if(!
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)K.delete(k);});
 addEventListener('blur',()=>{K.clear();pad.releaseAll();});
 $('well').addEventListener('pointerdown',e=>{const g=S.game;if(!g||g.over||e.target.closest('button'))return;if(app.paused){if(!FG.overlayOpen())app.resume();return;}
-  if(g.mode!=='map'||!map)return;const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W,py=(e.clientY-r.top)/r.height*H;
+  if(g.mode!=='map'||!map)return;const q=FG.localPt(e,cv),px=q.x/q.w*W,py=q.y/q.h*H;
   let best=-1,bd=1e9;MAPN.forEach((n,i)=>{const [x,y]=mapXY(n.x,n.z),d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=i;}});if(best<0||bd>map.U*1.6)return;if(best===g.node)playSelected();else walkMap(best);});
 
 /* ---------- boot: the shell calls newGame; we show the map or the level whenever a game starts or resumes ---------- */

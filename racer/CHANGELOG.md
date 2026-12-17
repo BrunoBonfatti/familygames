@@ -1,5 +1,8 @@
 # Turbo GP version history
 
+## Version 3.9.3 (17 Dec 2026)
+- 📱 Full screen when lying down: the race fills the screen and the buttons float on top, see-through, close to your thumbs. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright.
+
 ## Version 3.9.2 (16 Dec 2026)
 - ← The game screen has one Back button: it takes you to this game's home screen (← All games there is the way out).
 

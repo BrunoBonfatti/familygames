@@ -148,7 +148,8 @@ const FG=(function(){
     function release(k){if(!held.has(k))return;held.delete(k);mark(k,false);if(reps[k]){clearTimeout(reps[k].t);clearInterval(reps[k].i);delete reps[k];}if(o.up)o.up(k);}
     function mark(k,on){const e=cls[k]?el.querySelector('.dpad .'+cls[k]):el.querySelector('.gb.'+k);if(e)e.classList.toggle('on',on);}
     const dp=el.querySelector('.dpad');let dpId=null,dpDir=null;
-    function dirAt(e){const r=dp.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+    function dirAt(e){const r=dp.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+      if(document.documentElement.classList.contains('rot')){const t=x;x=y;y=-t;}// the page is turned sideways
       if(o.dpad==='h')return Math.abs(x)<r.width*.04?dpDir:(x>0?'right':'left');   // left and right only, never up or down
       if(Math.hypot(x,y)<r.width*.12)return null;
       return Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');}
@@ -189,6 +190,19 @@ const FG=(function(){
     };
   }
 
-  return{gamepad,goodbye,clearButton,unlockSound:unlock,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
+  /* play lying down: games with .ov get the full-screen layout when the screen is wide (html.land);
+     with always=true they also get it when the phone is upright, by turning the page sideways (html.rot),
+     and phones that allow it (Android, full screen or installed) are locked to landscape. Cheap to call every frame. */
+  let landWant=null;const portQ=matchMedia('(orientation:portrait)');
+  function landMode(always){if(always===landWant)return;landWant=always;updLand();}
+  function updLand(){const h=document.documentElement,ov=!!document.querySelector('.app.ov');if(!ov||landWant==null)return;
+    const port=portQ.matches,rot=!!landWant&&port;h.classList.toggle('rot',rot);h.classList.toggle('land',!port||rot);
+    if(landWant&&screen.orientation&&screen.orientation.lock&&(document.fullscreenElement||matchMedia('(display-mode: standalone)').matches))screen.orientation.lock('landscape').catch(()=>{});
+    dispatchEvent(new Event('resize'));}
+  if(portQ.addEventListener)portQ.addEventListener('change',updLand);document.addEventListener('fullscreenchange',updLand);
+  /* where a pointer is inside an element, in the element's own (unturned) coordinates */
+  function localPt(e,el){const r=el.getBoundingClientRect();if(document.documentElement.classList.contains('rot'))return{x:e.clientY-r.top,y:r.right-e.clientX,w:r.height,h:r.width};
+    return{x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height};}
+  return{localPt,landMode,gamepad,goodbye,clearButton,unlockSound:unlock,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
     sound:{set:fn=>{soundOn=fn;},tone,noise,sfx,ctx:ac},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,compactHome,engine,appMode};
 })();

@@ -1,5 +1,8 @@
 # Captain Boots version history
 
+## Version 4.2.1 (17 Dec 2026)
+- 📱 Buttons rearranged for playing lying down: smaller, with Jump in the corner and the main action button right next to it. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright.
+
 ## Version 4.2 (17 Dec 2026)
 - 📱 With the screen lying down, the game fills the whole screen and the buttons float on top of it, see-through, close to your thumbs. Score and menu become small pills at the top.
 

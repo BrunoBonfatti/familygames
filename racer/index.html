@@ -305,31 +305,40 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .ptile select,.seats select{padding-right:28px;background-position:right 9px center}
 
 
-/* full-screen play when the screen lies down (games opt in with .ov): the game fills the whole screen,
-   and the buttons float on top of it, see-through, close to the thumbs. Score and menu shrink to small pills at the top. */
-@media (orientation:landscape){
-  .app.gp.ov{display:block;position:relative;padding:0;height:100%}
-  .app.gp.ov .stage{position:absolute;inset:0;display:block}
-  .app.gp.ov .well{border-radius:0;padding:0;box-shadow:none}
-  .app.gp.ov #topCard{position:absolute;z-index:6;top:max(6px,env(safe-area-inset-top));left:max(8px,var(--sal));display:flex;gap:2px;padding:2px;margin:0;border-radius:12px;
-    background:rgba(8,10,28,.4);border:0;box-shadow:none;width:auto;min-height:0;pointer-events:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-  .app.gp.ov #topCard>*{background:none;border:0;box-shadow:none;color:#fff;padding:3px 9px;min-height:0;display:flex;flex-direction:row;align-items:center;gap:6px}
-  .app.gp.ov #topCard>* b{font-size:.95rem;line-height:1.1;color:#fff;max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .app.gp.ov #topCard>* small{display:none}
-  .app.gp.ov .controls{position:absolute;z-index:6;top:max(6px,env(safe-area-inset-top));right:max(8px,var(--sar));display:flex!important;gap:6px;width:auto;margin:0}
-  .app.gp.ov .cbtn{min-height:0!important;width:44px;height:44px;padding:0;font-size:0!important;gap:0;border-radius:13px;background:rgba(255,255,255,.32);color:#fff;border:0;box-shadow:none;
-    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-  .app.gp.ov .cbtn svg{width:22px!important;height:22px!important;stroke:#fff}
-  .app.gp.ov .cbtn span{font-size:0}
-  .app.gp.ov #rankBtn{display:none}
-  .app.gp.ov #bottomCard{position:absolute;inset:0;z-index:5;pointer-events:none;background:none;border:0;box-shadow:none;padding:0;margin:0}
-  .app.gp.ov .gpad{display:block!important;--dp:clamp(124px,30vh,200px);--gb:clamp(60px,16vh,92px)}
-  .app.gp.ov .gpad .dpad{position:absolute;left:max(12px,calc(var(--sal) + 4px));bottom:max(10px,env(safe-area-inset-bottom));pointer-events:auto;background:none}
-  .app.gp.ov .gpad .abtns{position:absolute;right:max(12px,calc(var(--sar) + 4px));bottom:max(10px,env(safe-area-inset-bottom));pointer-events:auto}
-  .app.gp.ov .gpad .dpad i,.app.gp.ov .gpad .gb{opacity:.5;transition:opacity .12s}
-  .app.gp.ov .gpad .dpad i.on,.app.gp.ov .gpad .gb.on{opacity:.9}
-  .app.gp.ov .gpad .dpad .c{opacity:.35}
-}
+/* full-screen play lying down (games opt in with .ov; fg.js sets html.land when the screen is wide, or when the game
+   asks to always play lying down). The game fills the whole screen and the buttons float on top of it, see-through,
+   right under the thumbs. Score and menu shrink to small pills at the top. */
+html.land .app.gp.ov{display:block;position:relative;padding:0;height:100%}
+html.land .app.gp.ov .stage{position:absolute;inset:0;display:block}
+html.land .app.gp.ov .well{border-radius:0;padding:0;box-shadow:none}
+html.land .app.gp.ov #topCard{position:absolute;z-index:6;top:max(6px,env(safe-area-inset-top));left:max(8px,var(--sal));display:flex;gap:2px;padding:2px;margin:0;border-radius:12px;
+  background:rgba(8,10,28,.4);border:0;box-shadow:none;width:auto;min-height:0;pointer-events:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+html.land .app.gp.ov #topCard>*{background:none;border:0;box-shadow:none;color:#fff;padding:3px 9px;min-height:0;display:flex;flex-direction:row;align-items:center;gap:6px}
+html.land .app.gp.ov #topCard>* b{font-size:.95rem;line-height:1.1;color:#fff;max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.land .app.gp.ov #topCard>* small{display:none}
+html.land .app.gp.ov .controls{position:absolute;z-index:6;top:max(6px,env(safe-area-inset-top));right:max(8px,var(--sar));display:flex!important;gap:6px;width:auto;margin:0}
+html.land .app.gp.ov .cbtn{min-height:0!important;width:42px;height:42px;padding:0;font-size:0!important;gap:0;border-radius:13px;background:rgba(255,255,255,.32);color:#fff;border:0;box-shadow:none;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+html.land .app.gp.ov .cbtn svg{width:21px!important;height:21px!important;stroke:#fff}
+html.land .app.gp.ov .cbtn span{font-size:0}
+html.land .app.gp.ov #rankBtn{display:none}
+html.land .app.gp.ov #bottomCard{position:absolute;inset:0;z-index:5;pointer-events:none;background:none;border:0;box-shadow:none;padding:0;margin:0}
+html.land .app.gp.ov .gpad{display:block!important;--dp:clamp(104px,25vmin,160px);--gb:clamp(50px,13.5vmin,76px)}
+html.land .app.gp.ov .gpad .dpad{position:absolute;left:max(10px,calc(var(--sal) + 4px));bottom:max(8px,env(safe-area-inset-bottom));pointer-events:auto;background:none}
+html.land .app.gp.ov .gpad .dpad.h{width:calc(var(--dp)*1.02);height:calc(var(--dp)*.62)}
+html.land .app.gp.ov .gpad .dpad.h .l,html.land .app.gp.ov .gpad .dpad.h .r{width:48%}
+/* A (jump) sits in the corner and B (shoot) right next to it, both big; C is smaller, above them */
+html.land .app.gp.ov .gpad .abtns{position:absolute;right:max(8px,calc(var(--sar) + 2px));bottom:max(8px,env(safe-area-inset-bottom));pointer-events:auto;width:calc(var(--gb)*2.15);height:calc(var(--gb)*1.45)}
+html.land .app.gp.ov .gpad .abtns .gb.a{right:0;left:auto;top:auto;bottom:calc(var(--gb)*.3)}
+html.land .app.gp.ov .gpad .abtns .gb.b{left:0;right:auto;top:auto;bottom:0}
+html.land .app.gp.ov .gpad .abtns.three{height:calc(var(--gb)*2.15)}
+html.land .app.gp.ov .gpad .abtns .gb.c{width:calc(var(--gb)*.78);height:calc(var(--gb)*.78);left:auto;right:calc(var(--gb)*.11);top:0;bottom:auto}
+html.land .app.gp.ov .gpad .abtns .gb.c small{font-size:.5rem}
+html.land .app.gp.ov .gpad .dpad i,html.land .app.gp.ov .gpad .gb{opacity:.5;transition:opacity .12s}
+html.land .app.gp.ov .gpad .dpad i.on,html.land .app.gp.ov .gpad .gb.on{opacity:.9}
+html.land .app.gp.ov .gpad .dpad .c{opacity:.35}
+/* always lying down: when the phone is held upright (or its rotation is locked), the page is turned sideways */
+html.rot body{position:fixed;top:0;left:100vw;left:100dvw;width:100vh;width:100dvh;height:100vw;height:100dvw;transform:rotate(90deg);transform-origin:0 0;overflow:hidden}
 
 /* Single-player arcade games: stats row on top, canvas well in the middle, touch pad below */
 .app{grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr) auto;grid-template-areas:"." "top" "stage" "bottom" "." "controls"}
@@ -397,7 +406,7 @@ details.hcard[open]>summary::after{transform:rotate(180deg)}
 .podium .me .who b{color:#d6423a}
 </style>
 
-<main class="app gp" id="app">
+<main class="app gp ov" id="app">
   <div class="card bstat" id="topCard">
     <div class="box"><b id="sPos">6th</b><small>Position</small></div>
     <div class="box"><b id="sLap">1/2</b><small>Lap</small></div>
@@ -633,7 +642,8 @@ const FG=(function(){
     function release(k){if(!held.has(k))return;held.delete(k);mark(k,false);if(reps[k]){clearTimeout(reps[k].t);clearInterval(reps[k].i);delete reps[k];}if(o.up)o.up(k);}
     function mark(k,on){const e=cls[k]?el.querySelector('.dpad .'+cls[k]):el.querySelector('.gb.'+k);if(e)e.classList.toggle('on',on);}
     const dp=el.querySelector('.dpad');let dpId=null,dpDir=null;
-    function dirAt(e){const r=dp.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+    function dirAt(e){const r=dp.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+      if(document.documentElement.classList.contains('rot')){const t=x;x=y;y=-t;}// the page is turned sideways
       if(o.dpad==='h')return Math.abs(x)<r.width*.04?dpDir:(x>0?'right':'left');   // left and right only, never up or down
       if(Math.hypot(x,y)<r.width*.12)return null;
       return Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');}
@@ -713,7 +723,20 @@ const hEsc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
     };
   }
 
-  return{gamepad,goodbye,clearButton,unlockSound:unlock,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
+  /* play lying down: games with .ov get the full-screen layout when the screen is wide (html.land);
+     with always=true they also get it when the phone is upright, by turning the page sideways (html.rot),
+     and phones that allow it (Android, full screen or installed) are locked to landscape. Cheap to call every frame. */
+  let landWant=null;const portQ=matchMedia('(orientation:portrait)');
+  function landMode(always){if(always===landWant)return;landWant=always;updLand();}
+  function updLand(){const h=document.documentElement,ov=!!document.querySelector('.app.ov');if(!ov||landWant==null)return;
+    const port=portQ.matches,rot=!!landWant&&port;h.classList.toggle('rot',rot);h.classList.toggle('land',!port||rot);
+    if(landWant&&screen.orientation&&screen.orientation.lock&&(document.fullscreenElement||matchMedia('(display-mode: standalone)').matches))screen.orientation.lock('landscape').catch(()=>{});
+    dispatchEvent(new Event('resize'));}
+  if(portQ.addEventListener)portQ.addEventListener('change',updLand);document.addEventListener('fullscreenchange',updLand);
+  /* where a pointer is inside an element, in the element's own (unturned) coordinates */
+  function localPt(e,el){const r=el.getBoundingClientRect();if(document.documentElement.classList.contains('rot'))return{x:e.clientY-r.top,y:r.right-e.clientX,w:r.height,h:r.width};
+    return{x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height};}
+  return{localPt,landMode,gamepad,goodbye,clearButton,unlockSound:unlock,embedded,enterFS,exitFS,isFS,canFS:!!reqFS,$,esc,fmtT,load,save,newId,players,addPlayer,renamePlayer,removePlayer,record,
     sound:{set:fn=>{soundOn=fn;},tone,noise,sfx,ctx:ac},show,hide,overlayOpen,toast,confetti,setupScreen,clock,newsHTML,compactHome,engine,appMode};
 })();
 
@@ -997,8 +1020,8 @@ const MODES=[{v:'cup',name:'Grand Prix',small:'10 races, points and a podium'},{
 const PTS=[25,18,15,12,10,8],SCORE1=[1000,800,650,500,350,200];
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||'th');
 const app=FG.solo({
-  key:'family-racer-v2',version:'3.9.2',name:'Turbo GP',
-  changelog:[{v:'3.9.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'3.9.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'3.9',date:'14 Dec 2026',items:['🏁 The Grand Prix now starts on the track you pick in the settings and goes round all ten from there.','🎨 Stronger, cartoon-bright colours on the scenery, ground and painted panels, like Captain Boots.']},{v:'3.8',date:'14 Dec 2026',items:['🎨 Painted scenery panels: every track now has its own cartoon landscape behind the road (mesas and pyramids, islands with a lighthouse, savanna mountains, pine ridges, a giant bedroom, block hills, a city skyline, snowy alps, crystal peaks, smoking volcanoes) plus a closer panel that slides as you drive.','✏️ Ink outlines on the trees, rocks and props, and stronger, brighter colours.']},{v:'3.7',date:'13 Dec 2026',items:['⚡ Lighter: simpler light on the scenery, fewer pixels, the soft round shadow under each car instead of sun shadows, and wheels drawn in one piece.']},
+  key:'family-racer-v2',version:'3.9.3',name:'Turbo GP',
+  changelog:[{v:'3.9.3',date:'17 Dec 2026',items:["📱 Full screen when lying down: the race fills the screen and the buttons float on top, see-through, close to your thumbs. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright."]},{v:'3.9.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'3.9.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'3.9',date:'14 Dec 2026',items:['🏁 The Grand Prix now starts on the track you pick in the settings and goes round all ten from there.','🎨 Stronger, cartoon-bright colours on the scenery, ground and painted panels, like Captain Boots.']},{v:'3.8',date:'14 Dec 2026',items:['🎨 Painted scenery panels: every track now has its own cartoon landscape behind the road (mesas and pyramids, islands with a lighthouse, savanna mountains, pine ridges, a giant bedroom, block hills, a city skyline, snowy alps, crystal peaks, smoking volcanoes) plus a closer panel that slides as you drive.','✏️ Ink outlines on the trees, rocks and props, and stronger, brighter colours.']},{v:'3.7',date:'13 Dec 2026',items:['⚡ Lighter: simpler light on the scenery, fewer pixels, the soft round shadow under each car instead of sun shadows, and wheels drawn in one piece.']},
     {v:'3.6',date:'13 Dec 2026',items:['✨ New modern look: soft real light, sun shadows under the cars, a real sky with clouds, asphalt with tyre lines, grass and sand without stripes.','🏎️ New cars: smooth glossy bodies, a halo over the driver, wheels that spin and steer, a body that leans in corners and dips when you brake, brake lights.','💨 Tyre smoke when you slide or brake hard, dust when you go off the road, flames with the turbo.']},
     {v:'3.5',date:'12 Dec 2026',items:['🎮 The arrow pad is now just ◀ and ▶ (A gas, B brake, 🔥 turbo), so steering never brakes by mistake.']},
     {v:'3.4',date:'3 Dec 2026',items:['Fixed the hills that covered the road on Block World and Frozen Peaks. The slopes beside the road now stop before they reach another part of the track.','Block World has a new shape that no longer crosses over itself, and the giant pencils in Tiny Town lie beside the road instead of across it.']},
@@ -1022,7 +1045,7 @@ const app=FG.solo({
     {id:'track',label:'Track (Grand Prix starts here)',def:'desert',choices:CUP.map(k=>({v:k,name:TRACKS[k].ic+' '+TRACKS[k].name,small:TRACKS[k].small}))},
     {id:'gas',label:'Gas pedal',def:'hold',choices:[{v:'hold',name:'Hold A to go',small:'A = gas, B = brake, 🔥 = turbo'},{v:'auto',name:'Automatic',small:'The car speeds up by itself, A and 🔥 = turbo'}]},
     {id:'car',label:'Your car',def:'red',choices:CARS.map(c=>({v:c.v,name:c.name}))}],
-  toggles:[],
+  toggles:[{id:'land',label:'Always play lying down (full screen)',def:true}],
   howto:['Grand Prix: race all 10 tracks, 2 laps each. After every race you get points: 1st 25, 2nd 18, 3rd 15, 4th 12, 5th 10, 6th 8. The most points after race 10 wins the cup!',
     'Three buttons: A (red) = gas, hold it to go and let go to slow down. B (blue) = brake, use it before a sharp curve. 🔥 (orange) = turbo.',
     'Steer with ◀ ▶ on the arrow pad (or touch the left or right side of the screen). ▲ is gas too and ▼ is brake. Keyboard: arrows, ▲ or W = gas, ▼ = brake, Space = turbo.',
@@ -1651,6 +1674,7 @@ function carLife(m,v,steer,braking,dt,near,slip,off,T,turbo){const u=m.userData,
   if((slip&&v>MAXV*.15)||(off&&v>MAXV*.25)||(braking&&v>MAXV*.6)){const n=off?2:1;for(let k=0;k<n;k++)for(const x of [-1.2,1.2]){_v.set(x,.35,-1.3+1.3).applyMatrix4(m.matrixWorld);
       const dust=off?C(T.band[0]).multiplyScalar(.85).getHex():0xdfe3e8;puff(_v.x+(Math.random()-.5)*.4,_v.y,_v.z+(Math.random()-.5)*.4,dust,off?1.1:.8,(Math.random()-.5)*1.5,.6+Math.random(),(Math.random()-.5)*1.5,off?.9:.7);}}
   if(turbo&&Math.random()<.6){_v.set(0,.62,-2.9+1.3).applyMatrix4(m.matrixWorld);puff(_v.x,_v.y,_v.z,0xffa040,.7,0,.3,0,.25,true);}}
+const isLand=()=>document.documentElement.classList.contains('land');
 let SPDW=112,lastR=0,W=360,H=520,dpr=1,camA=null,camY=null,quality=2,mirrorRect=null;
 const tmp={},tmp2={},tmp3={},vLook=new THREE.Vector3();
 function placeCar(m,z,x,yaw,bump){const p=at(z-SEG*.65,x,tmp);m.position.set(p.x,p.y+(bump?Math.sin(performance.now()/25)*.07:0),p.z);m.rotation.set(-Math.atan(p.slope)*.9,p.a+yaw,-p.bank*.8,'YXZ');}
@@ -1710,7 +1734,7 @@ function minimap(ctx,g){
   const me=at2(g.z+PLAYERZ),pc=CARS.find(c=>c.v===g.car)||CARS[0];ctx.fillStyle=pc.c;ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(me[0],me[1],Math.max(5,sz*.06),0,7);ctx.fill();ctx.stroke();
 }
 function tower(ctx,g,y){
-  const o=order(g),narrow=W<520,rowH=narrow?18:Math.round(Math.max(20,Math.min(26,H*.034))),fs=Math.round(rowH*.66),w=Math.round(fs*7.2),x=8;
+  const o=order(g),narrow=W<520||isLand(),rowH=narrow?18:Math.round(Math.max(20,Math.min(26,H*.034))),fs=Math.round(rowH*.66),w=Math.round(fs*7.2),x=8;
   const mi=o.indexOf('p'),list=narrow?o.filter((id,i)=>i<3||id==='p'):o;
   ctx.fillStyle='rgba(0,0,0,.42)';rr(ctx,x,y,w,list.length*rowH+8,10);ctx.fill();ctx.textBaseline='middle';ctx.textAlign='left';
   list.forEach((id,k)=>{const i=o.indexOf(id),ry=y+4+k*rowH,me=id==='p';if(me){ctx.fillStyle='rgba(255,213,79,.95)';rr(ctx,x+3,ry,w-6,rowH-1,6);ctx.fill();}
@@ -1721,6 +1745,9 @@ function tower(ctx,g,y){
 }
 function drawHud(){
   const g=S.game;if(!g)return;const ctx=hud.getContext('2d'),T=TRACKS[g.track];ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  // lying down, full screen: the readouts move below the score pill and the menu buttons (the mirror stays at the top)
+  if(mirrorRect){const m=mirrorRect;ctx.strokeStyle='#22252e';ctx.lineWidth=5;rr(ctx,m.x-2,m.y-2,m.w+4,m.h+4,9);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1.5;rr(ctx,m.x+1,m.y+1,m.w-2,m.h-2,7);ctx.stroke();}
+  if(isLand())ctx.translate(0,54);
   if(!renderer){ctx.fillStyle='#333';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font=`800 16px ${FONT}`;ctx.fillText('This device cannot show 3D graphics.',W/2,H/2);return;}
   const kmh=Math.round(g.v/MAXV*240);ctx.fillStyle='rgba(0,0,0,.5)';rr(ctx,8,8,SPDW,34,10);ctx.fill();
   ctx.fillStyle=g.turboT>0?'#ffb74d':'#fff';ctx.font=`900 ${W<440?15:18}px ${FONT}`;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(kmh+' km/h',16,25);
@@ -1728,7 +1755,6 @@ function drawHud(){
   if(S.gas==='hold'&&g.count<=0&&g.time<6000&&g.v<MAXV*.3&&!g.finished&&g.phase==='race'){ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.55)';rr(ctx,W/2-110,H*.38,220,36,12);ctx.fill();ctx.fillStyle='#fff';ctx.font=`900 16px ${FONT}`;ctx.fillText('Hold A to go!',W/2,H*.38+18);ctx.textAlign='left';}
   if(g.phase==='race'&&g.count<=0)tower(ctx,g,82);
   minimap(ctx,g);
-  if(mirrorRect){const m=mirrorRect;ctx.strokeStyle='#22252e';ctx.lineWidth=5;rr(ctx,m.x-2,m.y-2,m.w+4,m.h+4,9);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1.5;rr(ctx,m.x+1,m.y+1,m.w-2,m.h-2,7);ctx.stroke();}
   if((g.count>0||g.time<700)&&!app.paused&&!g.over&&g.phase==='race'){const n=g.count>0?Math.ceil(g.count/1000):0;ctx.textAlign='center';
     if(g.count>0){const lab=g.mode==='cup'?`Race ${g.race+1} of 10 · ${T.name}`:T.name;ctx.font=`900 ${Math.round(Math.max(15,Math.min(W*.05,26)))}px ${FONT}`;const tw=ctx.measureText(lab).width+28,bh=Math.max(30,Math.min(W*.08,42));
       ctx.fillStyle='rgba(0,0,0,.55)';rr(ctx,W/2-tw/2,H*.24,tw,bh,12);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(lab,W/2,H*.24+bh/2);}
@@ -1741,7 +1767,7 @@ function drawHud(){
   const hold=S.gas==='hold';pad.setSub('a',g.phase!=='race'?'Next':hold?'Gas':'Turbo');pad.setSub('c','Turbo ×'+g.turbos);
 }
 function layout(){
-  const st=$('stage');st.style.height='';const sw=st.clientWidth,sh=st.clientHeight;H=Math.max(200,Math.floor(sh));W=Math.max(200,Math.floor(Math.min(sw,H*1.7)));SPDW=W<440?94:112;
+  const st=$('stage');st.style.height='';const sw=st.clientWidth,sh=st.clientHeight;H=Math.max(200,Math.floor(sh));W=Math.max(200,Math.floor(Math.min(sw,H*(isLand()?2.6:1.7))));SPDW=W<440?94:112;
   dpr=Math.min(2,window.devicePixelRatio||1);
   if(renderer){renderer.setPixelRatio(Math.min(dpr,pr));renderer.setSize(W,H,false);}
   cv.style.width=W+'px';cv.style.height=H+'px';hud.width=Math.round(W*dpr);hud.height=Math.round(H*dpr);hud.style.width=W+'px';hud.style.height=H+'px';
@@ -1753,7 +1779,7 @@ addEventListener('resize',layout);
 /* ---------- loop: a slow tablet first drops outlines and half the mirror frames, then pixels ---------- */
 let lastT=0,perfT=0,perfN=0,pr=1.5;
 function frame(t){
-  const dt=Math.min(50,t-(lastT||t));lastT=t;const g=S.game;
+  const dt=Math.min(50,t-(lastT||t));lastT=t;const g=S.game;FG.landMode(S.land!==false&&!!document.getElementById('homeOv')&&document.getElementById('homeOv').hidden);
   if(g&&!g.over&&!app.paused&&g.phase==='race'){if(curTrack!==g.track)buildTrack(g.track);if(g.count<=0)g.started=true;update(g,dt);}
   if(g&&!document.hidden){if(curTrack!==g.track)buildTrack(g.track);render3d();drawHud();}
   if(!app.paused&&g&&g.phase==='race'&&g.count<=0&&dt>0){perfT+=dt;perfN++;if(perfN>=90){const avg=perfT/perfN;perfT=perfN=0;if(avg>23){if(quality>1)quality--;else if(pr>1){pr-=.25;layout();}}}}
@@ -1767,7 +1793,7 @@ function wake(){if(app.paused&&S.game&&!S.game.over&&!FG.overlayOpen())app.resum
 const pad=FG.gamepad($('bottomCard'),{dpad:'h',a:{label:'A',sub:'Gas'},b:{label:'B',sub:'Brake'},c:{label:'🔥',sub:'Turbo ×3'},
   down:k=>{wake();const g=S.game;if(k==='c'||(k==='a'&&(S.gas!=='hold'||!g||g.phase!=='race')))turbo();sync();},up:()=>sync()});
 function sync(){const h=pad.held,t=[...touches.values()];padL=h.has('left')||t.includes('left');padR=h.has('right')||t.includes('right');padB=h.has('b')||h.has('down');padG=h.has('a')||h.has('up');}
-hud.addEventListener('pointerdown',e=>{wake();const r=hud.getBoundingClientRect();touches.set(e.pointerId,e.clientX-r.left<r.width/2?'left':'right');sync();try{hud.setPointerCapture(e.pointerId);}catch(x){}});
+hud.addEventListener('pointerdown',e=>{wake();const q=FG.localPt(e,hud);touches.set(e.pointerId,q.x<q.w/2?'left':'right');sync();try{hud.setPointerCapture(e.pointerId);}catch(x){}});
 ['pointerup','pointercancel'].forEach(t=>hud.addEventListener(t,e=>{touches.delete(e.pointerId);sync();}));
 addEventListener('keydown',e=>{if(FG.overlayOpen())return;if(e.key==='ArrowLeft'||e.key==='a'){keyL=true;e.preventDefault();wake();}if(e.key==='ArrowRight'||e.key==='d'){keyR=true;e.preventDefault();wake();}if(e.key===' '||e.key==='Enter'||((e.key==='ArrowUp'||e.key==='w')&&S.gas!=='hold')){e.preventDefault();turbo();}if((e.key==='ArrowUp'||e.key==='w')&&S.gas==='hold'){keyG=true;e.preventDefault();wake();if(S.game&&S.game.phase!=='race')turbo();}if(e.key==='ArrowDown'||e.key==='s'){keyB=true;e.preventDefault();}});
 addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='w')keyG=false;if(e.key==='ArrowDown'||e.key==='s')keyB=false;if(e.key==='ArrowLeft'||e.key==='a')keyL=false;if(e.key==='ArrowRight'||e.key==='d')keyR=false;});
