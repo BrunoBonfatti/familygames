@@ -1,5 +1,14 @@
 # Changelog
 
+## 17 Dec 2026 (Turbo GP 3.10)
+- **Two buttons only:**
+  - The car always speeds up by itself. The "Gas pedal" setting is gone.
+  - A is now the 🔥 turbo button and shows how many turbos are left; B is the brake. The separate turbo button is gone.
+  - Keyboard: arrows to steer, ▼ to brake, Space for turbo.
+- **The turbo no longer throws the car off the track in curves:**
+  - Before, the outward push grew with the square of speed, so at turbo speed (1.32×) it was about 75% stronger, while steering stayed the same.
+  - Now, with the turbo on, the curve pushes no harder than at normal top speed (and a bit less), and steering is 25% stronger.
+
 ## 17 Dec 2026 (Star Quest 1.4.1, Captain Boots 4.2.3, Turbo GP 3.9.5)
 - **Back button easier to see:** lying down, Back is a solid red button with its arrow and the word "Back", in all three games.
 - **Star Quest: crouch and shoot low.**

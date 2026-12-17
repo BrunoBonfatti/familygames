@@ -1,5 +1,9 @@
 # Turbo GP version history
 
+## Version 3.10 (17 Dec 2026)
+- 🎮 Two buttons only: the car always speeds up by itself, A = 🔥 turbo and B = brake.
+- 🏎️ The turbo no longer throws the car out of the curves: with it on, the steering is a little stronger and the curves push no harder than at normal top speed.
+
 ## Version 3.9.5 (17 Dec 2026)
 - 🔴 Lying down, the Back button is red and easy to see.
 

@@ -1026,8 +1026,8 @@ const MODES=[{v:'cup',name:'Grand Prix',small:'10 races, points and a podium'},{
 const PTS=[25,18,15,12,10,8],SCORE1=[1000,800,650,500,350,200];
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||'th');
 const app=FG.solo({
-  key:'family-racer-v2',version:'3.9.5',name:'Turbo GP',
-  changelog:[{v:'3.9.5',date:'17 Dec 2026',items:['🔴 Lying down, the Back button is red and easy to see.']},{v:'3.9.4',date:'17 Dec 2026',items:['🎮 The C button is the same size as A and B, the restart button is gone (use New game on the home screen), and Continue is the big button there.']},{v:'3.9.3',date:'17 Dec 2026',items:["📱 Full screen when lying down: the race fills the screen and the buttons float on top, see-through, close to your thumbs. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright."]},{v:'3.9.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'3.9.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'3.9',date:'14 Dec 2026',items:['🏁 The Grand Prix now starts on the track you pick in the settings and goes round all ten from there.','🎨 Stronger, cartoon-bright colours on the scenery, ground and painted panels, like Captain Boots.']},{v:'3.8',date:'14 Dec 2026',items:['🎨 Painted scenery panels: every track now has its own cartoon landscape behind the road (mesas and pyramids, islands with a lighthouse, savanna mountains, pine ridges, a giant bedroom, block hills, a city skyline, snowy alps, crystal peaks, smoking volcanoes) plus a closer panel that slides as you drive.','✏️ Ink outlines on the trees, rocks and props, and stronger, brighter colours.']},{v:'3.7',date:'13 Dec 2026',items:['⚡ Lighter: simpler light on the scenery, fewer pixels, the soft round shadow under each car instead of sun shadows, and wheels drawn in one piece.']},
+  key:'family-racer-v2',version:'3.10',name:'Turbo GP',
+  changelog:[{v:'3.10',date:'17 Dec 2026',items:['🎮 Two buttons only: the car always speeds up by itself, A = 🔥 turbo and B = brake.','🏎️ The turbo no longer throws the car out of the curves: with it on, the steering is a little stronger and the curves push no harder than at normal top speed.']},{v:'3.9.5',date:'17 Dec 2026',items:['🔴 Lying down, the Back button is red and easy to see.']},{v:'3.9.4',date:'17 Dec 2026',items:['🎮 The C button is the same size as A and B, the restart button is gone (use New game on the home screen), and Continue is the big button there.']},{v:'3.9.3',date:'17 Dec 2026',items:["📱 Full screen when lying down: the race fills the screen and the buttons float on top, see-through, close to your thumbs. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright."]},{v:'3.9.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'3.9.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'3.9',date:'14 Dec 2026',items:['🏁 The Grand Prix now starts on the track you pick in the settings and goes round all ten from there.','🎨 Stronger, cartoon-bright colours on the scenery, ground and painted panels, like Captain Boots.']},{v:'3.8',date:'14 Dec 2026',items:['🎨 Painted scenery panels: every track now has its own cartoon landscape behind the road (mesas and pyramids, islands with a lighthouse, savanna mountains, pine ridges, a giant bedroom, block hills, a city skyline, snowy alps, crystal peaks, smoking volcanoes) plus a closer panel that slides as you drive.','✏️ Ink outlines on the trees, rocks and props, and stronger, brighter colours.']},{v:'3.7',date:'13 Dec 2026',items:['⚡ Lighter: simpler light on the scenery, fewer pixels, the soft round shadow under each car instead of sun shadows, and wheels drawn in one piece.']},
     {v:'3.6',date:'13 Dec 2026',items:['✨ New modern look: soft real light, sun shadows under the cars, a real sky with clouds, asphalt with tyre lines, grass and sand without stripes.','🏎️ New cars: smooth glossy bodies, a halo over the driver, wheels that spin and steer, a body that leans in corners and dips when you brake, brake lights.','💨 Tyre smoke when you slide or brake hard, dust when you go off the road, flames with the turbo.']},
     {v:'3.5',date:'12 Dec 2026',items:['🎮 The arrow pad is now just ◀ and ▶ (A gas, B brake, 🔥 turbo), so steering never brakes by mistake.']},
     {v:'3.4',date:'3 Dec 2026',items:['Fixed the hills that covered the road on Block World and Frozen Peaks. The slopes beside the road now stop before they reach another part of the track.','Block World has a new shape that no longer crosses over itself, and the giant pencils in Tiny Town lie beside the road instead of across it.']},
@@ -1049,13 +1049,11 @@ const app=FG.solo({
   settings:[{id:'mode',label:'Game',def:'cup',choices:MODES},
     {id:'diff',label:'Rivals',def:0,choices:DIFFS.map((d,i)=>({v:i,name:d.name,small:d.small}))},
     {id:'track',label:'Track (Grand Prix starts here)',def:'desert',choices:CUP.map(k=>({v:k,name:TRACKS[k].ic+' '+TRACKS[k].name,small:TRACKS[k].small}))},
-    {id:'gas',label:'Gas pedal',def:'hold',choices:[{v:'hold',name:'Hold A to go',small:'A = gas, B = brake, 🔥 = turbo'},{v:'auto',name:'Automatic',small:'The car speeds up by itself, A and 🔥 = turbo'}]},
     {id:'car',label:'Your car',def:'red',choices:CARS.map(c=>({v:c.v,name:c.name}))}],
   toggles:[{id:'land',label:'Always play lying down (full screen)',def:true}],
   howto:['Grand Prix: race all 10 tracks, 2 laps each. After every race you get points: 1st 25, 2nd 18, 3rd 15, 4th 12, 5th 10, 6th 8. The most points after race 10 wins the cup!',
-    'Three buttons: A (red) = gas, hold it to go and let go to slow down. B (blue) = brake, use it before a sharp curve. 🔥 (orange) = turbo.',
-    'Steer with ◀ ▶ on the arrow pad (or touch the left or right side of the screen). ▲ is gas too and ▼ is brake. Keyboard: arrows, ▲ or W = gas, ▼ = brake, Space = turbo.',
-    'Gas pedal "Automatic" in the settings: the car speeds up by itself and A is a turbo too.',
+    'The car speeds up by itself. Two buttons: A (red) = 🔥 turbo, B (blue) = brake, use it before a sharp curve.',
+    'Steer with ◀ ▶ on the arrow pad (or touch the left or right side of the screen). Keyboard: arrows to steer, ▼ = brake, Space = turbo.',
     'Drive over the yellow boost strips for a free burst of speed, and grab the floating ⚡ to win an extra turbo.',
     'Mud, puddles, lava and goo slow every car down, and ice and oil make every car slide, the rivals too. On Frozen Peaks the whole road is slippery.',
     'The mirror at the top shows who is behind you. The list on the left shows the order of the race, and the minimap shows the whole track.','Stay on the road: the grass and sand slow you down a lot. In curves the car drifts outwards, so steer into the curve early!'],
@@ -1065,7 +1063,7 @@ const app=FG.solo({
     const i=CUP.indexOf(S.track);return{title:'Next track',sub:TRACKS[CUP[(i+1)%CUP.length]].name,apply:()=>{S.track=CUP[(i+1)%CUP.length];}};},
   newGame,onSettings:()=>{if(S.game&&!S.game.started){S.game=newGame(S);cupUI();}},overDelay:1200,overIcon:'🏁',overTitle:'Race over!'
 });
-const S=app.S;S.theme='std';if(S.gas!=='auto'&&S.gas!=='hold')S.gas='hold';if(!TRACKS[S.track])S.track='desert';if(!MODES.some(m=>m.v===S.mode))S.mode='cup';if(S.diff==null||!DIFFS[S.diff])S.diff=0;
+const S=app.S;S.theme='std';S.gas='auto';// the car always speeds up by itself: A = turbo, B = brakeif(!TRACKS[S.track])S.track='desert';if(!MODES.some(m=>m.v===S.mode))S.mode='cup';if(S.diff==null||!DIFFS[S.diff])S.diff=0;
 
 /* ---------- track: segments, then the 3D centre line ---------- */
 let segs=[],trackLen=0,curTrack='',mini=null,path=null;
@@ -1151,8 +1149,9 @@ function update(g,dt){
   if(!turbo&&g.v>MAXV)g.v=Math.max(MAXV,g.v-MAXV*.5*s);
   const grip=(T.grip||1)*(g.slip>0?.35:1);
   const st=(keyL||padL?-1:0)+(keyR||padR?1:0);g.steer+=(st-g.steer)*Math.min(1,s*10*grip);
-  g.x+=g.steer*s*2.3*Math.min(1,pct*1.5+.2);
-  g.x-=s*2*pct*pct*seg.curve*.13*(grip<1?1.35:1);
+  // with the turbo on, the steering is a little stronger and the curve pushes no harder than at full normal speed
+  g.x+=g.steer*s*2.3*Math.min(1,pct*1.5+.2)*(turbo?1.25:1);
+  const pc=Math.min(pct,1);g.x-=s*2*pc*pc*seg.curve*.13*(grip<1?1.35:1)*(turbo?.8:1);
   if(g.slip>0)g.x+=Math.sin(g.time/120)*s*.5;
   g.x=Math.max(-2.4,Math.min(2.4,g.x));
   if(off&&g.v>MAXV*.3&&Math.random()<.2)g.bump=1;
@@ -1770,7 +1769,7 @@ function drawHud(){
   app.drawPaused(ctx,W,H,Math.min(W,H)/12);
   $('sPos').textContent=ord(g.pos);$('sLap').textContent=`${Math.min(g.laps,g.lap+1)}/${g.laps}`;
   if(g.mode==='cup'){$('sTime').textContent=`${g.race+1}/10`;$('sTimeL').textContent='Race';}else{$('sTime').textContent=fmtT(g.time);$('sTimeL').textContent='Time';}
-  const hold=S.gas==='hold';pad.setSub('a',g.phase!=='race'?'Next':hold?'Gas':'Turbo');pad.setSub('c','Turbo ×'+g.turbos);
+  pad.setSub('a',g.phase!=='race'?'Next':'Turbo ×'+g.turbos);
 }
 function layout(){
   const st=$('stage');st.style.height='';const sw=st.clientWidth,sh=st.clientHeight;H=Math.max(200,Math.floor(sh));W=Math.max(200,Math.floor(Math.min(sw,H*(isLand()?2.6:1.7))));SPDW=W<440?94:112;
@@ -1796,8 +1795,8 @@ function frame(t){
 let padL=false,padR=false,padB=false,padG=false,keyG=false;
 const touches=new Map();
 function wake(){if(app.paused&&S.game&&!S.game.over&&!FG.overlayOpen())app.resume();}
-const pad=FG.gamepad($('bottomCard'),{dpad:'h',a:{label:'A',sub:'Gas'},b:{label:'B',sub:'Brake'},c:{label:'🔥',sub:'Turbo ×3'},
-  down:k=>{wake();const g=S.game;if(k==='c'||(k==='a'&&(S.gas!=='hold'||!g||g.phase!=='race')))turbo();sync();},up:()=>sync()});
+const pad=FG.gamepad($('bottomCard'),{dpad:'h',a:{label:'🔥',sub:'Turbo ×3'},b:{label:'B',sub:'Brake'},
+  down:k=>{wake();if(k==='a')turbo();sync();},up:()=>sync()});
 function sync(){const h=pad.held,t=[...touches.values()];padL=h.has('left')||t.includes('left');padR=h.has('right')||t.includes('right');padB=h.has('b')||h.has('down');padG=h.has('a')||h.has('up');}
 hud.addEventListener('pointerdown',e=>{wake();const q=FG.localPt(e,hud);touches.set(e.pointerId,q.x<q.w/2?'left':'right');sync();try{hud.setPointerCapture(e.pointerId);}catch(x){}});
 ['pointerup','pointercancel'].forEach(t=>hud.addEventListener(t,e=>{touches.delete(e.pointerId);sync();}));
