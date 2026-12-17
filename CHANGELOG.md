@@ -1,5 +1,29 @@
 # Changelog
 
+## 17 Dec 2026 (Star Quest 1.3)
+- **60 rooms (11 × 7 grid), three new parts of five rooms each.** Every room has its own background, wall tiles, things in front and life in the air.
+  - **Aqua Tanks** (under the Damaged Deck): the lower part of each room is water, drawn in front with a moving surface.
+    - In water Arthur sinks slowly and A swims up any number of times. Leaving the water upward gives a push out.
+    - Fish chase you when you are in the water.
+    - Backgrounds: an aquarium window, pumps and pipes, coral and seaweed, a sunken submarine, glowing jellyfish.
+  - **Outer Hull** (past the Hive, outside the ship): about half the gravity, with jumps a little softer to match.
+    - Meteors fall near Arthur, with a red warning mark where they will land.
+    - Backgrounds: solar panels, the ship's engines, a satellite dish, the hull with lit windows and the name STAR QUEST, an asteroid field.
+  - **Robot Factory** (below the hull): conveyor belts on the floor carry Arthur along.
+    - Backgrounds: belts with boxes, an assembly line of robots, a crusher, a control panel with levers, molten metal.
+- **New boss: the Mega Press.** It hovers over Arthur, smashes down, sends shock waves both ways along the floor and opens its weak eye while it is down. When angry, it also drops robots.
+- **New gear: ⚡ Charge Shot** (the Mega Press's prize).
+  - Hold B until the blaster glows, then let go for a big blast that goes through robots.
+  - Only a charged shot breaks metal blocks. The Meteor Queen's throne room is now sealed with metal, and the Robo Captain tells you where to look.
+- **Difficulty** (new setting on the home screen):
+  - **Easy:** slower robots, more hearts dropped, weaker bosses, no elite robots.
+  - **Normal:** as before.
+  - **Hard:** faster and tougher robots, turrets fire more often, stronger and faster bosses, and the Mega Press hits for 2.
+- **Robots get tougher deeper in the ship:**
+  - They get a little faster and stronger in later parts.
+  - Some glow red: these elites are stronger, shoot at you, and drop more hearts.
+- The ship map zooms to the part of the ship you know, so it stays readable on a phone as the ship grows.
+
 ## 16 Dec 2026 (Star Quest 1.2.1)
 - **Arthur redrawn:**
   - Standing still, he holds the blaster up across his chest. Before, it pointed straight forward at hip height.

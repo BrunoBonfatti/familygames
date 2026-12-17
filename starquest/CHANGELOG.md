@@ -1,5 +1,10 @@
 # Star Quest version history
 
+## Version 1.3 (17 Dec 2026)
+- 🗺️ 60 rooms: three new parts of the ship. The Aqua Tanks (swim!), the Outer Hull (outside the ship with less gravity and falling meteors) and the Robot Factory (conveyor belts).
+- ⚡ New gear: the Charge Shot, from the new boss, the Mega Press. The Queen's throne room is sealed with metal blocks that only a charged shot breaks.
+- 🎚️ Difficulty: Easy, Normal or Hard on the home screen. Robots get tougher deeper in the ship, and red elite robots are stronger and shoot.
+
 ## Version 1.2.1 (16 Dec 2026)
 - 👨‍🚀 A nicer Arthur: at rest he holds his blaster up across his chest, and he has rounder boots, knee pads, a belt, a chest panel, eyebrows, a helmet antenna and a little bounce when he lands.
 
