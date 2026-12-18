@@ -1,4 +1,4 @@
-const PREFIX='fg-starquest-',CACHE=PREFIX+'97947352';
+const PREFIX='fg-starquest-',CACHE=PREFIX+'ab452480';
 const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-apple.png", "music/aqua.m4a", "music/boss.m4a", "music/cryo.m4a", "music/dark.m4a", "music/engine.m4a", "music/explore.m4a", "music/final.m4a", "music/garden.m4a", "music/hive.m4a", "music/hull.m4a", "music/labs.m4a"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&(k.startsWith(PREFIX)||(PREFIX==='fg-chess-'&&k.startsWith('family-chess-')))).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

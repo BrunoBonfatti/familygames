@@ -1,5 +1,9 @@
 # Changelog
 
+## 18 Dec 2026 (Star Quest 1.5.1)
+- **Saving is no longer automatic.** Stand at a save station and press B; the B button's label changes to "Save" there, and a "Press B to save" bubble shows above the station. Passing a station no longer saves by accident. Holding B after a save doesn't fire, so you don't shoot right away.
+- **Bigger arrow pad when playing lying down** (Star Quest and Captain Cat): about 145 px on a phone, up from about 104 px, with bigger arrows. The Turbo GP left/right pad is unchanged.
+
 ## 18 Dec 2026 (Star Quest 1.5: music)
 - **Music for Star Quest**, made by `_src/starquest/music/make_music.py`. It reuses the synthesised instruments and the composer from Block Worlds. The composer now also writes in minor, harmonic minor, Dorian and Lydian scales.
 - **Eleven songs** (all instruments synthesised; about 3.2 MB in all; cached for offline play):

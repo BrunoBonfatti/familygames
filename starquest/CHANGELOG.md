@@ -1,5 +1,9 @@
 # Star Quest version history
 
+## Version 1.5.1 (18 Dec 2026)
+- 💾 Saving is not automatic any more: stand at a save station and press B (the button says Save there). Walking past a station no longer saves by accident.
+- 🕹️ A bigger arrow pad when you play lying down.
+
 ## Version 1.5 (18 Dec 2026)
 - 🎵 Music! A song for each part of the ship: an adventure theme in the halls, curious music in the labs, machines in the engine room, a cold one in the Cryo Deck, suspense in the Cargo Hold and the Damaged Deck, something creepy in the Hive, and dreamy music outside on the hull.
 - 👾 Boss fights have their own fast theme, and the Meteor Queen has a big final one. You can turn the music off in Settings.
