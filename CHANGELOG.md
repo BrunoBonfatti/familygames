@@ -1,5 +1,25 @@
 # Changelog
 
+## 18 Dec 2026 (Star Quest 1.5: music)
+- **Music for Star Quest**, made by `_src/starquest/music/make_music.py`. It reuses the synthesised instruments and the composer from Block Worlds. The composer now also writes in minor, harmonic minor, Dorian and Lydian scales.
+- **Eleven songs** (all instruments synthesised; about 3.2 MB in all; cached for offline play):
+
+  | Song | Where | Mood and instruments |
+  |---|---|---|
+  | explore | Ship Halls, Command Center | hopeful space adventure: flute, electric-piano arpeggios, strings, light drums |
+  | labs | Science Labs | curious and mysterious: vibraphone, plucked strings, clarinet, brushes |
+  | garden | Star Garden | bouncy: flute, marimba, bongos |
+  | engine | Engine Room, Robot Factory | busy machines: synth lead, pulsing bass, claps, toms |
+  | cryo | Cryo Deck | cold and quiet: glockenspiel, harp, strings, sleigh bells |
+  | dark | Cargo Hold, Damaged Deck | suspense: low string drone, a heartbeat, a lonely high piano |
+  | hive | Alien Hive | creepy: an odd scale, eerie flute, low tuba, vibraphone, toms |
+  | aqua | Aqua Tanks | floating: flute, harp, strings |
+  | hull | Outer Hull | dreamy space: vibraphone, electric piano, strings |
+  | boss | every boss fight | fast and exciting: synth lead, driving bass, strings, drums |
+  | final | the Meteor Queen | big final theme: saxophone, tuba, strings, drums with tom rolls |
+
+- **How it plays:** each room plays its part's song. A boss switches to the boss theme, the Meteor Queen to the final theme. Songs fade from one to the next and stop when paused, on the home screen or after the win. New "Music" setting, on by default.
+
 ## 18 Dec 2026 (Block Worlds 1.2, was Bloom Blocks)
 - **A theme for everyone:** the game is now **Block Worlds** 🧩, with a new icon and hub tile. Points use ⭐ instead of 🌸. The address stays `/bloom/` and saves carry on.
 - **Eight worlds**, each with its own blocks, sky, scenery behind, things in front, floating bits and friends:

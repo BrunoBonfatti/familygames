@@ -177,18 +177,22 @@ DRUM = dict(kick=kick, snare=snare, hat=hat, ohat=lambda v: hat(v, True), shaker
 
 # ---------------------------------------------------------------- composing
 MAJOR = [0, 2, 4, 5, 7, 9, 11]
-def chord_tones(root, deg, seventh=False):
+MINOR = [0, 2, 3, 5, 7, 8, 10]          # natural minor: darker
+HMINOR = [0, 2, 3, 5, 7, 8, 11]         # harmonic minor: the V chord is major, tense
+DORIAN = [0, 2, 3, 5, 7, 9, 10]
+LYDIAN = [0, 2, 4, 6, 7, 9, 11]         # dreamy, floating
+def chord_tones(root, deg, seventh=False, scale=MAJOR):
     """triad (or 7th chord) on a scale degree, as MIDI notes"""
-    s = [root + MAJOR[(deg + k) % 7] + 12 * ((deg + k) // 7) for k in (0, 2, 4, 6)]
+    s = [root + scale[(deg + k) % 7] + 12 * ((deg + k) // 7) for k in (0, 2, 4, 6)]
     return s if seventh else s[:3]
 
-def melody(rng, root, prog, bars, beats, lo, hi, rhythms, rest=0.15):
+def melody(rng, root, prog, bars, beats, lo, hi, rhythms, rest=0.15, scale=MAJOR):
     """a singable line: steps along the scale, chord notes on the strong beats, a long note to end each phrase"""
-    sc = sorted({root + MAJOR[i % 7] + 12 * (i // 7) - 12 for i in range(28)})
+    sc = sorted({root + scale[i % 7] + 12 * (i // 7) - 12 for i in range(28)})
     sc = [m for m in sc if lo <= m <= hi]
     cur = sc[len(sc) // 2]; out = []
     for b in range(bars):
-        ch = chord_tones(root, prog[b % len(prog)]); pcs = {c % 12 for c in ch}
+        ch = chord_tones(root, prog[b % len(prog)], scale=scale); pcs = {c % 12 for c in ch}
         rh = rhythms[rng.integers(len(rhythms))] if b % 4 != 3 else [beats * 0.5, beats * 0.5] if beats == 4 else [beats]
         t = 0
         for i, dur in enumerate(rh):

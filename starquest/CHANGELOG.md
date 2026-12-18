@@ -1,5 +1,9 @@
 # Star Quest version history
 
+## Version 1.5 (18 Dec 2026)
+- 🎵 Music! A song for each part of the ship: an adventure theme in the halls, curious music in the labs, machines in the engine room, a cold one in the Cryo Deck, suspense in the Cargo Hold and the Damaged Deck, something creepy in the Hive, and dreamy music outside on the hull.
+- 👾 Boss fights have their own fast theme, and the Meteor Queen has a big final one. You can turn the music off in Settings.
+
 ## Version 1.4.1 (17 Dec 2026)
 - 🦆 Hold ▼ on the ground to crouch and shoot low: now you can hit slimes, fish and small robots (standing shots also catch low robots more easily). On ledges, hold ▼ a moment longer to drop down. 🔴 The Back button is red and easy to see.
 
