@@ -46,8 +46,8 @@ html.land .app.ov .talk{top:calc(max(6px,env(safe-area-inset-top)) + 54px);botto
 const {$}=FG;
 /* ======================= the app: Home screen, settings, records ======================= */
 const app=FG.solo({
-  key:'family-starquest-v1',version:'1.5.1',name:'Star Quest',
-  changelog:[{v:'1.5.1',date:'18 Dec 2026',items:['💾 Saving is not automatic any more: stand at a save station and press B (the button says Save there). Walking past a station no longer saves by accident.','🕹️ A bigger arrow pad when you play lying down.']},{v:'1.5',date:'18 Dec 2026',items:['🎵 Music! A song for each part of the ship: an adventure theme in the halls, curious music in the labs, machines in the engine room, a cold one in the Cryo Deck, suspense in the Cargo Hold and the Damaged Deck, something creepy in the Hive, and dreamy music outside on the hull.','👾 Boss fights have their own fast theme, and the Meteor Queen has a big final one. You can turn the music off in Settings.']},{v:'1.4.1',date:'17 Dec 2026',items:['🦆 Hold ▼ on the ground to crouch and shoot low: now you can hit slimes, fish and small robots (standing shots also catch low robots more easily). On ledges, hold ▼ a moment longer to drop down. 🔴 The Back button is red and easy to see.']},{v:'1.4',date:'17 Dec 2026',items:['🚪 The first time you enter a room, its doors stay shut with red bars until you beat every robot in it (you can turn this off in Settings). Rooms you have cleared stay open.','🎮 The C button is the same size as A and B, the restart button is gone (use New game on the home screen), and Continue is the big button there.']},{v:'1.3.2',date:'17 Dec 2026',items:["📱 Buttons rearranged for playing lying down: smaller, with Jump in the corner and the main action button right next to it. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright."]},{v:'1.3.1',date:'17 Dec 2026',items:['📱 With the screen lying down, the game fills the whole screen and the buttons float on top of it, see-through, close to your thumbs. Score and menu become small pills at the top. The whole room fits across the screen.']},{v:'1.3',date:'17 Dec 2026',items:['🗺️ 60 rooms: three new parts of the ship. The Aqua Tanks (swim!), the Outer Hull (outside the ship with less gravity and falling meteors) and the Robot Factory (conveyor belts).','⚡ New gear: the Charge Shot, from the new boss, the Mega Press. The Queen\'s throne room is sealed with metal blocks that only a charged shot breaks.','🎚️ Difficulty: Easy, Normal or Hard on the home screen. Robots get tougher deeper in the ship, and red elite robots are stronger and shoot.']},{v:'1.2.1',date:'16 Dec 2026',items:['👨‍🚀 A nicer Arthur: at rest he holds his blaster up across his chest, and he has rounder boots, knee pads, a belt, a chest panel, eyebrows, a helmet antenna and a little bounce when he lands.']},{v:'1.2',date:'16 Dec 2026',items:['🎨 Nine parts of the ship with five rooms each, and every room has its own picture: Ship Halls, Command Center, Science Labs, Star Garden, Engine Room, Cryo Deck, Cargo Hold, Damaged Deck and the Alien Hive.','🦘 Coming up into a boss room, the talk now waits until you land, and you get a little lift through the floor, so your jump is never cut.']},{v:'1.1',date:'16 Dec 2026',items:['🗺️ The ship is twice as big: 44 rooms. New areas: the Cryo Deck, the Cargo Bay, the Comms Tower and the Alien Hive.','📖 A story: Pip the helper robot, six crew members to rescue, and the Meteor Queen behind it all.','🔱 New gear: Triple Shot (opens green doors), 🪝 Grappling Hook (rings and shutters) and 🥽 X-Ray Visor (invisible walls and secret rooms). Two new bosses.','💥 Robots explode and disappear when you beat them, and they only come back when you save.']},{v:'1.0.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'1.0.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.0',date:'13 Dec 2026',items:['🚀 First version: Arthur explores a starship of 21 rooms in six areas, finds the Double Jump, Dash, Super Blaster and Rocket Boots, beats three bosses and saves the ship. Gentle: no lives, you go back to the last save station.']}],
+  key:'family-starquest-v1',version:'1.6',name:'Star Quest',
+  changelog:[{v:'1.6',date:'18 Dec 2026',items:['😡 Tougher bosses! Every boss has two lives: when the first runs out it goes into RAGE MODE with a red glow, fills its health back up, and attacks faster and harder.','💪 Bosses need many more hits, and a Triple Shot counts as one hit on a boss (not three).']},{v:'1.5.1',date:'18 Dec 2026',items:['💾 Saving is not automatic any more: stand at a save station and press B (the button says Save there). Walking past a station no longer saves by accident.','🕹️ A bigger arrow pad when you play lying down.']},{v:'1.5',date:'18 Dec 2026',items:['🎵 Music! A song for each part of the ship: an adventure theme in the halls, curious music in the labs, machines in the engine room, a cold one in the Cryo Deck, suspense in the Cargo Hold and the Damaged Deck, something creepy in the Hive, and dreamy music outside on the hull.','👾 Boss fights have their own fast theme, and the Meteor Queen has a big final one. You can turn the music off in Settings.']},{v:'1.4.1',date:'17 Dec 2026',items:['🦆 Hold ▼ on the ground to crouch and shoot low: now you can hit slimes, fish and small robots (standing shots also catch low robots more easily). On ledges, hold ▼ a moment longer to drop down. 🔴 The Back button is red and easy to see.']},{v:'1.4',date:'17 Dec 2026',items:['🚪 The first time you enter a room, its doors stay shut with red bars until you beat every robot in it (you can turn this off in Settings). Rooms you have cleared stay open.','🎮 The C button is the same size as A and B, the restart button is gone (use New game on the home screen), and Continue is the big button there.']},{v:'1.3.2',date:'17 Dec 2026',items:["📱 Buttons rearranged for playing lying down: smaller, with Jump in the corner and the main action button right next to it. With 'Always play lying down' on (in Settings), the game turns sideways even when the phone is upright."]},{v:'1.3.1',date:'17 Dec 2026',items:['📱 With the screen lying down, the game fills the whole screen and the buttons float on top of it, see-through, close to your thumbs. Score and menu become small pills at the top. The whole room fits across the screen.']},{v:'1.3',date:'17 Dec 2026',items:['🗺️ 60 rooms: three new parts of the ship. The Aqua Tanks (swim!), the Outer Hull (outside the ship with less gravity and falling meteors) and the Robot Factory (conveyor belts).','⚡ New gear: the Charge Shot, from the new boss, the Mega Press. The Queen\'s throne room is sealed with metal blocks that only a charged shot breaks.','🎚️ Difficulty: Easy, Normal or Hard on the home screen. Robots get tougher deeper in the ship, and red elite robots are stronger and shoot.']},{v:'1.2.1',date:'16 Dec 2026',items:['👨‍🚀 A nicer Arthur: at rest he holds his blaster up across his chest, and he has rounder boots, knee pads, a belt, a chest panel, eyebrows, a helmet antenna and a little bounce when he lands.']},{v:'1.2',date:'16 Dec 2026',items:['🎨 Nine parts of the ship with five rooms each, and every room has its own picture: Ship Halls, Command Center, Science Labs, Star Garden, Engine Room, Cryo Deck, Cargo Hold, Damaged Deck and the Alien Hive.','🦘 Coming up into a boss room, the talk now waits until you land, and you get a little lift through the floor, so your jump is never cut.']},{v:'1.1',date:'16 Dec 2026',items:['🗺️ The ship is twice as big: 44 rooms. New areas: the Cryo Deck, the Cargo Bay, the Comms Tower and the Alien Hive.','📖 A story: Pip the helper robot, six crew members to rescue, and the Meteor Queen behind it all.','🔱 New gear: Triple Shot (opens green doors), 🪝 Grappling Hook (rings and shutters) and 🥽 X-Ray Visor (invisible walls and secret rooms). Two new bosses.','💥 Robots explode and disappear when you beat them, and they only come back when you save.']},{v:'1.0.2',date:'16 Dec 2026',items:['← The game screen has one Back button: it takes you to this game\'s home screen (← All games there is the way out).']},{v:'1.0.1',date:'16 Dec 2026',items:['🧹 Simpler home screen that fits on one page: options are drop-down lists with names only, and records, style, players and how to play open from a row of buttons. The version history moved to this game\'s CHANGELOG.md on GitHub.']},{v:'1.0',date:'13 Dec 2026',items:['🚀 First version: Arthur explores a starship of 21 rooms in six areas, finds the Double Jump, Dash, Super Blaster and Rocket Boots, beats three bosses and saves the ship. Gentle: no lives, you go back to the last save station.']}],
   heroBg:'linear-gradient(135deg,#0b1030 0%,#2f3f8f 55%,#3ddcff 100%)',heroArt:['👦','🚀','⭐','🤖','🪐'],
   blurb:'A meteor storm hit the starship and a strange meteor made the robots silly. With Pip the helper robot, Captain Arthur explores the ship, finds new gear, rescues the crew and stops the Meteor Queen.',
   themes:{std:{label:'Standard',sw:['#0b1030','#2f7de1','#3ddcff','#ffd23f','#ff4d6d','#ffffff']}},
@@ -66,7 +66,7 @@ const app=FG.solo({
     'In the Aqua Tanks press A to swim up. Outside on the Outer Hull there is less gravity, so you float, but watch for falling meteors.',
     'Difficulty: on Easy the robots are slower and drop more hearts. On Hard they are tougher and faster. Deeper parts of the ship have tougher robots, and some glow red: those are stronger and can shoot.',
     'Stand at a 💾 save station and press B to save and get full health. If you lose all your hearts, you go back to the last save station and keep everything you found.',
-    'Find ⭐ star chips and ❤️ energy tanks (one more heart each). Beat the bosses and stop the Meteor Queen to save the ship!',
+    'Find ⭐ star chips and ❤️ energy tanks (one more heart each). Beat the bosses (each one has two lives: the second time it is in rage mode!) and stop the Meteor Queen to save the ship!',
     'Keyboard: ← → move, ↑ aim up, ↓ drop, Space jump, X shoot, Shift or C dash (or hook), H hook, M map.'],
   resultMeta:r=>`${r.won?'ship saved 🚀':'still exploring'} · ⭐ ${r.stars||0} · ❤️ ${r.tanks||0} tanks${r.crew!=null?` · 🧑‍🚀 ${r.crew}/6`:''}`,
   againSub:()=>'A new mission',next:()=>null,
@@ -280,7 +280,7 @@ function enterRoom(R,first){const g=g_();if(!R)return;room=R;g.room=R.id;if(!g.s
     else if(e.t==='boss'){if(!g.bosses[e.k])boss=makeBoss(e.k,x,y);else if(BOSSGEAR[e.k]&&!g.gear[BOSSGEAR[e.k]])pick.push({t:'item',k:BOSSGEAR[e.k],x:R.x0+11,y:R.y0+10.1,id:R.id});}
     else if(e.t==='crew'){if(!g.crew[e.k])pick.push({t:'crew',k:e.k,x,y});}
     else if(!dead[i]){const f=makeFoe(e.t,x,y);f.idx=i;foes.push(f);}});
-  if(boss){showBanner(boss.name,'Watch how it moves, then blast it!',2200);if(BOSS_TALK[boss.k])sayLater(BOSS_TALK[boss.k]);}
+  if(boss){showBanner(boss.name,'It has two lives: beat it twice!',2200);if(BOSS_TALK[boss.k])sayLater(BOSS_TALK[boss.k]);}
   else if(!first)showArea();
   if(!g.areas[R.a]){g.areas[R.a]=1;if(AREA_TALK[R.a])sayLater(AREA_TALK[R.a]);}
   // the first time in a room, its doors stay shut until every robot in it is beaten
@@ -394,10 +394,11 @@ function stepHook(dt){const h=P.hook;if(!h)return false;h.t+=dt;const g=g_();
 function standing(){const y=Math.floor(P.y+.03);for(const x of [P.x-P.w/2+.02,P.x+P.w/2-.02]){const c=tileAt(x,y);if(solid(c)||(c==='='&&P.drop<=0&&Math.abs(P.y-y)<.03))return true;}return false;}
 function onLedge(){const y=Math.floor(P.y+.03);let any=false;for(const x of [P.x-P.w/2+.02,P.x+P.w/2-.02]){const c=tileAt(x,y);if(solid(c))return false;if(c==='=')any=true;}return any;}
 function sfxJump(k){FG.sound.tone(k?660:440,.07,'square',.05);setTimeout(()=>FG.sound.tone(k?880:620,.06,'square',.04),45);}
+let volleyN=0;
 function shoot(){const g=g_(),sup=!!g.gear.super;P.shootCD=sup?.2:.17;P.recoil=1;g.shots++;
   const up=P.aimUp,sx=up?P.x+P.dir*.12:P.x+P.dir*.55,sy=up?P.y-P.h-.1:P.crouch?P.y-.62:P.y-.88;
   const tri=!!g.gear.tri,angs=tri?[-.2,0,.2]:[0];
-  for(const a of angs){const base=up?-Math.PI/2:(P.dir>0?0:Math.PI),an=base+a*(up?1:P.dir);shots.push({x:sx,y:sy,vx:Math.cos(an)*PHY.shotV,vy:Math.sin(an)*PHY.shotV,life:PHY.shotLife,sup,tri,dmg:sup?2:1});}
+  const vol=++volleyN;for(const a of angs){const base=up?-Math.PI/2:(P.dir>0?0:Math.PI),an=base+a*(up?1:P.dir);shots.push({x:sx,y:sy,vx:Math.cos(an)*PHY.shotV,vy:Math.sin(an)*PHY.shotV,life:PHY.shotLife,sup,tri,dmg:sup?2:1,vol});}
   FG.sound.tone(sup?520:900,.05,'sawtooth',.035);if(tri)FG.sound.tone(sup?780:1300,.04,'triangle',.025);}
 function bigShot(){const g=g_();P.shootCD=.3;P.recoil=1;const up=P.aimUp,sx=up?P.x+P.dir*.12:P.x+P.dir*.6,sy=up?P.y-P.h-.1:P.crouch?P.y-.62:P.y-.88;
   shots.push({x:sx,y:sy,vx:up?0:P.dir*PHY.shotV*.85,vy:up?-PHY.shotV*.85:0,life:PHY.shotLife*1.3,sup:true,tri:true,big:true,dmg:5});shake=.15;FG.sound.tone(180,.25,'sawtooth',.06);FG.sound.noise(0,.2,.3,700);}
@@ -421,7 +422,7 @@ function stepShots(dt){const g=g_();
     s.x=nx;s.y=ny;
     for(const f of foes)if(f.hp>0&&Math.abs(f.x-s.x)<f.w/2+(s.big?.4:.18)&&s.y>f.y-f.h-(s.big?.4:.25)&&s.y<f.y+.15){f.hp-=s.dmg;f.hit=.15;if(!s.big)s.life=0;burst(s.x,s.y,'#ffffff',3);
       if(f.hp<=0)killFoe(f);else{FG.sound.tone(300,.04,'square',.04);if(f.t!=='turret')f.x+=Math.sign(s.vx||0)*.12;}break;}
-    if(boss&&s.life>0&&boss.hp>0&&bossHit(boss,s.x,s.y)){s.life=0;damageBoss(s.dmg);burst(s.x,s.y,'#ffffff',4);}}
+    if(boss&&s.life>0&&boss.hp>0&&bossHit(boss,s.x,s.y)){s.life=0;if(!s.vol||s.vol!==boss.lastVol){boss.lastVol=s.vol;damageBoss(s.dmg);}burst(s.x,s.y,'#ffffff',4);}}
   shots=shots.filter(s=>s.life>0);
   for(const b of bolts){b.life-=dt;if(b.warn>0){b.warn-=dt;continue;}b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.g)b.vy+=b.g*dt;if(solid(tileAt(b.x,b.y))){b.life=0;if(b.meteor||b.ice)burst(b.x,b.y-.2,b.c,5,true);}
     if(b.life>0&&Math.abs(b.x-P.x)<.45+b.r&&b.y>P.y-P.h-b.r&&b.y<P.y+b.r){hurtHero(1,b.x);b.life=0;}}
@@ -474,25 +475,30 @@ function burst(x,y,col,n,chunky,dust){for(let i=0;i<n;i++){const a=Math.random()
 function stepFx(dt){for(const f of fx){f.life-=dt;if(f.vx!=null){f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.k==='bit')f.vy+=20*dt;f.rot=(f.rot||0)+(f.vr||0)*dt;}}fx=fx.filter(f=>f.life>0);if(fx.length>260)fx.splice(0,fx.length-260);}
 /* ======================= bosses ======================= */
 function makeBoss(k,x,y){const b={k,x,y,hp:0,max:0,t:0,state:'intro',timer:1.5,dir:-1,hit:0,vx:0,vy:0,phase:1};
-  if(k==='bloom')Object.assign(b,{name:'Thorn Bloom',hp:14,max:14,x:x+2,w:2.2,h:3.4});
-  if(k==='golem')Object.assign(b,{name:'Engine Golem',hp:18,max:18,w:2.4,h:3});
-  if(k==='captain')Object.assign(b,{name:'Robo Captain',hp:26,max:26,x:x-4,y:y-5,w:2,h:1.8,hx:room.x0+11,hy:room.y0+5});
-  if(k==='crab')Object.assign(b,{name:'Frost Crab',hp:24,max:24,w:3,h:1.7});
-  if(k==='queen')Object.assign(b,{name:'Meteor Queen',hp:34,max:34,x:room.x0+11,y:room.y0+4.5,w:2.6,h:2.4,hx:room.x0+11,hy:room.y0+4.5});
-  if(k==='press')Object.assign(b,{name:'Mega Press',hp:30,max:30,x:room.x0+11,y:room.y0+5,w:3.4,h:2,mode:'hover',timer:1.5});
-  b.hp=b.max=Math.round(b.max*DIFF().boss);return b;}
+  if(k==='bloom')Object.assign(b,{name:'Thorn Bloom',max:24,x:x+2,w:2.2,h:3.4});
+  if(k==='golem')Object.assign(b,{name:'Engine Golem',max:28,w:2.4,h:3});
+  if(k==='captain')Object.assign(b,{name:'Robo Captain',max:36,x:x-4,y:y-5,w:2,h:1.8,hx:room.x0+11,hy:room.y0+5});
+  if(k==='crab')Object.assign(b,{name:'Frost Crab',max:34,w:3,h:1.7});
+  if(k==='queen')Object.assign(b,{name:'Meteor Queen',max:48,x:room.x0+11,y:room.y0+4.5,w:2.6,h:2.4,hx:room.x0+11,hy:room.y0+4.5});
+  if(k==='press')Object.assign(b,{name:'Mega Press',max:40,x:room.x0+11,y:room.y0+5,w:3.4,h:2,mode:'hover',timer:1.5});
+  // the health is for one life (there are two: the second is rage mode). The Super Blaster hits twice as hard, so bosses get twice the health once you have it
+  b.hp=b.max=Math.round(b.max*DIFF().boss*(g_().gear.super?2:1));return b;}
 function bossHit(b,x,y){if(b.k==='captain'||b.k==='queen')return Math.abs(x-b.x)<b.w/2+.1&&Math.abs(y-b.y)<b.h/2+.1;return Math.abs(x-b.x)<b.w/2+.1&&y>b.y-b.h-.1&&y<b.y+.1;}
-function damageBoss(n){const b=boss;if(b.state==='intro'||b.hp<=0)return;b.hp-=n;b.hit=.12;FG.sound.tone(220,.05,'square',.05);
+function damageBoss(n){const b=boss;if(b.state==='intro'||b.state==='rage'||b.hp<=0)return;b.hp-=n;
+  if(b.hp<=0&&b.phase===1){b.hp=0;b.phase=2;b.state='rage';b.timer=1.8;shake=.7;bolts=[];b.cd=1.2;   // first life gone: RAGE MODE, and the health fills up again
+    if(b.k==='golem')b.y=room.y0+11;showBanner('😡 RAGE MODE!',b.name+' is back with full power!',1800);FG.sound.noise(0,.7,.45,500);FG.sound.tone(110,.6,'sawtooth',.07);
+    explode(b.x,b.y-(b.k==='captain'||b.k==='queen'?0:b.h/2),'#ff5a3d',1.4);return;}b.hit=.12;FG.sound.tone(220,.05,'square',.05);
   if(b.hp<=0){b.hp=0;b.state='dead';b.timer=1.8;shake=.6;bolts=[];FG.sound.noise(0,.6,.4,600);const cy=b.k==='captain'||b.k==='queen'?0:-b.h/2;
     for(let i=0;i<6;i++)setTimeout(()=>{if(boss&&boss.state==='dead')explode(boss.x+(Math.random()-.5)*boss.w,boss.y+cy+(Math.random()-.5)*boss.h,i%2?'#ffd36b':'#ff8a3d',.8);},i*260);}
-  else if(b.hp<=b.max/2&&b.phase===1){b.phase=2;showBanner('It is getting angry!',null,1200);}}
+}
 function stepBoss(dt){const b=boss;if(!b)return;const g=g_();b.t+=dt;b.hit=Math.max(0,b.hit-dt);
   if(b.state==='intro'){b.timer-=dt;if(b.timer<=0)b.state='fight';return;}
+  if(b.state==='rage'){b.timer-=dt;b.hp=Math.min(b.max,b.hp+b.max*dt/1.4);if(b.timer<=0){b.hp=b.max;b.state='fight';}return;}   // the bar fills back up
   if(b.state==='dead'){b.timer-=dt;if(b.timer<=0){g.bosses[b.k]=1;g.score+=3000;boss=null;foes.forEach(f=>{if(!f.dead)killFoe(f);});
       explode(b.x,b.y-(b.k==='captain'||b.k==='queen'?0:b.h/2),'#ffffff',2.2);
       if(b.k==='queen'){say(OUTRO,winGame);return;}const gear=BOSSGEAR[b.k];pick.push({t:'item',k:gear,x:room.x0+11,y:room.y0+10.1,id:room.id});showBanner('You won! 🏆','Grab the prize',2000);FG.sound.sfx.good();app.save();
       if(BOSS_WIN[b.k])say(BOSS_WIN[b.k]);}return;}
-  const fast=(b.phase===2?1.35:1)*(S.diff==='hard'?1.2:S.diff==='easy'?.85:1);
+  const fast=(b.phase===2?1.45:1)*(S.diff==='hard'?1.2:S.diff==='easy'?.85:1);
   if(b.k==='bloom'){b.cd=(b.cd==null?1.5:b.cd)-dt*fast;
     if(b.cd<=0){b.cd=2.4;const n=b.phase===2?4:3;for(let i=0;i<n;i++){const vx=-(3+i*1.6)*(P.x<b.x?1:-1),vy=-9-i*.6;bolts.push({x:b.x-.6,y:b.y-3,vx,vy,g:18,life:3,r:.22,c:'#a6ff4d'});}FG.sound.tone(260,.12,'triangle',.06);}
     if(b.phase===2&&Math.random()<dt*.25&&foes.length<2)foes.push(makeFoe('hopper',b.x-1.5,b.y));}
@@ -887,6 +893,10 @@ function drawPip(s){const tx=P.x-P.dir*1.1,ty=P.y-2.3+Math.sin(clock*2.4)*.2,k=M
   for(const s2 of [-1,1])blob(s2*.27,-.02,.05,.09,'#c9d1dc',LW*.5);}
 function drawBoss(b){if(b.hit>0&&Math.floor(clock*30)%2)ctx.globalAlpha=.6;const t=b.t;
   if(b.state==='dead'){const k=1-Math.max(0,b.timer)/1.8;if(Math.floor(clock*20)%2)ctx.globalAlpha=.5;ctx.save();ctx.translate((Math.random()-.5)*T*.15*k,(Math.random()-.5)*T*.15*k);drawBossBody(b);ctx.restore();ctx.globalAlpha=1;return;}
+  if(b.phase===2){const cy=b.k==='captain'||b.k==='queen'?b.y:b.y-b.h/2,r=Math.max(b.w,b.h)*(.85+.08*Math.sin(clock*10))*(b.state==='rage'?1.25:1);
+    ctx.setTransform(1,0,0,1,0,0);const sx=ox+b.x*T,sy=oy+cy*T,gl=ctx.createRadialGradient(sx,sy,r*T*.2,sx,sy,r*T);gl.addColorStop(0,'rgba(255,60,30,.45)');gl.addColorStop(1,'rgba(255,60,30,0)');
+    const a0=ctx.globalAlpha;ctx.globalAlpha=1;ctx.fillStyle=gl;ctx.fillRect(sx-r*T,sy-r*T,r*T*2,r*T*2);ctx.globalAlpha=a0;
+    if(b.state==='rage'){ctx.save();ctx.translate((Math.random()-.5)*T*.12,(Math.random()-.5)*T*.12);drawBossBody(b);ctx.restore();ctx.globalAlpha=1;return;}}
   drawBossBody(b);ctx.globalAlpha=1;}
 function drawBossBody(b){const t=b.t;
   if(b.k==='bloom'){at(b.x,b.y,1,-1);const sw=Math.sin(t*1.5)*.08;
@@ -1044,8 +1054,9 @@ function drawHud(){const g=S.game,u=Math.max(16,Math.min(W,H)*.045),top0=ovQ.mat
     if(R.save!=null){ctx.fillStyle='#2ec4b6';ctx.fillRect(x+cs*.35,y+ch*.3,cs*.3,ch*.4);}if(R.boss&&!g.bosses[R.boss]){ctx.fillStyle='#ff3b3b';ctx.fillRect(x+cs*.35,y+ch*.3,cs*.3,ch*.4);}}
   ctx.setTransform(1,0,0,1,0,0);
   if(boss&&boss.state!=='intro'){const w=Math.min(W*.6,u*14),x=(W-w)/2,y=H-u*1.4;ctx.fillStyle='rgba(0,0,0,.55)';rr(ctx,x-6,y-u*.9,w+12,u*1.5,8);ctx.fill();
-    ctx.fillStyle='#ffffff';ctx.font=`900 ${Math.round(u*.6)}px ui-rounded,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(boss.name,W/2,y-u*.15);
-    ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x,y,w,u*.35);ctx.fillStyle='#ff4d5e';ctx.fillRect(x,y,w*boss.hp/boss.max,u*.35);}}
+    ctx.fillStyle='#ffffff';ctx.font=`900 ${Math.round(u*.6)}px ui-rounded,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(boss.name+(boss.phase===2?' 😡':''),W/2,y-u*.15);
+    ctx.font=`${Math.round(u*.5)}px ${EMOJI}`;ctx.textAlign='left';ctx.fillText(boss.phase===2?'🖤❤️':'❤️❤️',x+w-u*1.25,y-u*.15);
+    ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x,y,w,u*.35);ctx.fillStyle=boss.phase===2?(Math.floor(clock*6)%2?'#ff7a00':'#ff3b00'):'#ff4d5e';ctx.fillRect(x,y,w*boss.hp/boss.max,u*.35);}}
 /* ---------- the full map (Map button or M) ---------- */
 function drawMap(){const g=S.game;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(6,8,24,.92)';ctx.fillRect(0,0,W,H);
   // zoom to the part of the ship you know (rooms seen and the ones next to them)
@@ -1127,6 +1138,6 @@ setInterval(()=>{const g=S.game;if(g&&!g.over&&builtFor!==g){builtFor=g;startShi
 if(!S.game||S.game.gear===undefined)S.game=newGame(S);
 layout();requestAnimationFrame(frame);
 app.openHome();
-window.__sq={get S(){return S;},get atSave(){return atSave;},get SONG(){return SONG;},get lock(){return lock;},makeFoe,get bolts(){return bolts;},tileAt,get P(){return P;},get room(){return room;},get ship(){return ship;},get boss(){return boss;},get foes(){return foes;},get pick(){return pick;},ROOMS,LINKS,update,K,tap,startShip,enterRoom,damageBoss,get T(){return T;},get ox(){return ox;},get oy(){return oy;},cv,toggleMap,get talking(){return talking;},talkTap,get hookT(){return hookT;},ROOMGRID,findHook,fireHook,explode,killFoe}; // used by the automatic tests
+window.__sq={damageBoss,get S(){return S;},get atSave(){return atSave;},get SONG(){return SONG;},get lock(){return lock;},makeFoe,get bolts(){return bolts;},tileAt,get P(){return P;},get room(){return room;},get ship(){return ship;},get boss(){return boss;},get foes(){return foes;},get pick(){return pick;},ROOMS,LINKS,update,K,tap,startShip,enterRoom,damageBoss,get T(){return T;},get ox(){return ox;},get oy(){return oy;},cv,toggleMap,get talking(){return talking;},talkTap,get hookT(){return hookT;},ROOMGRID,findHook,fireHook,explode,killFoe}; // used by the automatic tests
 })();
 </script>

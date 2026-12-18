@@ -1,5 +1,14 @@
 # Changelog
 
+## 18 Dec 2026 (Star Quest 1.6: tougher bosses)
+- **Every boss has two lives.** When the first life runs out, the boss goes into **RAGE MODE**:
+  - it shakes and roars for a moment, with a red glow, and its health bar fills up again;
+  - after that its attacks are about 45% faster, and it adds extra bullets and helper robots (the second-phase attacks it already had).
+  - The bar shows ❤️❤️, then 🖤❤️, and flashes orange in rage mode.
+- **More health per life** (Normal, in basic-blaster hits): Thorn Bloom 24, Engine Golem 28, Frost Crab 34, Robo Captain 36, Mega Press 40, Meteor Queen 48. That is doubled once you have the Super Blaster, because it hits twice as hard. Easy is ×0.7 and Hard ×1.35, as before.
+  - Before, each boss had one life of 14–34 hits and turned angry at half health.
+- **The Triple Shot counts once on a boss** (one hit per volley, not three).
+
 ## 18 Dec 2026 (Star Quest 1.5.1)
 - **Saving is no longer automatic.** Stand at a save station and press B; the B button's label changes to "Save" there, and a "Press B to save" bubble shows above the station. Passing a station no longer saves by accident. Holding B after a save doesn't fire, so you don't shoot right away.
 - **Bigger arrow pad when playing lying down** (Star Quest and Captain Cat): about 145 px on a phone, up from about 104 px, with bigger arrows. The Turbo GP left/right pad is unchanged.

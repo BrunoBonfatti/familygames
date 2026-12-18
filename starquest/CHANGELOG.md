@@ -1,5 +1,9 @@
 # Star Quest version history
 
+## Version 1.6 (18 Dec 2026)
+- 😡 Tougher bosses! Every boss has two lives: when the first runs out it goes into RAGE MODE with a red glow, fills its health back up, and attacks faster and harder.
+- 💪 Bosses need many more hits, and a Triple Shot counts as one hit on a boss (not three).
+
 ## Version 1.5.1 (18 Dec 2026)
 - 💾 Saving is not automatic any more: stand at a save station and press B (the button says Save there). Walking past a station no longer saves by accident.
 - 🕹️ A bigger arrow pad when you play lying down.
