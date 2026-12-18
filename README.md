@@ -1,6 +1,6 @@
 # Family Games
 
-Twenty games for the family: Chess, Checkers, Four in a Row, Treasure Trail, Sudoku, Minesweeper, 2048, Block Drop, Brick Blaster, Cheese Chase, Snake, Turbo GP, Captain Boots, Rocket Run, Gem Quest, Marble Rush, Star Quest, and three for little ones: Dance Party, Beauty Salon and Yummy Kitchen. Works offline once opened, and each game installs as an app.
+Twenty-one games for the family: Chess, Checkers, Four in a Row, Treasure Trail, Sudoku, Minesweeper, 2048, Block Drop, Brick Blaster, Cheese Chase, Snake, Turbo GP, Captain Boots, Rocket Run, Gem Quest, Marble Rush, Star Quest, and four for little ones: Dance Party, Beauty Salon, Yummy Kitchen and Bloom Blocks. Works offline once opened, and each game installs as an app.
 
 Play at **https://brunobonfatti.github.io/familygames/**
 
@@ -27,6 +27,7 @@ Play at **https://brunobonfatti.github.io/familygames/**
 | `/familygames/dance/` | Dance Party rhythm game for little ones (6 places, 3 levels) |
 | `/familygames/salon/` | Beauty Salon: hair, nails and make-up |
 | `/familygames/kitchen/` | Yummy Kitchen: burgers, pizzas, ice creams and cakes |
+| `/familygames/bloom/` | Bloom Blocks: flower blocks in a garden bed, fill rows and columns |
 
 ## Editing
 

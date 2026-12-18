@@ -1,5 +1,16 @@
 # Changelog
 
+## 18 Dec 2026 (new game: Bloom Blocks)
+- **Bloom Blocks** (`/bloom/`): a block puzzle for little ones, set in a garden.
+  - **Play:** drag flower blocks from the tray into an 8 × 8 garden bed. Fill a whole row or column and it blooms away: the flowers grow, spin and burst into hearts and petals.
+  - **Scoring:** clearing more than one line at once, or clearing again and again, gives combo points.
+  - **Dragging:** the block in your hand sits above your finger, its shadow shows where it will land, and the lines it would clear glow. It snaps to the nearest spot where it fits.
+  - **Easy** (default): smaller pieces, the first block of each new set always fits, and it is often one that clears a line. 3 🔄 swaps for new blocks.
+  - **Normal:** all the pieces, including the long 5, the 3 × 3 square and the big L, with 1 swap.
+  - **End:** when nothing fits and no swaps are left, "The garden is full!" ends the game. Blocks that can't fit right now are shown faded.
+  - **Garden friends:** every 400 points (700 on Normal) a friend comes to live in the meadow above the bed: bunny, butterfly, ladybug, bee and more.
+  - Best score, background music, a saved game to continue, and its own icon and hub tile.
+
 ## 17 Dec 2026 (Turbo GP 3.10)
 - **Two buttons only:**
   - The car always speeds up by itself. The "Gas pedal" setting is gone.
