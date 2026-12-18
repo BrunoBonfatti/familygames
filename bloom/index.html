@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#b23a7a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bloom Blocks"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-apple.png">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1f7a8f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Block Worlds"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-apple.png">
 <style>:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);padding-top:var(--sat);padding-bottom:var(--sab)}:root.framed{--sat:0px;--sar:0px;--sab:0px;--sal:0px}body{margin:0}[hidden]{display:none!important}</style><script>try{if(window.top!==window.self)document.documentElement.classList.add("framed")}catch(e){document.documentElement.classList.add("framed")}</script></head><body>
-<title>Bloom Blocks</title>
+<title>Block Worlds</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Family Games shared styles */
@@ -417,11 +417,11 @@ html.rot body{position:fixed;top:0;left:100vw;left:100dvw;width:100vh;width:100d
 
 <main class="app kid" id="app">
   <div class="card bstat" id="topCard">
-    <div class="box"><b><span class="e">🌸</span> <span id="sScore">0</span></b><small>Points</small></div>
+    <div class="box"><b><span class="e">⭐</span> <span id="sScore">0</span></b><small>Points</small></div>
     <div class="box"><b><span class="e">🏆</span> <span id="sBest">0</span></b><small>Best</small></div>
     <div class="box"><b id="sLevel">1</b><small>Level</small></div>
   </div>
-  <div class="stage" id="stage"><div class="well kidw" id="well"><canvas id="cv" aria-label="Bloom Blocks"></canvas>
+  <div class="stage" id="stage"><div class="well kidw" id="well"><canvas id="cv" aria-label="Block Worlds"></canvas>
     <button class="swapBtn" id="swapBtn" aria-label="New pieces">🔄 <span id="swapN">3</span></button>
     <div class="kbanner" id="banner" hidden></div></div></div>
   <div id="bottomCard"></div>
@@ -1124,37 +1124,41 @@ const SHAPES=[];for(const b of BASE){const seen=new Set();let c=b.c;const vars=[
 const FLOWERS=[{c:'#ff2e88',p:'#ffd0e6'},{c:'#ffb300',p:'#fff3b0'},{c:'#8a3dff',p:'#e6d6ff'},{c:'#0aa2ff',p:'#d0efff'},{c:'#ff3324',p:'#ffd9d2'},{c:'#0fcf5a',p:'#d0fadf'},{c:'#ff7300',p:'#ffe2c2'}];
 /* the worlds, one per level: each has its own sky, scenery behind, things in front, block pattern, bed and friends */
 const THEMES=[
-  {id:'garden',name:'Flower Garden',e:'🌸',sky:['#3cc8ff','#c9f4ff'],ground:['#7be35a','#36b54a'],frame:['#c47a3c','#8a4b22'],cells:['#7a4a2a','#86542f'],motif:'flower',
-    friends:['🐰','🦋','🐞'],amb:'petal',music:{key:67,inst:'bell',bpm:92}},
+  {id:'jungle',name:'Jungle',e:'🌴',sky:['#1fb8ff','#b8f0ff'],ground:['#5ad15a','#1f8f3a'],frame:['#9a6430','#5a3a1a'],cells:['#2f6b2f','#377a37'],motif:'leaf',
+    friends:['🐒','🦁','🦜'],amb:'leafy',song:'jungle'},
   {id:'beach',name:'Sunny Beach',e:'🏖️',sky:['#2fb8ff','#bff0ff'],ground:['#ffe08a','#ffc95c'],frame:['#ffd27a','#d99a3a'],cells:['#e8b065','#f0bd76'],motif:'star',
-    friends:['🦀','🐢','🦩'],amb:'bubble',music:{key:69,inst:'marimba',bpm:100}},
+    friends:['🦀','🐢','🐬'],amb:'bubble',song:'beach'},
+  {id:'robot',name:'Robot City',e:'🤖',sky:['#14204a','#3f6aa8'],ground:['#6b7a8f','#3d4757'],frame:['#c9d1dc','#6b7a8f'],cells:['#1f2a40','#26334c'],motif:'gear',
+    friends:['🤖','🚗','🚀'],amb:'spark',song:'robot'},
+  {id:'sea',name:'Under the Sea',e:'🐠',sky:['#0077d6','#38d0ff'],ground:['#ffd98a','#f2b65a'],frame:['#ff7a5a','#c4463d'],cells:['#0a4f8f','#0b5a9e'],motif:'shell',
+    friends:['🐠','🐙','🦈'],amb:'bubble',song:'sea'},
+  {id:'dino',name:'Dino Valley',e:'🦖',sky:['#ff9a3c','#ffe3a8'],ground:['#9ccf50','#5f8f2a'],frame:['#a0703c','#6b4422'],cells:['#5a4030','#664a38'],motif:'egg',
+    friends:['🦕','🦖','🐣'],amb:'leafy',song:'dino'},
   {id:'candy',name:'Candy Land',e:'🍭',sky:['#ff7ac8','#ffe0f2'],ground:['#ffb0e0','#ff7cc4'],frame:['#ff5fb4','#c4287f'],cells:['#7b3b26','#874630'],motif:'swirl',
-    friends:['🧁','🦄','🍩'],amb:'sprinkle',music:{key:72,inst:'bell',bpm:104}},
-  {id:'sea',name:'Under the Sea',e:'🐠',sky:['#0077d6','#38d0ff'],ground:['#ffd98a','#f2b65a'],frame:['#ff7a9a','#c43d63'],cells:['#0a4f8f','#0b5a9e'],motif:'shell',
-    friends:['🐠','🐙','🐬'],amb:'bubble',music:{key:64,inst:'flute',bpm:84}},
+    friends:['🧁','🍩','🍪'],amb:'sprinkle',song:'candy'},
   {id:'snow',name:'Snowy Land',e:'❄️',sky:['#5b8cff','#d8ecff'],ground:['#ffffff','#d6ecff'],frame:['#bfe8ff','#6fb8e8'],cells:['#5a8fc4','#6399cc'],motif:'snow',
-    friends:['🐧','⛄','🦭'],amb:'snow',music:{key:65,inst:'bell',bpm:88}},
+    friends:['🐧','⛄','🐻‍❄️'],amb:'snow',song:'snow'},
   {id:'space',name:'Outer Space',e:'🚀',sky:['#14063d','#4a1a8f'],ground:['#8a6bd8','#5a3fb0'],frame:['#9aa8ff','#4a56c4'],cells:['#1b1550','#231c62'],motif:'starburst',
-    friends:['👽','🛸','🪐'],amb:'twinkle',music:{key:62,inst:'pluck',bpm:96}}];
+    friends:['👽','🛸','🪐'],amb:'twinkle',song:'space'}];
 const goalFor=(g,ph)=>Math.round((g.level==='easy'?240:420)*(1+ph*.35));// points to finish a level (each level asks a bit more)
 
 /* ======================= the app ======================= */
 const app=FG.solo({
-  key:'family-bloom-v1',version:'1.1',name:'Bloom Blocks',
-  changelog:[{v:'1.1',date:'18 Dec 2026',items:['🌍 Six levels, each a new world: Flower Garden, Sunny Beach, Candy Land, Under the Sea, Snowy Land and Outer Space, each with its own blocks and friends.','🌈 Brighter colours, and scenery in layers that gently move: far away, behind the garden bed, and in front of it.','⭐ Fill the bar to finish a level: three friends join you on the way, then a party, and off to the next world!']},
+  key:'family-bloom-v1',version:'1.2',name:'Block Worlds',
+  changelog:[{v:'1.2',date:'18 Dec 2026',items:['🧩 New name, Block Worlds, and eight worlds for everyone: Jungle, Sunny Beach, Robot City, Under the Sea, Dino Valley, Candy Land, Snowy Land and Outer Space. New blocks: leaves, gears and dino eggs.','🎵 Real music: a different song for each world, with piano, flute, saxophone, marimba, ukulele, harp, steel drum, tuba, strings and light drums.']},{v:'1.1',date:'18 Dec 2026',items:['🌍 Six levels, each a new world: Flower Garden, Sunny Beach, Candy Land, Under the Sea, Snowy Land and Outer Space, each with its own blocks and friends.','🌈 Brighter colours, and scenery in layers that gently move: far away, behind the garden bed, and in front of it.','⭐ Fill the bar to finish a level: three friends join you on the way, then a party, and off to the next world!']},
     {v:'1.0',date:'18 Dec 2026',items:['🌸 New game: drag flower blocks into the garden bed. Fill a whole row or column and it blooms away! Garden friends come to visit as your points grow.']}],
-  heroBg:'linear-gradient(135deg,#3cc8ff 0%,#ff5fb4 55%,#ffd23f 100%)',heroArt:['🌸','🏖️','🍭','🐠','❄️','🚀'],
-  blurb:'Drag the blocks into the bed. Fill a row or a column to make it bloom, and travel through six worlds!',
-  themes:{std:{label:'Standard',sw:['#ff2e88','#ffb300','#8a3dff','#0aa2ff','#0fcf5a','#3b2440']}},
-  settings:[{id:'level',label:'Level',def:'easy',choices:[{v:'easy',name:'🌱 Easy',small:'Smaller pieces, and one always fits'},{v:'normal',name:'🌻 Normal',small:'All the pieces, like the real thing'}]},
+  heroBg:'linear-gradient(135deg,#1fb8ff 0%,#2fd07a 50%,#ffc933 100%)',heroArt:['🧩','🌴','🤖','🦖','🚀'],
+  blurb:'Drag the blocks onto the board. Fill a row or a column to clear it, and travel through eight worlds!',
+  themes:{std:{label:'Standard',sw:['#0aa2ff','#0fcf5a','#ffb300','#ff3324','#8a3dff','#3b2440']}},
+  settings:[{id:'level',label:'Level',def:'easy',choices:[{v:'easy',name:'🌱 Easy',small:'Smaller pieces, and one always fits'},{v:'normal',name:'🌻 Normal',small:'All the pieces, the full challenge'}]},
     {id:'start',label:'Start in',def:0,choices:THEMES.map((t,i)=>({v:i,name:`${i+1} · ${t.e} ${t.name}`}))}],
   toggles:[{id:'music',label:'Music',def:true}],
   howto:['Drag a block from the bottom into the bed. You can put the three blocks in any order.','Fill a whole row (side to side) or a whole column (top to bottom) and it blooms away. Clear more than one at once, or clear again and again, for a combo!',
-    'Fill the bar at the top to finish the level: three friends join you on the way. Then it is off to the next world: garden, beach, candy, sea, snow and space!',
+    'Fill the bar at the top to finish the level: three friends join you on the way. Then it is off to the next world: jungle, beach, robots, sea, dinosaurs, candy, snow and space!',
     'When none of the blocks fits, the game ends. 🔄 gives you three new blocks (3 times a level on Easy, once on Normal).'],
-  resultMeta:r=>`🌸 ${r.score||0} points · level ${r.phase||1} · 🐰 ${r.friends||0} friends`,
-  againSub:()=>'A new garden bed',next:()=>null,
-  newGame:S=>newGame(S),onPause:()=>showBanner(),onResume:()=>showBanner(),overDelay:300,overIcon:'🌷',overTitle:'No more room!'
+  resultMeta:r=>`⭐ ${r.score||0} points · level ${r.phase||1} · 🐰 ${r.friends||0} friends`,
+  againSub:()=>'A new board',next:()=>null,
+  newGame:S=>newGame(S),onPause:()=>showBanner(),onResume:()=>showBanner(),overDelay:300,overIcon:'🧩',overTitle:'No more room!'
 });
 const S=app.S;S.theme='std';if(S.best==null)S.best=0;
 let bannerT=0;
@@ -1210,7 +1214,7 @@ function levelDone(){const g=S.game,T=TH(g);trans={t:0};g.streak=0;FG.sound.sfx.
     showBanner(`<span class="e">${N2.e}</span> ${N2.name}!`,`Level ${g.phase+1}`,2000);FG.sound.tone(660,.2,'sine',.08);app.save();checkStuck();},2600);}
 function checkStuck(){const g=S.game;if(!g||g.over||trans)return;const can=g.tray.some(p=>p&&anyFit(g.board,p.c));stuck=!can;
   $('swapBtn').classList.toggle('hint',stuck&&g.swaps>0);
-  if(!can&&g.swaps<=0){g.over=true;app.save();setTimeout(()=>{showBanner('<span class="e">🌷</span> No more room!',`${g.score} points`,2200);},300);
+  if(!can&&g.swaps<=0){g.over=true;app.save();setTimeout(()=>{showBanner('<span class="e">🧩</span> No more room!',`${g.score} points`,2200);},300);
     setTimeout(()=>app.finish({score:g.score,time:g.time,friends:g.friends,phase:g.phase+1}),1700);}
   else if(!can)showBanner('<span class="e">🤔</span> No room!','Tap 🔄 for new blocks',2400);}
 function swap(){const g=S.game;if(!g||g.over||g.swaps<=0||trans)return;if(app.paused)app.resume();g.swaps--;g.tray=dealTray(g);trayIn=0;FG.sound.tone(660,.1,'triangle',.09);FG.sound.tone(990,.12,'triangle',.07,.08);app.save();checkStuck();}
@@ -1235,6 +1239,10 @@ function tile(col,s,motif){s=Math.max(8,Math.round(s));motif=motif||(S.game?TH(S
   q.fillStyle='rgba(255,255,255,.42)';rr(q,s*.16,s*.12,s*.68,s*.15,s*.08);q.fill();
   const cx=s/2,cy=s*.55,R=s*.27,sl=Math.max(.8,lw*.5);
   if(motif==='flower'){const pr2=s*.13;for(let i=0;i<5;i++){const a=i/5*Math.PI*2-Math.PI/2;circle(q,cx+Math.cos(a)*pr2*1.2,cy+Math.sin(a)*pr2*1.2,pr2,F.p,0);}circle(q,cx,cy,pr2*.85,'#ffd23f',sl);}
+  else if(motif==='leaf'){q.beginPath();q.moveTo(cx-R*1.05,cy+R*.75);q.quadraticCurveTo(cx-R*1.1,cy-R*.9,cx+R*1.05,cy-R*.8);q.quadraticCurveTo(cx+R*.9,cy+R*.95,cx-R*1.05,cy+R*.75);ink(q,F.p,sl);
+    q.beginPath();q.moveTo(cx-R*.95,cy+R*.68);q.lineTo(cx+R*.75,cy-R*.6);q.lineWidth=sl*1.1;q.strokeStyle=shade(F.c,.9);q.stroke();}
+  else if(motif==='gear'){q.beginPath();for(let i=0;i<16;i++){const a=i/16*Math.PI*2,rr2=i%2?R*.78:R*1.05;q.lineTo(cx+Math.cos(a-.12)*rr2,cy+Math.sin(a-.12)*rr2);q.lineTo(cx+Math.cos(a+.12)*rr2,cy+Math.sin(a+.12)*rr2);}q.closePath();ink(q,F.p,sl);circle(q,cx,cy,R*.32,F.c,sl);}
+  else if(motif==='egg'){ellipse(q,cx,cy,R*.78,R*1.02,0,F.p,sl);for(const [a,b,r2] of [[-.3,-.35,.16],[.32,-.05,.2],[-.15,.4,.14],[.25,.55,.1]])circle(q,cx+a*R,cy+b*R,r2*R,shade(F.c,1.05),0);}
   else if(motif==='star'){starPath(q,cx,cy,R*1.05,5,.52);ink(q,F.p,sl);for(const [a,b] of [[0,-.45],[-.4,.1],[.4,.1]])circle(q,cx+a*R,cy+b*R,s*.03,shade(F.c,.9),0);}
   else if(motif==='swirl'){circle(q,cx,cy,R,F.p,sl);q.beginPath();for(let t=0;t<12;t+=.2){const rr2=R*t/12;q.lineTo(cx+Math.cos(t)*rr2,cy+Math.sin(t)*rr2);}q.lineWidth=s*.055;q.strokeStyle=F.c;q.stroke();}
   else if(motif==='shell'){q.beginPath();q.moveTo(cx,cy+R*.95);for(let i=0;i<=6;i++){const a=Math.PI*(1.1+i*.8/6);q.quadraticCurveTo(cx+Math.cos(a-.07)*R*1.25,cy+Math.sin(a-.07)*R*1.25,cx+Math.cos(a)*R*1.1,cy+Math.sin(a)*R*1.1);}q.closePath();ink(q,F.p,sl);
@@ -1252,10 +1260,18 @@ function buildLayers(){const g=S.game,T=TH(g),W=geo.W,H=geo.H,key=T.id+W+'x'+H+g
   // ---- far: the sky and what is far away
   [farC,q]=lay(farC);const sk=q.createLinearGradient(0,0,0,H);sk.addColorStop(0,T.sky[0]);sk.addColorStop(1,T.sky[1]);q.fillStyle=sk;q.fillRect(-PAD,0,W+PAD*2,H);
   const m=Math.min(W,H),cloud=(cx,cy,r,col)=>{for(const [dx,dy,k] of [[0,0,1],[r,r*.2,.8],[-r,r*.25,.75],[r*.4,-r*.4,.7]])circle(q,cx+dx,cy+dy,r*k,col,0);};
-  if(T.id==='garden'||T.id==='beach'||T.id==='candy'){circle(q,W*.86,H*.08,m*.08,T.id==='candy'?'#fff3a0':'#ffe44d',0);q.globalAlpha=.35;circle(q,W*.86,H*.08,m*.13,'#fff6b0',0);q.globalAlpha=1;
+  if(['jungle','beach','candy','dino'].includes(T.id)){circle(q,W*.86,H*.08,m*(T.id==='dino'?.12:.08),T.id==='candy'?'#fff3a0':T.id==='dino'?'#ffcf4d':'#ffe44d',0);q.globalAlpha=.35;circle(q,W*.86,H*.08,m*.13,'#fff6b0',0);q.globalAlpha=1;
     for(let i=0;i<5;i++)cloud(R()*W,H*(.05+R()*.22),m*(.035+R()*.03),T.id==='candy'?'#ffffff':'rgba(255,255,255,.95)');}
-  if(T.id==='garden'){for(const [y0,col,amp] of [[.48,'#5fd0a0',.06],[.56,'#4ac46b',.05]]){q.beginPath();q.moveTo(-PAD,H);for(let i=0;i<=24;i++){const t=i/24;q.lineTo(-PAD+(W+PAD*2)*t,H*y0+Math.sin(t*7+y0*9)*H*amp);}q.lineTo(W+PAD,H);q.closePath();q.fillStyle=col;q.fill();}
-    for(let i=0;i<6;i++){const tx=R()*W,ty=H*(.42+R()*.08);q.fillStyle='#7a4a2a';q.fillRect(tx-3,ty,6,H*.08);circle(q,tx,ty,m*.045,'#2fae4f',lw*.6);}}
+  if(T.id==='jungle'){for(const [y0,col] of [[.3,'#7fc6b0'],[.4,'#4fae7a']]){q.beginPath();q.moveTo(-PAD,H);for(let i=0;i<=10;i++){const t=i/10;q.lineTo(-PAD+(W+PAD*2)*t,H*y0+((i*37)%5)*H*.025-(i%2?H*.06:0));}q.lineTo(W+PAD,H);q.closePath();q.fillStyle=col;q.fill();}
+    q.fillStyle='rgba(220,250,255,.85)';q.fillRect(W*.62,H*.3,m*.035,H*.3);q.globalAlpha=.5;ellipse(q,W*.62+m*.017,H*.6,m*.07,m*.02,0,'#ffffff',0);q.globalAlpha=1;
+    for(let i=0;i<4;i++){q.globalAlpha=.5;ellipse(q,R()*W,H*(.3+R()*.15),m*.2,m*.03,0,'#ffffff',0);q.globalAlpha=1;}}
+  if(T.id==='robot'){for(let i=0;i<70;i++){q.fillStyle=`rgba(255,255,255,${.3+R()*.6})`;q.fillRect(R()*(W+PAD*2)-PAD,R()*H*.4,1.5,1.5);}circle(q,W*.18,H*.1,m*.06,'#f4f1c8',0);
+    for(let i=0;i<16;i++){const bw=m*(.06+R()*.08),bh=H*(.15+R()*.3),bx2=-PAD+i*(W+PAD*2)/16,by2=H*.62-bh;q.fillStyle=i%2?'#2a3a66':'#22305a';q.fillRect(bx2,by2,bw,bh);
+      for(let yy=by2+6;yy<H*.6;yy+=9)for(let xx=bx2+4;xx<bx2+bw-4;xx+=8)if(R()<.45){q.fillStyle=R()<.5?'#ffe066':'#7fe3ff';q.fillRect(xx,yy,3.5,4);}}}
+  if(T.id==='dino'){q.fillStyle='#8a5a4a';q.beginPath();q.moveTo(W*.45,H*.6);q.lineTo(W*.62,H*.28);q.lineTo(W*.7,H*.28);q.lineTo(W*.9,H*.6);q.closePath();q.fill();q.lineWidth=lw;q.strokeStyle=rgba(INK,.4);q.stroke();
+    q.fillStyle='#ff5a2a';q.beginPath();q.moveTo(W*.62,H*.28);q.lineTo(W*.66,H*.36);q.lineTo(W*.7,H*.28);q.closePath();q.fill();for(let k=0;k<4;k++){q.globalAlpha=.5;circle(q,W*.66+k*m*.03,H*.24-k*H*.04,m*(.03+k*.012),'#b0a0a0',0);}q.globalAlpha=1;
+    for(const [a,b] of [[.2,.16],[.32,.22]]){q.strokeStyle=INK;q.lineWidth=lw;q.beginPath();q.moveTo(W*a-m*.04,H*b);q.quadraticCurveTo(W*a,H*b-m*.03,W*a+m*.04,H*b);q.stroke();}
+    q.beginPath();q.moveTo(-PAD,H);for(let i=0;i<=20;i++){const t=i/20;q.lineTo(-PAD+(W+PAD*2)*t,H*.55+Math.sin(t*6)*H*.03);}q.lineTo(W+PAD,H);q.closePath();q.fillStyle='#c9a06a';q.fill();}
   if(T.id==='beach'){q.fillStyle='#0a8fe0';q.fillRect(-PAD,H*.42,W+PAD*2,H*.16);q.fillStyle='#35c0ff';q.fillRect(-PAD,H*.42,W+PAD*2,H*.03);
     for(let i=0;i<14;i++){q.strokeStyle='rgba(255,255,255,.7)';q.lineWidth=2;q.beginPath();const wx=R()*W,wy=H*(.46+R()*.1);q.moveTo(wx,wy);q.quadraticCurveTo(wx+8,wy-4,wx+16,wy);q.stroke();}
     q.fillStyle='#ffffff';q.beginPath();q.moveTo(W*.18,H*.44);q.lineTo(W*.24,H*.33);q.lineTo(W*.24,H*.44);q.closePath();q.fill();q.fillStyle='#ff5a4e';q.fillRect(W*.13,H*.44,W*.14,H*.02);}
@@ -1273,8 +1289,13 @@ function buildLayers(){const g=S.game,T=TH(g),W=geo.W,H=geo.H,key=T.id+W+'x'+H+g
   [midC,q]=lay(midC);const hz=geo.land?.66:Math.min(.8,(geo.slots[0].y)/H+.01),hy=hz*H;const gr=q.createLinearGradient(0,hy,0,H);gr.addColorStop(0,T.ground[0]);gr.addColorStop(1,T.ground[1]);
   if(T.id!=='space'){q.beginPath();q.moveTo(-PAD,H);for(let i=0;i<=24;i++){const t=i/24;q.lineTo(-PAD+(W+PAD*2)*t,hy+Math.sin(t*8+1)*H*.02);}q.lineTo(W+PAD,H);q.closePath();q.fillStyle=gr;q.fill();q.lineWidth=lw;q.strokeStyle=rgba(INK,.35);q.stroke();}
   else{circle(q,W*.5,H*1.45,W*1.05,T.ground[1],lw);for(let i=0;i<10;i++)circle(q,R()*W,H*(.68+R()*.28),m*(.015+R()*.03),shade(T.ground[1],.8),0);}
-  if(T.id==='garden'){q.fillStyle='#ffffff';q.strokeStyle=INK;q.lineWidth=lw*.8;for(let px=-PAD;px<W+PAD;px+=m*.065){rr(q,px,hy-H*.04,m*.035,H*.08,3);q.fill();q.stroke();}rr(q,-PAD,hy-H*.015,W+PAD*2,6,3);q.fill();q.stroke();
-    for(let i=0;i<9;i++){const tx=-PAD+R()*(W+PAD*2),ty=hy-H*.02;q.fillStyle='#8a5532';q.fillRect(tx-4,ty-H*.12,8,H*.12);circle(q,tx,ty-H*.15,m*.07,'#25b04a',lw);circle(q,tx-m*.03,ty-H*.17,m*.025,'#ff3324',0);}}
+  if(T.id==='jungle'){for(let i=0;i<8;i++){const tx=-PAD+R()*(W+PAD*2),ty=hy;q.fillStyle='#6b4422';q.fillRect(tx-m*.012,ty-H*.22,m*.024,H*.22);for(const [dx,dy,r2] of [[0,-.24,.08],[-.05,-.2,.06],[.05,-.2,.06]])circle(q,tx+dx*m,ty+dy*H,m*r2,i%2?'#1f9a3f':'#2fb04f',lw);
+      q.strokeStyle='#2f8a3a';q.lineWidth=lw*1.3;q.beginPath();q.moveTo(tx+m*.04,ty-H*.2);q.quadraticCurveTo(tx+m*.06,ty-H*.1,tx+m*.05,ty-H*.05);q.stroke();}
+    for(let i=0;i<10;i++)circle(q,-PAD+R()*(W+PAD*2),hy+H*.01,m*(.03+R()*.03),'#2a9a46',lw*.6);}
+  if(T.id==='robot'){for(let i=0;i<6;i++){const bw=m*.12,bh=H*(.12+R()*.1),bx2=-PAD+R()*(W+PAD*2),by2=hy-bh;q.fillStyle='#5a6a82';q.fillRect(bx2,by2,bw,bh);q.lineWidth=lw;q.strokeStyle=INK;q.strokeRect(bx2,by2,bw,bh);
+      q.beginPath();q.moveTo(bx2+bw/2,by2);q.lineTo(bx2+bw/2,by2-H*.05);q.stroke();circle(q,bx2+bw/2,by2-H*.05,m*.01,'#ff3b3b',0);for(let k=0;k<3;k++){q.fillStyle='#7fe3ff';q.fillRect(bx2+bw*.15,by2+bh*(.2+k*.25),bw*.7,bh*.1);}}}
+  if(T.id==='dino'){for(let i=0;i<9;i++){const px=-PAD+R()*(W+PAD*2),py=hy+H*.01;for(let k=0;k<5;k++){const a=-Math.PI/2+(k-2)*.45;q.save();q.translate(px,py);q.rotate(a+Math.PI/2);ellipse(q,0,-m*.06,m*.018,m*.065,0,'#3f8f2a',lw*.5);q.restore();}}
+    for(let i=0;i<4;i++)ellipse(q,-PAD+R()*(W+PAD*2),hy+H*.02,m*.05,m*.03,0,'#9a8a7a',lw*.7);}
   if(T.id==='beach'){for(let i=0;i<3;i++){const px=[W*.06,W*.94,W*.5][i],py=hy+H*.03;q.strokeStyle='#8a5532';q.lineWidth=m*.025;q.beginPath();q.moveTo(px,py);q.quadraticCurveTo(px+m*.05,py-H*.12,px+m*.02,py-H*.22);q.stroke();
       for(let k=0;k<6;k++){const a=k/6*Math.PI*2;ellipse(q,px+m*.02+Math.cos(a)*m*.07,py-H*.22+Math.sin(a)*m*.025,m*.08,m*.022,a,'#1fbf5a',lw*.6);}}
     for(let i=0;i<5;i++)circle(q,R()*W,hy+H*(.05+R()*.15),m*.012,'#ffffff',0);}
@@ -1297,8 +1318,14 @@ function buildLayers(){const g=S.game,T=TH(g),W=geo.W,H=geo.H,key=T.id+W+'x'+H+g
 /* things in front of the bed, drawn every frame so they can sway */
 function drawFront(t,sw){const g=S.game,T=TH(g),W=geo.W,H=geo.H,m=Math.min(W,H),lw=Math.max(1.5,m*.006);x.save();x.translate(sw*1.4,0);
   const bot=geo.land?H:geo.slots[0].y+geo.slots[0].h*.15,side=(fn)=>{fn(-m*.02,1);fn(W+m*.02,-1);};
-  if(T.id==='garden'){side((X,d)=>{for(let k=0;k<4;k++){const a=d*(.3+k*.25)+Math.sin(t*1.5+k)*.06;x.save();x.translate(X,H+m*.02);x.rotate(a);ellipse(x,0,-m*.13,m*.05,m*.15,0,k%2?'#1fa84a':'#36c95a',lw);x.restore();}});
-    drawEmoji(x,'🌷',m*.06,H-m*.1,m*.12,Math.sin(t)*.1);drawEmoji(x,'🌻',W-m*.07,H-m*.13,m*.14,Math.sin(t+1)*.1);}
+  if(T.id==='jungle'){side((X,d)=>{for(let k=0;k<3;k++){const a=d*(.35+k*.35)+Math.sin(t*1.3+k)*.06;x.save();x.translate(X,H+m*.02);x.rotate(a);ellipse(x,0,-m*.15,m*.075,m*.17,0,k%2?'#168a3a':'#22a84a',lw);
+      x.beginPath();x.moveTo(0,-m*.02);x.lineTo(0,-m*.3);x.strokeStyle='#0f6a2a';x.lineWidth=lw;x.stroke();x.restore();}});
+    side((X,d)=>{x.beginPath();x.moveTo(X+d*m*.05,-2);for(let y=0;y<=6;y++)x.lineTo(X+d*m*.05+Math.sin(t*1.2+y)*m*.01,y*m*.035);x.strokeStyle='#2f8a3a';x.lineWidth=lw*1.6;x.stroke();circle(x,X+d*m*.05,6*m*.035,m*.018,'#22a84a',lw*.5);});
+    drawEmoji(x,'🦜',W-m*.07,m*.24+(geo.land?0:H*.08)+Math.sin(t*2)*m*.01,m*.09);}
+  if(T.id==='robot'){const gear=(cx,cy,r,rot,col)=>{x.beginPath();for(let i=0;i<20;i++){const a=i/20*Math.PI*2+rot,rr2=i%2?r*.8:r;x.lineTo(cx+Math.cos(a)*rr2,cy+Math.sin(a)*rr2);}x.closePath();ink(x,col,lw);circle(x,cx,cy,r*.3,'#3d4757',lw*.7);};
+    gear(-m*.01,H-m*.02,m*.12,t*.6,'#c9d1dc');gear(m*.13,H+m*.03,m*.07,-t*1.0,'#ffb300');gear(W+m*.01,H-m*.03,m*.1,-t*.7,'#8a96a3');drawEmoji(x,'🤖',W-m*.12,H-m*.16,m*.1);}
+  if(T.id==='dino'){side((X,d)=>{for(let k=0;k<4;k++){const a=d*(.25+k*.3)+Math.sin(t*1.4+k)*.05;x.save();x.translate(X,H+m*.02);x.rotate(a);for(let j2=0;j2<6;j2++){ellipse(x,(j2%2?1:-1)*m*.025,-m*(.05+j2*.035),m*.03,m*.012,(j2%2?1:-1)*.5,'#3f9a2a',lw*.5);}
+      x.beginPath();x.moveTo(0,0);x.lineTo(0,-m*.24);x.strokeStyle='#2f7a1f';x.lineWidth=lw;x.stroke();x.restore();}});drawEmoji(x,'🥚',W-m*.08,H-m*.05,m*.08);drawEmoji(x,'🦴',m*.1,H-m*.03,m*.07,.4);}
   if(T.id==='beach'){drawEmoji(x,'🏰',W-m*.08,H-m*.08,m*.15);drawEmoji(x,'🐚',m*.06,H-m*.05,m*.09);side((X,d)=>{for(let k=0;k<4;k++){const a=d*(1.9+k*.32)+Math.sin(t*1.2+k)*.07;x.save();x.translate(X,-m*.02);x.rotate(a);ellipse(x,0,-m*.16,m*.035,m*.17,0,'#1fbf5a',lw);x.restore();}});}
   if(T.id==='candy'){side((X,d)=>{x.save();x.translate(X+d*m*.05,H);x.rotate(-d*.12+Math.sin(t)*.04);x.lineWidth=m*.03;x.strokeStyle=INK;x.beginPath();x.moveTo(0,0);x.lineTo(0,-m*.2);x.arc(-d*m*.05,-m*.2,m*.05,0,Math.PI,d>0);x.stroke();
       x.strokeStyle='#ffffff';x.lineWidth=m*.022;x.stroke();x.setLineDash([m*.02,m*.02]);x.strokeStyle='#ff3324';x.stroke();x.setLineDash([]);x.restore();});drawEmoji(x,'🍬',W*.5+Math.sin(t)*m*.02,-m*.01+m*.03,m*.07,Math.sin(t*2)*.3);}
@@ -1309,10 +1336,10 @@ function drawFront(t,sw){const g=S.game,T=TH(g),W=geo.W,H=geo.H,m=Math.min(W,H),
   if(T.id==='space'){drawEmoji(x,'🪐',m*.07,H-m*.08,m*.13,Math.sin(t*.5)*.1);drawEmoji(x,'🌍',W-m*.06,m*.06+(geo.land?0:H*.11),m*.09);const sx2=((t*.15)%2-.3)*W*1.2;if(sx2<W*1.1){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;x.beginPath();x.moveTo(sx2,H*.2);x.lineTo(sx2-m*.12,H*.2-m*.06);x.stroke();}}
   x.restore();
   // a little life in the air
-  const k=T.amb;if(rnd()<.08){const W2=W+40;amb.push(k==='snow'?{k,x:rnd()*W2-20,y:-10,vx:(rnd()-.5)*10,vy:25+rnd()*20,t:0}:k==='bubble'?{k,x:rnd()*W,y:H+10,vx:0,vy:-30-rnd()*30,t:0}:k==='petal'||k==='sprinkle'?{k,x:-10,y:rnd()*H*.7,vx:30+rnd()*30,vy:8,t:0,c:pick(['#ff2e88','#ffb300','#8a3dff','#0aa2ff','#0fcf5a'])}:{k,x:rnd()*W,y:rnd()*H,vx:0,vy:0,t:0});}
-  for(const a of amb){a.t+=1/60;a.x+=(a.vx+Math.sin(a.t*2)*8)/60;a.y+=a.vy/60;x.globalAlpha=k==='twinkle'?Math.max(0,Math.sin(a.t*3)):.85;
+  const k=T.amb;if(rnd()<.08){const W2=W+40;amb.push(k==='snow'?{k,x:rnd()*W2-20,y:-10,vx:(rnd()-.5)*10,vy:25+rnd()*20,t:0}:k==='bubble'?{k,x:rnd()*W,y:H+10,vx:0,vy:-30-rnd()*30,t:0}:k==='petal'||k==='sprinkle'||k==='leafy'?{k,x:-10,y:rnd()*H*.7,vx:30+rnd()*30,vy:8,t:0,c:k==='leafy'?pick(['#22a84a','#7ad13a','#0f8a3a']):pick(['#ff2e88','#ffb300','#8a3dff','#0aa2ff','#0fcf5a'])}:{k,x:rnd()*W,y:rnd()*H,vx:0,vy:0,t:0});}
+  for(const a of amb){a.t+=1/60;a.x+=(a.vx+Math.sin(a.t*2)*8)/60;a.y+=a.vy/60;x.globalAlpha=k==='twinkle'||k==='spark'?Math.max(0,Math.sin(a.t*3)):.85;
     if(a.k==='snow')circle(x,a.x,a.y,m*.008,'#ffffff',0);else if(a.k==='bubble'){x.beginPath();x.arc(a.x,a.y,m*.012,0,7);x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=1.5;x.stroke();}
-    else if(a.k==='twinkle'){starPath(x,a.x,a.y,m*.012,4,.35);ink(x,'#ffffff',0);}else{x.save();x.translate(a.x,a.y);x.rotate(a.t*3);x.fillStyle=a.c;x.fillRect(-m*.008,-m*.004,m*.016,m*.008);x.restore();}}
+    else if(a.k==='twinkle'||a.k==='spark'){starPath(x,a.x,a.y,m*.012,4,.35);ink(x,a.k==='spark'?'#ffe066':'#ffffff',0);}else{x.save();x.translate(a.x,a.y);x.rotate(a.t*3);x.fillStyle=a.c;x.fillRect(-m*.008,-m*.004,m*.016,m*.008);x.restore();}}
   x.globalAlpha=1;for(let i=amb.length-1;i>=0;i--){const a=amb[i];if(a.y>H+20||a.y<-20||a.x>W+30||a.t>6)amb.splice(i,1);}if(amb.length>60)amb.splice(0,amb.length-60);}
 function pieceSize(c){return[Math.max(...c.map(p=>p[0]))+1,Math.max(...c.map(p=>p[1]))+1];}
 function render(dt){const W=geo.W,H=geo.H,g=S.game;x.setTransform(pr,0,0,pr,0,0);x.lineCap='round';x.lineJoin='round';if(!g)return;buildLayers();const c=geo.cell,t=performance.now()/1000,T=TH(g);
@@ -1357,6 +1384,24 @@ cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;[dr
 function endDrag(e){if(!drag||(e&&e.pointerId!==drag.id))return;const d=drag;drag=null;if(d.gx!=null){place(d.i,d.gx,d.gy);}else FG.sound.tone(300,.06,'triangle',.05);}
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 
+/* ======================= music =======================
+   Real songs, one per world, made by music/make_music.py (piano, flute, sax, marimba, ukulele, harp, steel drum, tuba, strings, light drums).
+   While a song loads, or if it can't play, the little built-in tune plays instead. */
+const SONG={buf:{},loading:{},cur:null,src:null,gain:null};
+const tune=(on,name)=>KID.music.want(on,{seed:'bw'+name,bpm:96,key:65,inst:'bell',vol:.45});
+function songOff(){const ac=FG.sound.ctx&&FG.sound.ctx();if(!SONG.src||!ac)return;const s0=SONG.src,g0=SONG.gain,now=ac.currentTime;g0.gain.cancelScheduledValues(now);g0.gain.setValueAtTime(g0.gain.value,now);g0.gain.linearRampToValueAtTime(0,now+.6);
+  setTimeout(()=>{try{s0.stop();s0.disconnect();g0.disconnect();}catch(_){}},800);SONG.src=null;SONG.cur=null;}
+function songWant(on,name){const ac=FG.sound.ctx&&FG.sound.ctx();
+  if(!on||!name){songOff();tune(false,'');return;}
+  if(!ac){tune(true,name);return;}
+  if(SONG.cur===name&&SONG.src){tune(false,'');return;}
+  const b=SONG.buf[name];
+  if(b===undefined){tune(true,name);if(!SONG.loading[name]){SONG.loading[name]=1;fetch('music/'+name+'.m4a').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).then(buf=>{SONG.buf[name]=buf;}).catch(()=>{SONG.buf[name]=null;});}return;}
+  if(!b){tune(true,name);return;}
+  if(ac.state!=='running')return;
+  tune(false,'');songOff();const g2=ac.createGain(),now=ac.currentTime;g2.gain.setValueAtTime(0,now);g2.gain.linearRampToValueAtTime(.6,now+1.2);g2.connect(ac.destination);
+  const src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(g2);src.start();SONG.src=src;SONG.gain=g2;SONG.cur=name;}
+
 /* ======================= loop ======================= */
 let lastT=0,builtFor=null;
 const TXT={};function setTxt(id,v){v=String(v);if(TXT[id]!==v){TXT[id]=v;$(id).textContent=v;}}
@@ -1364,8 +1409,7 @@ function frame(tm){const dt=Math.min(.05,(tm-(lastT||tm))/1000);lastT=tm;const g
   if(g&&builtFor!==g){builtFor=g;if(g.phase==null){g.phase=0;g.p0=0;g.pf=0;}pops=[];clearing=[];drag=null;trayIn=0;trans=null;fx.p=[];amb.length=0;layersFor='';if(!g.tray||g.tray.length!==3||g.tray.every(t=>!t))g.tray=dealTray(g);
     const T=TH(g);showBanner(`<span class="e">${T.e}</span> ${T.name}`,`Level ${g.phase+1} · fill the bar to meet 3 friends`,2200);setTimeout(checkStuck,300);}
   if(g&&!g.over&&!app.paused&&!FG.overlayOpen())g.time+=dt*1000;
-  const mu=g?TH(g).music:{key:67,inst:'bell',bpm:92};
-  KID.music.want(!!(S.music&&S.sound&&g&&!g.over&&!app.paused&&!FG.overlayOpen()&&!document.hidden),{seed:'bloom'+(g?g.phase%THEMES.length:0),bpm:mu.bpm,key:mu.key,inst:mu.inst,vol:.5});
+  songWant(!!(S.music&&S.sound&&g&&!g.over&&!app.paused&&!FG.overlayOpen()&&!document.hidden),g?TH(g).song:null);
   if(g){render(dt);setTxt('sScore',g.score);setTxt('sBest',Math.max(S.best||0,g.score));setTxt('sLevel',`${g.phase+1} · ${TH(g).name}`);setTxt('swapN',g.swaps);$('swapBtn').disabled=g.swaps<=0||g.over||!!trans;}
   requestAnimationFrame(frame);}
 function layout(){const s=$('stage');const w=Math.floor(s.clientWidth),h=Math.floor(s.clientHeight);if(w<10||h<10)return;
@@ -1374,7 +1418,7 @@ if(window.ResizeObserver)new ResizeObserver(()=>layout()).observe($('stage'));ad
 if(!S.game)S.game=newGame(S);
 layout();requestAnimationFrame(frame);
 app.openHome();
-window.__bloom={get S(){return S;},get geo(){return geo;},place,fits,anyFit,lines,dealTray,SHAPES,swap,THEMES,levelDone,get trans(){return trans;}};
+window.__bloom={get S(){return S;},get SONG(){return SONG;},get geo(){return geo;},place,fits,anyFit,lines,dealTray,SHAPES,swap,THEMES,levelDone,get trans(){return trans;}};
 })();
 </script>
 

@@ -1,4 +1,8 @@
-# Bloom Blocks version history
+# Block Worlds version history
+
+## Version 1.2 (18 Dec 2026)
+- 🧩 New name, Block Worlds, and eight worlds for everyone: Jungle, Sunny Beach, Robot City, Under the Sea, Dino Valley, Candy Land, Snowy Land and Outer Space. New blocks: leaves, gears and dino eggs.
+- 🎵 Real music: a different song for each world, with piano, flute, saxophone, marimba, ukulele, harp, steel drum, tuba, strings and light drums.
 
 ## Version 1.1 (18 Dec 2026)
 - 🌍 Six levels, each a new world: Flower Garden, Sunny Beach, Candy Land, Under the Sea, Snowy Land and Outer Space, each with its own blocks and friends.

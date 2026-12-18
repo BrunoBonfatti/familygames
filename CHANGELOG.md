@@ -1,5 +1,41 @@
 # Changelog
 
+## 18 Dec 2026 (Block Worlds 1.2, was Bloom Blocks)
+- **A theme for everyone:** the game is now **Block Worlds** 🧩, with a new icon and hub tile. Points use ⭐ instead of 🌸. The address stays `/bloom/` and saves carry on.
+- **Eight worlds**, each with its own blocks, sky, scenery behind, things in front, floating bits and friends:
+
+  | World | Blocks | Scenery | Friends |
+  |---|---|---|---|
+  | Jungle | leaves | misty mountains, waterfall, trees with vines, big leaves, vines, a parrot | 🐒🦁🦜 |
+  | Sunny Beach | starfish | sea, sailboat, palms, sandcastle | 🦀🐢🐬 |
+  | Robot City | gears | night skyline with lit windows, antenna buildings, turning gears, a robot | 🤖🚗🚀 |
+  | Under the Sea | shells | light rays, fish, coral, swaying seaweed | 🐠🐙🦈 |
+  | Dino Valley | dino eggs | sunset volcano with smoke, flying pterosaurs, ferns, rocks, an egg and a bone | 🦕🦖🐣 |
+  | Candy Land | candy swirls | candy towers, lollipops, candy canes | 🧁🍩🍪 |
+  | Snowy Land | snowflakes | snowy mountains, pines, icicles, snowman | 🐧⛄🐻‍❄️ |
+  | Outer Space | sparkle stars | nebulas, ringed planet, shooting star | 👽🛸🪐 |
+
+  The Flower Garden world is gone.
+- **Real music, a different song for each world**, made by `_src/bloom/music/make_music.py`:
+  - Every instrument is synthesised with numpy (no samples): piano, electric piano, flute, saxophone, clarinet, marimba, vibraphone, glockenspiel, steel drum, ukulele, harp (plucked strings), bass, tuba, strings and synth.
+  - Light drums: kick, snare, hats, shaker, brushes, bongos and congas, toms, claps, sleigh bells.
+  - The songs:
+
+    | World | Style |
+    |---|---|
+    | Jungle | flute, marimba and bongos |
+    | Beach | steel drum, ukulele and shaker |
+    | Robot City | synth, arpeggios and electronic drums |
+    | Sea | flute, harp, strings and brushes |
+    | Dino | clarinet, tuba and piano |
+    | Candy | glockenspiel, piano and pop drums |
+    | Snow | a waltz with glockenspiel, piano, strings and sleigh bells |
+    | Space | swing jazz with sax, electric piano, walking bass and vibes |
+
+  - Each song is composed from a chord progression with a seeded melody, mixed with a soft reverb and a gentle limiter, and made to loop with no seam: what rings past the end is added to the start.
+  - Saved as AAC (.m4a) at 64 kbps: 30 to 42 s each, about 2.3 MB for all eight. The files are cached for offline play (build.py now copies a game's `music/` folder).
+  - In the game, songs fade in and out when the world changes. The little built-in tune plays while a song loads or if it can't play.
+
 ## 18 Dec 2026 (Bloom Blocks 1.1)
 - **Six levels, six worlds:**
 
