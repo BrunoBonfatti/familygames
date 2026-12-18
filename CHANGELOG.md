@@ -1,5 +1,8 @@
 # Changelog
 
+## 18 Dec 2026 (Star Quest 1.6.1)
+- **Dash shield.** While dashing, and for 0.25 s after, nothing can hurt Arthur: bullets, meteors, robots and bosses pass through him, and a blue bubble shows around him. This makes it possible to dash through the Meteor Queen's attacks that fill the screen.
+
 ## 18 Dec 2026 (Star Quest 1.6: tougher bosses)
 - **Every boss has two lives.** When the first life runs out, the boss goes into **RAGE MODE**:
   - it shakes and roars for a moment, with a red glow, and its health bar fills up again;

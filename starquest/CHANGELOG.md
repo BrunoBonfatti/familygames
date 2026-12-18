@@ -1,5 +1,8 @@
 # Star Quest version history
 
+## Version 1.6.1 (18 Dec 2026)
+- 💨 Dash shield: while you dash (and a moment after) nothing can hurt you, with a blue bubble around you. Dash straight through bullets, meteors and bosses, like the Meteor Queen's big attacks!
+
 ## Version 1.6 (18 Dec 2026)
 - 😡 Tougher bosses! Every boss has two lives: when the first runs out it goes into RAGE MODE with a red glow, fills its health back up, and attacks faster and harder.
 - 💪 Bosses need many more hits, and a Triple Shot counts as one hit on a boss (not three).
