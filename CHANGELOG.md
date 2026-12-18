@@ -1,5 +1,29 @@
 # Changelog
 
+## 18 Dec 2026 (Bloom Blocks 1.1)
+- **Six levels, six worlds:**
+
+  | Level | World | Block | Friends |
+  |---|---|---|---|
+  | 1 | Flower Garden | 🌸 flowers | 🐰🦋🐞 |
+  | 2 | Sunny Beach | ⭐ starfish | 🦀🐢🦩 |
+  | 3 | Candy Land | 🍭 candy swirls | 🧁🦄🍩 |
+  | 4 | Under the Sea | 🐚 shells | 🐠🐙🐬 |
+  | 5 | Snowy Land | ❄️ snowflakes | 🐧⛄🦭 |
+  | 6 | Outer Space | ✨ sparkle stars | 👽🛸🪐 |
+
+  - Each world also has its own sky, bed frame, cell colour, little music and floating bits in the air: petals, bubbles, sprinkles, snow or twinkles.
+  - A bar at the top fills with points. The three friends join at a third, two thirds and the end.
+  - A full bar gives a party: confetti, every block blooms away and the next world begins. Swaps refill for each level, and later levels ask a few more points.
+  - New setting "Start in" (choose any world). The top card shows the level.
+- **Depth in layers:**
+  - **Far** (moves a little): sky, sun, clouds, sea, planets.
+  - **Behind the bed** (moves more): hills with a fence and trees, palms, lollipops, coral, pines.
+  - **The bed and tray:** they do not move. The tray panel is see-through, so the ground shows behind the blocks.
+  - **In front** (moves the most, over the frame): big leaves and flowers, palm fronds and a sandcastle, candy canes, swaying seaweed and a swimming fish, snow drifts, icicles and a snowman, a planet and shooting stars.
+  - The layers drift slowly at different speeds.
+- **Brighter colours:** juicier block colours with a stronger shine.
+
 ## 18 Dec 2026 (new game: Bloom Blocks)
 - **Bloom Blocks** (`/bloom/`): a block puzzle for little ones, set in a garden.
   - **Play:** drag flower blocks from the tray into an 8 × 8 garden bed. Fill a whole row or column and it blooms away: the flowers grow, spin and burst into hearts and petals.
