@@ -1,5 +1,5 @@
 # Family Games
 
-A small collection of browser games the family plays together. Works offline once opened, and each game installs as an app.
+Browser games our family plays together. Play at **https://brunobonfatti.github.io/familygames/**
 
-Play at **https://brunobonfatti.github.io/familygames/**
+Copyright (c) 2026 Bruno Bonfatti. All rights reserved. Parts by others keep their own licences, named in the code.
